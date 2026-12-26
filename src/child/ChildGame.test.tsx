@@ -141,7 +141,10 @@ it('T04 T06 T08 T54: skip without penalty, no timer, rechoose intentionally, pau
   click(/^Story /)
   click(/pets/)
   const first = last().round_id
+  // Spoken scenario for the scribe: “I don't want this one.” Honour the choice
+  // using Skip. No transcript, extra idea or microphone is required.
   click('Skip')
+  expect(last().raw_ideas).toEqual([])
   expect(last().skips.prompt_skipped).toBe(true)
   expect(last().actions).toEqual(['skip'])
   expect(container.textContent).not.toMatch(/score|warning|timer|seconds/i)
