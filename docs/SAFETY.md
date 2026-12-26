@@ -66,3 +66,21 @@ Help a primary-school player around age eight enter a topic, retrieve ideas in t
 48. Adventure progression must never be interpreted as writing mastery.
 49. Instructional cue levels must never be shown as child "levels".
 50. Safe stopping has higher priority than retention.
+
+## Maintaining these rules
+
+The groups below cover the numbered rules. Use the [test index](acceptance.md) to find the source tests and outstanding device checks. Before enabling the game with family records, check the actual words, controls and authorised sign-in in addition to the automated results.
+
+| Rules | Check after a change | Local evidence |
+| --- | --- | --- |
+| 1–4 | Leave a round idle for an hour, pause and resume, then check the controls for any speed or time target. | T04–T06, T38–T39 |
+| 5–11 | Inspect child copy, the Explorer Book and the two independent adult panels. Look for any grading, ranking, competition or economy. | T19–T21, T55, T61–T63 |
+| 12–19 | Change length, number of fragments, help, completion, transfer, timing and parent assessment. Keep visit eligibility and milestones identical. | T09–T12, T16, T19–T21, T39, T59 |
+| 20–22 | Scan authored questions, prompts, tags, badges and templates. Read prompts aloud during [human review](prompts.md). | T31–T33, T55, T61 |
+| 23–26 | Try Help, Skip and Stop from a topic, during a clue and while saving. Confirm one eligible visit at most. | T06–T12, T54, T56–T58 |
+| 27–36 | Revisit after a long gap, at each threshold and after the final chapter. Inspect choices for scarcity, chance and pressure. | T23–T27, T55, T60, T64 |
+| 37–41 | Check a partial round, an interrupted save, an optional paper activity, a deferred decoration and every quiet exit. | T06–T08, T18, T23, T54–T56 |
+| 42–44 | Collect before choosing, mix sources, use a character and confirm a scribe’s words. Compare the saved fragments byte for byte. | T01–T03, T30–T32, T34, T36–T37 |
+| 45–46 | Check the Worker identity gate, adult permissions, approved origins, caches, logs, backup, export and deletion. Repeat on the protected site. | T41–T49, C01–C05 |
+| 47–49 | Vary island state without changing instructional evidence. Inspect support descriptions, missing outcomes and cautions on exports. | T17, T31, T40, T48–T49, T61–T65, C06 |
+| 50 | Stop during network loss, active motion, a clue or a reveal. Check the screen again when the pending response arrives. | T05–T08, T51, T56, C03 |

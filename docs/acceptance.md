@@ -14,6 +14,18 @@ The [harbour](harbour.png) was captured before setup with no family record. The 
 
 The six cloud cases still need the live checks listed below. These passes establish local behaviour. No person has approved the built-in topics through these tests. Physical devices, real Access renewal, assistive technology, real speech hardware and a production workload remain outside the automated results.
 
+## Supplementary accessibility checks
+
+A local Chromium run with axe-core 4.14.1 inspected 100 rendered states in an isolated synthetic child component harness. Each run used the WCAG 2.0, 2.1 and 2.2 A and AA rule tags available to the scanner. The harness also checked horizontal document overflow and any visible button below 40 CSS pixels in width or height. No automated violations, horizontal overflow or small buttons were reported in these states.
+
+| Flow | States at widths of 320, 390, 720 and 1080 CSS pixels | Checks |
+| --- | --- | ---: |
+| Idea Basket | Mode, genre, topic, familiarity, generation, clue, selection, stretch, paper invitation | 36 |
+| Story Portal | Topic, familiarity, character, observer, clue, selection, stretch, paper invitation | 32 |
+| Change Lab | Topic, familiarity, character, observer, clue, selection, stretch, paper invitation | 32 |
+
+This was a separate inspection of the rendered components. It is outside the regular test counts and does not establish WCAG conformance. The whole installed app, zoom, announcements, focus order and physical input still need the checks below. See the [safety rule mapping](SAFETY.md#maintaining-these-rules) when changing the activities.
+
 ## Reproduce the automated checks
 
 Use a clean, disposable checkout with Node.js 24.15 or later in the 24.x series and the committed lockfile. Use synthetic records only. The Playwright suite resets its test profile. Never point it at a live family deployment or use a real PIN.
