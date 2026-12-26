@@ -1,0 +1,2802 @@
+[
+  {
+    "prompt_id": "opinion_001",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a class have a quiet corner for reading?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_002",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which animal could be a good mascot for a swimming club?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_003",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a picnic be more fun with a game or with music?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_004",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could a café make lunch fun for children?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_005",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a park have more trees or more swings?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "play",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_006",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a book club enjoy a comic or a mystery story?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_007",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a family enjoy a day by a lake or in a city?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_008",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should children help to plan school trips?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_009",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which sport could be fun to try with new friends?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_010",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would people like to see wild flowers on their street?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_011",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should the town put paintings at bus stops?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_012",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What makes a good toy for a dog?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_013",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which fruit would suit a birthday cake?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_014",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should children be able to listen to music while they draw?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_015",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a present be wrapped in paper or in cloth?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_016",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a school grow flowers for bees?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_017",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would make a long train journey more fun?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_018",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which season would suit a kite festival?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "seasons",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_019",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a school have a day for wearing hats?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "clothes",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_020",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should stories have more than one ending?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_021",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a robot or a dragon make a good guide to a castle?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_022",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a wizard be allowed to change the weather for a picnic?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_023",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would an underwater city need roads?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_024",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What should a visitor from space see first on Earth?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_025",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a teddy bear be able to talk?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_026",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a school work well in a tree?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_027",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should people travel by flying carpet or by giant bird?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_028",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which animal might make a good teacher of dance?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_029",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would it be useful to have shoes that can bounce over houses?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_030",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a spaceship have a garden?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_031",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should neighbours share a vegetable patch?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_032",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would make a library welcoming for small children?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_033",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a team like matching shirts or shirts in lots of colours?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_034",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a class build one big model or lots of little ones?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_035",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a cat enjoy a box or a basket more?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_036",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a school concert start with a dance or a song?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "dance",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_037",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Is a river a good place to have a picnic?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "water",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_038",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a story about animals have photographs or drawings?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_039",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What belongs in a playground for all ages?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "play",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_040",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a visitor learn more on a walk or on a bus tour?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_041",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a restaurant let people watch the cooks?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_042",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a street party be fun in winter?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_043",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a football team choose its own badge?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "clothes",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_044",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a garden be more interesting with a pond or a bird table?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_045",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should players be able to invent new rules together?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_046",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which colours could make a room feel calm?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_047",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a child enjoy hearing a story with sound effects?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_048",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Is a tent a good place to sleep on holiday?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "outdoors",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_049",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would children enjoy learning maths outside?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_050",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should buses have shelves of books for passengers?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_051",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might be a useful present for a talking tree?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_052",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would it be handy to shrink to the size of a pea?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_053",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a zoo have a day for animals to visit people?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_054",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would an astronaut on Mars enjoy a bicycle?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_055",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a character be able to visit a different story?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_056",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which toy could help to run a shop at night?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_057",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What flavour would suit an ice cream for a snowman?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_058",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a mermaid prefer a piano or a drum?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_059",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Could a game of football work in the clouds?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_060",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a machine be able to choose clothes for people?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "inventions",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "opinion_061",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a class keep a diary together?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_062",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a park be a good place for a fruit stall?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_063",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What should people bring to a day of games on a beach?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_064",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Is it useful to learn how to sew a button?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "learning",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_065",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a museum let visitors try on copies of old clothes?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "history",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_066",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could a town centre be made more fun to walk around?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_067",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a pet rabbit enjoy a tunnel or a tower?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_068",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a bus shelter be painted by local children?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_069",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a radio show about books be interesting?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_070",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a family enjoy a holiday travelling by boat?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_071",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which job should a robot helper do at a campsite?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_072",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should fish have their own newspaper?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_073",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a house made from one huge leaf be comfortable?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_074",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a town choose the colour of its rain?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_075",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What could make a board game fun for a giant?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_076",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a magic pencil draw pictures on its own?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_077",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which animal would be a good friend for a dragon?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_078",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a moon buggy be useful on a farm?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_079",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Could a dance class for shadows work well?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "dance",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_080",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a class have a lesson in talking to plants?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "opinion_081",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a town have a day to celebrate its bridges?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_082",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What makes a good spot for watching birds?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_083",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a parade suit loud drums or soft flutes?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_084",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Could a cardboard chair be useful in a classroom?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_085",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would make an enjoyable day out for a group of grandparents?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_086",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should people try growing herbs on a windowsill?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_087",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should dogs be welcome in bookshops?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_088",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Is it useful for children to teach each other?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_089",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a playground have a giant chess board?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_090",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a sculpture look good on a beach?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_091",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Which Earth game could astronauts take to the Moon?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_092",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should an octopus open a shop selling gloves?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_093",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would be a good name for a village of bears?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_094",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a travelling house make a good home?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_095",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should stories be kept in bottles and sent down rivers?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_096",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a talking hill be a good guide for walkers?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_097",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Would a time traveller enjoy a trip to the past or to the future?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_098",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should a clock play a different tune for each hour?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_099",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Could a garden that grows sweets be useful?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "opinion_100",
+    "prompt_version": "1.0.0",
+    "genre": "opinion",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Should bicycles be able to give directions?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  }
+]

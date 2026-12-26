@@ -1,0 +1,251 @@
+.parent {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: clamp(12px, 3vw, 30px);
+  line-height: 1.5;
+}
+.parent :where(header, nav, .fields, .row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.parent header {
+  justify-content: space-between;
+}
+.parent nav {
+  gap: 6px;
+  border-bottom: 1px solid #206b6830;
+  padding-bottom: 16px;
+}
+.parent nav button {
+  background: transparent;
+  padding: 9px 8px;
+  font-size: 0.92rem;
+  border: 0;
+  box-shadow: none;
+}
+.parent nav button[aria-current],
+.parent [aria-pressed='true'] {
+  background: #165b56;
+  color: white;
+}
+.parent :where(h1, h2, h3, h4, p) {
+  margin: 0;
+  max-width: 75ch;
+}
+.parent h3 {
+  font-size: 1.35rem;
+}
+.parent h4 {
+  font-size: 1.15rem;
+}
+.parent :where(summary, button) {
+  cursor: pointer;
+}
+.parent .card {
+  background: #fffdf7;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 22px;
+  min-width: 0;
+}
+.parent .stack,
+.parent.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: stretch;
+}
+.parent :where(label, button, select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem;
+}
+.parent button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+}
+.parent label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+.parent label::first-letter,
+.parent dt::first-letter {
+  text-transform: uppercase;
+}
+.parent :where(select, textarea, input) {
+  border-radius: 10px;
+  border: 1px solid #accac5;
+  background: white;
+  color: #123e3e;
+  padding: 10px;
+  font: inherit;
+  font-weight: 500;
+}
+.parent h4::first-letter {
+  text-transform: uppercase;
+}
+.parent .tick {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: pre-wrap;
+}
+.parent .tick input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #186760;
+}
+.parent fieldset {
+  min-width: 0;
+  border: 1px solid #accac5;
+  border-radius: 15px;
+}
+.parent .fields,
+.parent .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 16px;
+}
+.parent .facts {
+  background: #f0f6ef;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 10px 0;
+}
+.parent dt {
+  color: #41655e;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.parent dd {
+  margin: 2px 0;
+  white-space: pre-wrap;
+}
+.parent .exact,
+.parent pre {
+  white-space: pre-wrap;
+}
+.parent .bank,
+.parent pre {
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid #b9d5cb;
+  border-radius: 14px;
+  padding: 12px;
+}
+.parent summary {
+  padding: 12px 0;
+  font-weight: 700;
+}
+.parent details {
+  border-top: 1px solid #dbe5dc;
+}
+.parent details[open] > * {
+  margin-bottom: 14px;
+}
+.parent .history {
+  display: grid;
+  gap: 8px;
+}
+.parent .history button {
+  background: white;
+  display: flex;
+  text-align: left;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: none;
+  border: 1px solid #cbdeda;
+}
+.parent .history button:hover {
+  border-color: var(--teal);
+}
+.parent .history small {
+  color: #41655e;
+  font-weight: 500;
+}
+.parent .notice,
+.parent [role='alert'],
+.parent .preview {
+  padding: 16px;
+  background: #fff1cc;
+  border-radius: 16px;
+}
+.parent .danger {
+  background: #8a3424;
+  color: white;
+}
+.parent .rates strong {
+  display: block;
+}
+.parent .rates li {
+  margin: 10px 0;
+}
+.parent .chart {
+  min-width: 0;
+}
+@media print {
+  :has(> .parent) > :not(.parent) {
+    display: none !important;
+  }
+  body:has(.parent),
+  .parent,
+  .parent * {
+    color: #000 !important;
+    background: white !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .parent .no-print,
+  .parent :is(nav, header, button, .tick, .chart) {
+    display: none !important;
+  }
+  .parent .stack,
+  .parent.stack,
+  .parent .card {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .parent .facts {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0;
+  }
+  .parent :is(h2, h3, h4) {
+    break-after: avoid;
+    margin-top: 1em;
+  }
+  .parent :is(.facts > div, li, p) {
+    break-inside: avoid;
+  }
+  .parent :is(dd, p, li, .exact) {
+    font-size: 10pt;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.parent .filters {
+  border: 0;
+}
+.parent .notice {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}

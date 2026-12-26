@@ -1,0 +1,42 @@
+# Running a private family deployment
+
+Use one Worker and one D1 database per family. A parent controls Cloudflare Access and the separate adult PIN. A child needs only the authorised browser. The checked-in configuration leaves the Worker subdomain and preview URLs off. It has no routes and uses a placeholder database ID. The Worker refuses anonymous requests even for the application shell.
+
+## Prepare the account
+
+1. Check the account and current allowances below. Use a private deployment checkout. Keep account identifiers, parent addresses, Access configuration, PIN and family material outside Git. Never copy the public local development settings to the Worker.
+2. Run the [local checks](acceptance.md) on synthetic data. Wrangler and the Cloudflare Vite plugin are pinned in the lockfile. The 1.x plugin reads the requested Wrangler configuration. Authenticate with `npx wrangler login` and verify the intended account with `npx wrangler whoami`.
+3. Use `npx wrangler d1 list` to find the existing `isle-family` database. For a **new** deployment only, create it with `npx wrangler d1 create isle-family`. Set the `DB` binding’s `database_id` in the private deployment checkout to the returned UUID. Keep `migrations_dir` pointed at `migrations`. Do not create a second database for an existing island.
+4. Inspect the pending migrations with `npx wrangler d1 migrations list DB --remote`. First download a private family backup if there is any live data. Apply the reviewed changes with `npx wrangler d1 migrations apply DB --remote` and confirm the migration list is clear. The first two migrations create the family and paper records.
+5. Run `npm run build` and inspect `dist/client` and the generated Worker configuration. Check that `LOCAL_DEV` is absent from deployed bindings. Vite can copy local variables into a hidden file in the **Worker** build directory for preview. Never publish that directory as static assets or send it as an archive. Only the client output is static. Run `npx wrangler deploy --dry-run`, check the binding and disabled routes, then `npx wrangler deploy`. The Worker uses its generated configuration and serves all assets through the identity check. No Pages project is required.
+
+## Authorise a device
+
+1. In the family account, set up [Cloudflare Zero Trust Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/) with the Free plan if suitable. If Access reports that it is disabled, the account owner must finish onboarding. Use [one-time PIN email sign-in](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/). Create a self-hosted application for the **entire** intended HTTPS hostname, including all paths. Set the allow policy to the explicitly approved parent addresses only. Remove any permissive or bypass policies. Do not use a child’s name in the hostname.
+2. Use a protected custom domain or follow the [Workers subdomain Access guide](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/). Keep all other hostnames, aliases and preview URLs disabled. If using a custom domain, configure the matching Worker custom domain route only after the Access policy is ready. For workers.dev, enable the protected address only with Access in place. The script will keep rejecting requests until its issuer and audience are configured. Check the routing configuration again after every deployment.
+3. In **Workers & Pages → isle-think-of-something → Settings → Variables and Secrets**, add the team domain as `ACCESS_TEAM_DOMAIN` (for example `example.cloudflareaccess.com`, without a protocol or slash), and the application audience tag as `ACCESS_AUD`. Store the 6–12 digit parent PIN as the encrypted Worker secret `PARENT_PIN`. Use a new private value. With Wrangler, use `npx wrangler secret put NAME` for each of the three values and enter it at the prompt. Keep secrets out of shell history. Never set `LOCAL_DEV` on Cloudflare.
+4. Check an unauthorised browser first. Neither HTML, assets nor API data should be available before sign-in. Check the disabled worker and version addresses as well. On the family device, the parent enters the allowed email address and one-time code. The code opens the family site. Only the separate PIN opens Parent Mode.
+5. Read the cloud storage notice and agree before creating the profile. [Review the topics](prompts.md) privately or add a small reviewed family collection. Use **Lock and exit**. On the second device, repeat family sign-in. Check the same saved island, exact fragments and protected notes with a synthetic visit first. Follow the remaining [release checks](acceptance.md) before family use.
+
+The default configuration disables public addresses on redeploy. Persist any approved, Access-protected route and required bindings in the private deployment configuration. Check the routes, bindings, Access audience and adult gate before handing the site back to a family.
+
+## Home screen, connection and updates
+
+In Safari on an iPad or iPhone, use **Share → Add to Home Screen** and choose to open as a web app where offered. In Chrome or Edge, use **Install app** or **Add to Home screen** when offered. A bookmark works on browsers without installation. The app uses a manifest, a standalone start URL and local 192 px and 512 px icons. Open the installed app while online. The parent may need to authorise that browser context separately.
+
+A connection is required for sign-in, history and durable saving. Keep an interrupted round open. The in-memory queue retries in order on reconnect or **Retry save**. If family access expires, renew sign-in separately and retry in the original tab. Stop works while a request is pending. Pending changes and unfinished typing can be lost when a tab closes or reloads. Use Parent Mode to review conflicting versions and save the pending copy privately before discarding anything. See [recovery and deletion](storage.md).
+
+The build hashes JS, CSS and fonts. There is no offline service worker. API responses use private no-store headers. Do not add a cache rule for API, sign-in or family pages. After confirmed saves, reopen the app online for an update. If an update causes an error, stop writes, review the affected version and restore the last compatible Worker and assets via **Deployments → Roll back**. Worker rollback leaves D1 unchanged. Check schema compatibility first. For database-wide recovery read [D1 Time Travel](storage.md#deletion-and-restore).
+
+## Free plan checks
+
+The limits below were checked against Cloudflare documentation during implementation. Check the account plan and usage before activation. Limits are shared with other projects. Costs and limits can change.
+
+| Service | Published allowance and operational effect |
+| --- | --- |
+| [Workers](https://developers.cloudflare.com/workers/platform/pricing/) and [Static Assets](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) | 100,000 Worker requests per day and 10 ms CPU per invocation on Free. Direct static requests are free and unlimited. Here every request enters the Worker for privacy, so budget for those invocations too. Verify CPU with a realistic synthetic history and backups. |
+| [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [limits](https://developers.cloudflare.com/d1/platform/limits/) | 5 million rows read and 100,000 rows written per day, 500 MB per database, 5 GB total storage and 10 databases on Free. Index writes count. Free Time Travel covers seven days. Daily query limits reset at midnight UTC. Keep the tab open on quota errors. Retry after capacity returns. If D1 remains readable, download a backup first. |
+| [Access](https://www.cloudflare.com/plans/zero-trust-services/) | Free tier for up to 50 users. Only approved parent addresses belong on the allowlist. |
+| [R2 Standard](https://developers.cloudflare.com/r2/pricing/) | Optional, separate checkout. Includes 10 GB-month, 1 million Class A and 10 million Class B operations per month. Additional usage can cost money. The core deployment has no R2 binding. Follow the [retention instructions](storage.md#optional-private-r2-copies) only after a separate adult decision. |
+
+The expected household workload is small. Free operation is not guaranteed. Never activate a paid subscription automatically or log submitted text to investigate a quota problem.

@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "reward_rules_version": "1.0.0",
+  "season_interval": 12,
+  "milestones": [
+    {
+      "id": "first_landing",
+      "eligible_visit_threshold": 1,
+      "name": "Harbour flag and garden seed",
+      "unlock": ["harbour_flag", "garden_seed"],
+      "choice_pool": "flag_symbols_v1",
+      "chapter": "harbour"
+    },
+    {
+      "id": "garden_path",
+      "eligible_visit_threshold": 3,
+      "name": "Garden path",
+      "unlock": ["garden_path"],
+      "choice_pool": "garden_paths_v1",
+      "chapter": "garden"
+    },
+    {
+      "id": "explorer_library",
+      "eligible_visit_threshold": 6,
+      "name": "Explorer Library",
+      "unlock": ["library"],
+      "choice_pool": "reading_nooks_v1",
+      "chapter": "library"
+    },
+    {
+      "id": "maker_workshop",
+      "eligible_visit_threshold": 10,
+      "name": "Maker Workshop",
+      "unlock": ["workshop"],
+      "choice_pool": "workshops_v1",
+      "chapter": "workshop"
+    },
+    {
+      "id": "garden_tree",
+      "eligible_visit_threshold": 15,
+      "name": "Garden tree",
+      "unlock": ["garden_tree"],
+      "choice_pool": "tree_decorations_v1",
+      "chapter": "workshop"
+    },
+    {
+      "id": "hill_path",
+      "eligible_visit_threshold": 21,
+      "name": "Hill path",
+      "unlock": ["hill"],
+      "choice_pool": "animals_v1",
+      "chapter": "hill"
+    },
+    {
+      "id": "observatory",
+      "eligible_visit_threshold": 28,
+      "name": "Observatory",
+      "unlock": ["observatory"],
+      "choice_pool": "telescopes_v1",
+      "chapter": "observatory"
+    },
+    {
+      "id": "island_lanterns",
+      "eligible_visit_threshold": 36,
+      "name": "Island lanterns",
+      "unlock": ["lanterns"],
+      "choice_pool": "lanterns_v1",
+      "chapter": "observatory"
+    },
+    {
+      "id": "explorer_boat",
+      "eligible_visit_threshold": 45,
+      "name": "Explorer Boat sail",
+      "unlock": ["sail"],
+      "choice_pool": "sails_v1",
+      "chapter": "observatory"
+    },
+    {
+      "id": "main_complete",
+      "eligible_visit_threshold": 55,
+      "name": "Island sculpture",
+      "unlock": ["sculpture"],
+      "choice_pool": "sculptures_v1",
+      "chapter": "main_complete"
+    }
+  ]
+}

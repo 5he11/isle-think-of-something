@@ -1,0 +1,106 @@
+import { roundSchema, type Family, type Round } from './domain/types'
+import type { AdventureState } from './adventure'
+
+let session = ''
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+export async function api<T>(path: string, body?: unknown): Promise<T> {
+  if (!path.startsWith('/api/')) throw new Error('Invalid address')
+  const post = body !== undefined
+  const res = await fetch(path, {
+    method: post ? 'POST' : 'GET',
+    headers: {
+      ...(post ? { 'Content-Type': 'application/json' } : {}),
+      ...(session && path.startsWith('/api/parent/') ? { 'X-Parent': session } : {}),
+    },
+    body: post ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(25000),
+  })
+  if (!res.headers.get('Content-Type')?.includes('application/json'))
+    throw new ApiError(res.status || 401, 'Check your connection and family sign-in.')
+  const data = (await res.json()) as { error?: string }
+  if (!res.ok) throw new ApiError(res.status, data.error || 'Unable to save. Please retry.')
+  return data as T
+}
+export async function login(pin: string) {
+  session = (await api<{ token: string }>('/api/parent/login', { pin })).token
+}
+export function lock() {
+  if (session) void api('/api/parent/logout', {}).catch(() => {})
+  session = ''
+}
+export async function loadFamily() {
+  const first = await api<Family & { more: boolean; snapshot: string }>('/api/parent/family?page=0')
+  let more = first.more
+  for (let i = 1; more; i++) {
+    const next = await api<Family & { more: boolean; snapshot: string }>('/api/parent/family?page=' + i)
+    if (next.profile_id !== first.profile_id || next.snapshot !== first.snapshot)
+      throw new Error('Profile changed. Please reopen Parent Mode.')
+    first.rounds.push(...next.rounds)
+    more = next.more
+  }
+  first.rounds.forEach((r) => roundSchema.parse(r))
+  return first
+}
+export type Receipt = { revision: number; adventure: AdventureState | null; offer: string | null }
+type Job = { round: Round; request_id: string }
+// Keep immutable, ordered snapshots only in the open tab. Retry with the
+// identical request ID even if D1 committed but its response was lost.
+export class SaveQueue {
+  private pending: Job[] = []
+  private sending = false
+  private revisions = new Map<string, number>()
+  constructor(
+    private inform: (status: 'pending' | 'confirmed' | 'error', error?: unknown) => void,
+    private saved: (round: Round, receipt: Receipt) => void,
+  ) {}
+  get unsaved() {
+    return this.pending.length > 0
+  }
+  discard() {
+    if (this.sending) return false
+    this.pending = []
+    this.revisions.clear()
+    return true
+  }
+  pendingRounds() {
+    return this.pending.map((j) => j.round)
+  }
+  enqueue(round: Round) {
+    const revision = Math.max(this.revisions.get(round.round_id) ?? 0, round.revision)
+    this.revisions.set(round.round_id, revision + 1)
+    this.pending.push({ round: structuredClone({ ...round, revision }), request_id: crypto.randomUUID() })
+    void this.flush()
+  }
+  async flush() {
+    if (this.sending || !this.unsaved) return
+    this.sending = true
+    this.inform('pending')
+    try {
+      while (this.pending.length) {
+        const job = this.pending[0]
+        const receipt = await api<Receipt>('/api/checkpoint', {
+          ...job,
+          round: roundSchema.parse(job.round),
+        })
+        if (receipt.revision !== job.round.revision + 1)
+          throw new ApiError(409, 'Check the latest saved copy on the other device.')
+        this.pending.shift()
+        this.saved(job.round, receipt)
+      }
+      this.inform('confirmed')
+    } catch (err) {
+      this.inform('error', err)
+    } finally {
+      this.sending = false
+    }
+  }
+}

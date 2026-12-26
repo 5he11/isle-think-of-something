@@ -1,0 +1,39 @@
+# Family records and recovery
+
+The Worker serves one family per deployment. Only a parent can enable saves. Cloudflare Access sits in front of the whole site. The Worker verifies the Access JWT signature, issuer, audience, expiry and identity before serving assets or data. Configure an allowlist of parent addresses in the Access application. Use separate Access policies and databases for any non-production deployment. Keep the local development exception out of deployed settings.
+
+## Authorisation
+
+Set `PARENT_PIN` as a Worker secret with 6–12 digits. Five PIN attempts are permitted per Access identity in a five-minute window. A successful check resets the attempt count and creates an opaque, 30-minute adult session, bound to the Access subject. The tab holds the token in memory. The database stores only its digest. Leaving Parent Mode requests revocation. A lost connection can delay revocation until expiry, so close the parent view before handing a device back. If Access expires, renew the family session in another tab before retrying, leaving the original tab open. Never include personal details, a PIN or an Access token in a URL or issue report.
+
+## Commit and replay
+
+Each D1 write compares the revision read at the start of the operation in the first statement of a transactional batch. A failed check rolls the whole batch back. Checkpoints also compare round revision and reject changes to existing fragments. The database enforces unique IDs for rounds, prompt versions, requests and reward events. A retry with the same request ID receives the original acknowledgement revision. Parallel writes may conflict, including simultaneous changes to different records. Check the current saved version before resolving a conflict. An unconfirmed tab is the only copy of its pending work.
+
+Round schema 2.0.0 stores ordered ideas, independently editable observations, clarifications, assistance, cues, paper records, timing consent and export history as validated JSON. Parent updates accept only the fields belonging to the parent. A child checkpoint cannot change a parent note. Support settings are computed from assessed rounds in insertion order whenever a family session loads. Corrections and deletions therefore change the evidence used for the next round. The island is derived from a separate, versioned event log. Its startup repair replays committed facts without evaluating historical activity under new rules.
+
+The local Miniflare integration suite applies both SQL migrations to an isolated database with synthetic data. Run `npx vitest run worker src/adventure`. Production migration and recovery require the correct database binding and separate authorisation. Take a private parent backup before changing a live schema.
+
+## Deletion and restore
+
+Deleting a round preserves the minimum seen-topic ID so that a previously viewed transfer prompt cannot be offered as fresh. A tombstone contains only the opaque round ID and profile ID to reject delayed writes. Keeping the island retains events without the child's text. Removing linked events rebuilds the island and keeps chosen decorations in retained history unless the parent requests rewind. Delete all removes the profile and dependent rows, including exposure history and tombstones. Parent sessions are revoked. Previously downloaded files remain with the parent.
+
+A full backup excludes credentials, sessions and PIN attempts. Version 1.1.0 adds standalone paper writing to the version 1.0.0 file. Historical versioned prompt sets and the cosmetics catalogue must remain compatible with the restore target. Restore validates the complete file before a single replacement transaction. A restore replaces the current profile and can bring back previously deleted records. Review the file first. A replacement request is limited to 25 MB and individual D1 records must fit the provider's row size limits. Keep separate dated copies when needed. Never add backups to the repository.
+
+[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) is provider-level recovery. On Workers Free, previous database states can remain recoverable for seven days. A restore affects the entire database, including other changes made since the recovery point, and can reintroduce deleted data and old parent sessions. Stop new writes first, preserve the current state privately, review the recovery point with the parent and revoke adult sessions after recovery. Prefer the parent file restore for an individual family recovery.
+
+## Optional private R2 copies
+
+No R2 subscription, bucket or schedule is configured in the core application. Downloadable backups work without it. [R2 sign-up](https://developers.cloudflare.com/r2/get-started/) has its own checkout. R2 Standard currently includes 10 GB-month of storage, 1 million Class A operations and 10 million Class B operations per month, shared across the account. Usage over the allowances may incur charges. Check [current pricing](https://developers.cloudflare.com/r2/pricing/) before enabling it.
+
+Only after a parent opts in, use a dedicated private bucket for this deployment. Disable public access, including the development URL and any custom domains. Set [object lifecycle rules](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) to expire objects under each prefix below. This ensures cleanup even when nobody uses the game.
+
+| Prefix | Expire after |
+| --- | --- |
+| `isle/v1/7/` | 7 days |
+| `isle/v1/30/` | 30 days |
+| `isle/v1/90/` | 90 days |
+
+Bind the bucket as `BACKUPS` only after configuring those rules. Parent Mode then offers a manual review and consent step for each snapshot. The Worker uses opaque object names, blocks expired reads and sweeps expired objects when listing the bucket. Provider lifecycle removal can lag the retention date. A snapshot upload must fit within 24 MB to leave room for the restore request. There is no background upload.
+
+Deleting a single round leaves prior snapshots intact. Remove those copies separately if appropriate. Delete all requests removal of all managed copies before deleting D1 data. D1 and R2 do not share a transaction. On a partial failure, inspect the bucket and retry deletion. Keep the binding available until every managed copy has been removed. Unbinding the bucket does not delete its contents.

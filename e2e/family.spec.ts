@@ -1,0 +1,212 @@
+import { expect, test, type Page } from '@playwright/test'
+import type { Family } from '../src/domain/types'
+const pin = '246810' // .dev.vars.example, isolated test server only
+const button = (p: Page, name: string | RegExp) =>
+  p.getByRole('button', { name, exact: typeof name === 'string' })
+const click = (p: Page, name: string | RegExp) => button(p, name).click()
+async function unlock(p: Page) {
+  await p.getByLabel('Parent PIN').fill(pin)
+  await click(p, 'Unlock')
+}
+async function begin(p: Page, probe = false) {
+  await click(p, 'Start a visit')
+  if (probe) await click(p, 'New Adventure')
+  await click(p, /^Idea Basket/)
+  await click(p, /^Story /)
+  await click(p, 'Draw a topic')
+  await click(p, 'Lots')
+}
+async function saved(p: Page) {
+  await expect(p.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
+}
+async function fit(p: Page) {
+  expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+}
+test('Private setup, first flag, lost connection, tablet handover and third visit, notes and transfer', async ({
+  page: p,
+  browser,
+  request,
+  baseURL,
+}) => {
+  if (!baseURL || !/^http:\/\/127\.0\.0\.1:\d+$/.test(baseURL)) throw new Error('Local server required')
+  const errors: string[] = [],
+    other: string[] = [],
+    writes: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('request', (r) => {
+    if (new URL(r.url()).origin !== baseURL) other.push(new URL(r.url()).origin)
+    if (r.url().endsWith('/api/checkpoint')) writes.push(r.method())
+  })
+  const post = async (path: string, data: unknown, token = '') =>
+    request.post('/api/parent/' + path, { headers: { origin: baseURL!, 'X-Parent': token }, data })
+  const login = async () => String((await (await post('login', { pin })).json()).token)
+  // Each engine runs against the same isolated, newly migrated test server.
+  const game = await (await request.get('/api/game')).json()
+  if (game) expect((await post('delete-all', { confirm: true }, await login())).ok()).toBeTruthy()
+  const bad = await request.get('/api/unknown')
+  expect(bad.status()).toBe(404)
+  expect((await bad.json()).error).toBeTruthy()
+  expect((await request.get('/api/parent/family')).status()).toBe(403)
+  await p.goto('/harbour')
+  await p.reload()
+  await click(p, 'Parent setup')
+  await unlock(p)
+  await click(p, 'I agree to private cloud saves')
+  await click(p, 'Review prompts')
+  await p.getByLabel(/reviewed and approve/).check()
+  await click(p, 'Save bank review')
+  await expect(p.getByText('Saved.', { exact: true })).toBeVisible()
+  await click(p, 'Lock and exit')
+  await begin(p)
+  await saved(p)
+  const n = writes.length
+  await p.getByLabel('Idea', { exact: true }).fill('  bird copy microwave noise  ')
+  expect(writes).toHaveLength(n)
+  await click(p, 'Add idea')
+  await expect(button(p, 'Surprise me')).toHaveCount(0)
+  await fit(p)
+  await click(p, "I'm done for now")
+  await click(p, 'Surprise me')
+  await click(p, 'Finish without stretching')
+  await expect(p.getByText('The island has a new flag.')).toBeVisible()
+  await click(p, 'Leaf')
+  await click(p, 'Explorer Book')
+  await expect(p.getByText('First Landing')).toBeVisible()
+  await begin(p)
+  await saved(p)
+  await p.route('**/api/checkpoint', (r) => r.abort())
+  await click(p, 'Need a clue')
+  await click(p, 'Stop')
+  await expect(p.getByText('Stopped.')).toBeVisible()
+  await expect(p.getByText('Not saved yet.')).toBeVisible()
+  await expect(p.locator('main')).not.toContainText(/keep playing|another round|unlock|safe\.|saved\./)
+  await p.unroute('**/api/checkpoint')
+  await click(p, 'Retry save')
+  await saved(p)
+  await click(p, 'Back to the island')
+  await begin(p)
+  await saved(p)
+  const laptop = await browser.newPage({ baseURL, viewport: { width: 1260, height: 800 } })
+  await laptop.goto('/')
+  await click(laptop, 'Return to my ideas')
+  await laptop.getByLabel('Who is typing?').selectOption('scribe')
+  await laptop.getByLabel('Idea', { exact: true }).fill('bird sings at the window')
+  await click(laptop, 'Confirm exact words')
+  await click(laptop, "I'm done for now")
+  await click(laptop, 'Keep them all')
+  await click(laptop, 'Finish without stretching')
+  await expect(button(laptop, 'Stone circles')).toBeVisible()
+  await click(laptop, 'Choose later')
+  await click(laptop, 'Parent Mode')
+  await unlock(laptop)
+  await laptop.locator('.history button').first().click()
+  await laptop.getByLabel('Parent observation', { exact: true }).fill('Synthetic note')
+  await laptop.getByText('Writing on paper', { exact: true }).click()
+  await laptop.getByLabel('Writing attempted').selectOption('true')
+  const note = laptop.waitForResponse((r) => r.url().endsWith('/parent/observe'))
+  await click(laptop, 'Save observations')
+  expect((await note).ok()).toBeTruthy()
+  await click(laptop, 'Settings')
+  await laptop.getByLabel(/Offer New Adventure/).check()
+  await click(laptop, 'Save all settings')
+  await expect(laptop.getByText('Saved.', { exact: true })).toBeVisible()
+  await click(laptop, 'Lock and exit')
+  await begin(laptop, true)
+  await click(laptop, 'Skip')
+  await saved(laptop)
+  await click(laptop, 'Back to the harbour')
+  await begin(laptop)
+  await click(laptop, "I'm done for now")
+  await click(laptop, 'Finish without choosing')
+  await saved(laptop)
+  await laptop.close()
+  await click(p, 'Stop')
+  await expect(p.getByText('Not saved yet.')).toBeVisible()
+  const res = await request.get('/api/parent/family', { headers: { 'X-Parent': await login() } })
+  expect(res.headers()['cache-control']).toContain('no-store')
+  const f = (await res.json()) as Family
+  expect(f.rounds).toHaveLength(5)
+  expect(f.rounds[2].parent_observation).toBe('Synthetic note')
+  expect(f.rounds[2].raw_ideas[0].input_mode).toBe('parent_scribe_verbatim')
+  expect(f.rounds[2].optional_offline_writing.attempted).toBe(true)
+  expect(f.rounds[4].raw_ideas[0].text).toBe('  bird copy microwave noise  ')
+  expect(f.rounds[1].transfer_metrics?.novel_prompt).toBe(true)
+  expect(f.adventure.unique_eligible_visit_count).toBe(4)
+  expect(f.adventure.badge_ids).toEqual(
+    expect.arrayContaining(['SAFE_STOP', 'CLUE_EXPLORER', 'NEW_ADVENTURE_VISITOR']),
+  )
+  expect(other).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('C04 C05 T41–45: portable backup, cancellation, delete-all, file restore twice', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  if (!baseURL || !/^http:\/\/127\.0\.0\.1:\d+$/.test(baseURL)) throw new Error('Local server required')
+  const signIn = async () => {
+    const res = await request.post('/api/parent/login', { headers: { origin: baseURL }, data: { pin } })
+    return (await res.json()).token as string
+  }
+  if (await (await request.get('/api/game')).json()) {
+    const res = await request.post('/api/parent/delete-all', {
+      headers: { origin: baseURL, 'X-Parent': await signIn() },
+      data: { confirm: true },
+    })
+    expect(res.ok()).toBe(true)
+  }
+  await page.goto('/')
+  await click(page, 'Parent setup')
+  await unlock(page)
+  await click(page, 'I agree to private cloud saves')
+  await click(page, 'Review prompts')
+  await page.getByLabel(/reviewed and approve/).check()
+  await click(page, 'Save bank review')
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await click(page, 'Lock and exit')
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.name).toBe('Isle Think of Something!')
+  for (const icon of manifest.icons)
+    expect((await request.get(icon.src)).headers()['content-type']).toContain('image/png')
+  await begin(page)
+  await page.getByLabel('Idea', { exact: true }).fill('bird@example.invalid')
+  await click(page, 'Add idea')
+  await click(page, 'Stop')
+  await saved(page)
+  await click(page, 'Back to the island')
+  await click(page, 'Parent Mode')
+  await unlock(page)
+  await page.locator('.history button').first().click()
+  await page.getByText('Delete this round', { exact: true }).click()
+  await page.getByLabel(/Remove this round with/).check()
+  await click(page, 'Cancel')
+  await expect(page.locator('.history button')).toHaveCount(1)
+  await click(page, 'Family data')
+  await click(page, 'Prepare backup')
+  await expect(button(page, 'Download')).toBeDisabled()
+  await page.getByLabel(/reviewed the warning/).check()
+  const downloaded = page.waitForEvent('download')
+  await click(page, 'Download')
+  const file = await (await downloaded).path()
+  const { readFileSync } = await import('node:fs')
+  const copy = JSON.parse(readFileSync(file, 'utf8')) as Family
+  expect(copy.rounds[0].raw_ideas[0].text).toBe('bird@example.invalid')
+  await page.getByLabel(/removes the entire family/).check()
+  await click(page, 'Confirm permanent deletion')
+  await click(page, 'Parent setup')
+  await unlock(page)
+  await click(page, 'I agree to private cloud saves')
+  await click(page, 'Family data')
+  await page.getByLabel('Backup file', { exact: true }).setInputFiles(file)
+  for (let i = 0; i < 2; i++) {
+    await click(page, 'Validate and review')
+    await page.getByLabel(/Replace this profile/).check()
+    const restored = page.waitForResponse((r) => r.url().includes('/parent/family?'))
+    await click(page, 'Confirm restore')
+    expect((await restored).ok()).toBe(true)
+    await expect(button(page, 'Confirm restore')).toHaveCount(0)
+  }
+  const backup = await request.get('/api/parent/backup', { headers: { 'X-Parent': await signIn() } })
+  expect(await backup.json()).toEqual(copy)
+})

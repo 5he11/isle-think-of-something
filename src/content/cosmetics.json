@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "pools": [
+    {
+      "id": "flag_symbols_v1",
+      "slot": "harbour_flag",
+      "name": "Flag symbol",
+      "options": [
+        { "id": "shell", "name": "Shell", "symbol": "🐚" },
+        { "id": "leaf", "name": "Leaf", "symbol": "🍃" },
+        { "id": "sun", "name": "Sun", "symbol": "☀️" }
+      ]
+    },
+    {
+      "id": "garden_paths_v1",
+      "slot": "garden_path",
+      "name": "Garden path",
+      "options": [
+        { "id": "circles", "name": "Stone circles", "symbol": "🪨" },
+        { "id": "boards", "name": "Wooden boards", "symbol": "🪵" },
+        { "id": "leaves", "name": "Leaf shapes", "symbol": "🍂" }
+      ]
+    },
+    {
+      "id": "reading_nooks_v1",
+      "slot": "reading_nook",
+      "name": "Reading nook",
+      "options": [
+        { "id": "plant", "name": "Fern", "symbol": "🪴" },
+        { "id": "books", "name": "Bookshelf", "symbol": "📚" },
+        { "id": "chair", "name": "Chair", "symbol": "🪑" }
+      ]
+    },
+    {
+      "id": "workshops_v1",
+      "slot": "workshop_theme",
+      "name": "Workshop",
+      "options": [
+        { "id": "paint", "name": "Painting", "symbol": "🎨" },
+        { "id": "sewing", "name": "Sewing", "symbol": "🧵" },
+        { "id": "woodwork", "name": "Woodwork", "symbol": "🔨" }
+      ]
+    },
+    {
+      "id": "tree_decorations_v1",
+      "slot": "tree_decoration",
+      "name": "Tree decoration",
+      "options": [
+        { "id": "kite", "name": "Kite", "symbol": "🪁" },
+        { "id": "bell", "name": "Bell", "symbol": "🔔" },
+        { "id": "ribbon", "name": "Ribbon", "symbol": "🎀" }
+      ]
+    },
+    {
+      "id": "animals_v1",
+      "slot": "island_animal",
+      "name": "Animal visitor",
+      "options": [
+        { "id": "rabbit", "name": "Rabbit", "symbol": "🐇" },
+        { "id": "duck", "name": "Duck", "symbol": "🦆" },
+        { "id": "snail", "name": "Snail", "symbol": "🐌" }
+      ]
+    },
+    {
+      "id": "telescopes_v1",
+      "slot": "telescope",
+      "name": "Telescope",
+      "options": [
+        { "id": "violet", "name": "Violet", "symbol": "🟣" },
+        { "id": "amber", "name": "Amber", "symbol": "🟠" },
+        { "id": "teal", "name": "Teal", "symbol": "🔵" }
+      ]
+    },
+    {
+      "id": "lanterns_v1",
+      "slot": "lantern",
+      "name": "Lantern",
+      "options": [
+        { "id": "round", "name": "Round", "symbol": "🟡" },
+        { "id": "diamond", "name": "Diamond", "symbol": "🔶" },
+        { "id": "square", "name": "Square", "symbol": "🟨" }
+      ]
+    },
+    {
+      "id": "sails_v1",
+      "slot": "sail",
+      "name": "Sail",
+      "options": [
+        { "id": "waves", "name": "Waves", "symbol": "🌊" },
+        { "id": "fish", "name": "Fish", "symbol": "🐟" },
+        { "id": "coral", "name": "Coral", "symbol": "🪸" }
+      ]
+    },
+    {
+      "id": "sculptures_v1",
+      "slot": "sculpture",
+      "name": "Sculpture",
+      "options": [
+        { "id": "owl", "name": "Owl", "symbol": "🦉" },
+        { "id": "dolphin", "name": "Dolphin", "symbol": "🐬" },
+        { "id": "turtle", "name": "Turtle", "symbol": "🐢" }
+      ]
+    },
+    {
+      "id": "spring_v1",
+      "slot": "tree_decoration",
+      "name": "Spring tree",
+      "options": [
+        { "id": "blossom", "name": "Blossom", "symbol": "🌸" },
+        { "id": "butterfly", "name": "Butterfly", "symbol": "🦋" },
+        { "id": "cherries", "name": "Cherries", "symbol": "🍒" }
+      ]
+    },
+    {
+      "id": "summer_v1",
+      "slot": "harbour_flag",
+      "name": "Summer flag",
+      "options": [
+        { "id": "lemon", "name": "Lemon", "symbol": "🍋" },
+        { "id": "boat", "name": "Boat", "symbol": "⛵" },
+        { "id": "sunflower", "name": "Sunflower", "symbol": "🌻" }
+      ]
+    },
+    {
+      "id": "autumn_v1",
+      "slot": "island_animal",
+      "name": "Autumn visitor",
+      "options": [
+        { "id": "squirrel", "name": "Squirrel", "symbol": "🐿️" },
+        { "id": "fox", "name": "Fox", "symbol": "🦊" },
+        { "id": "hedgehog", "name": "Hedgehog", "symbol": "🦔" }
+      ]
+    },
+    {
+      "id": "winter_v1",
+      "slot": "sculpture",
+      "name": "Winter sculpture",
+      "options": [
+        { "id": "snowman", "name": "Snowman", "symbol": "⛄" },
+        { "id": "ice", "name": "Ice crystal", "symbol": "❄️" },
+        { "id": "penguin", "name": "Penguin", "symbol": "🐧" }
+      ]
+    }
+  ],
+  "seasons": ["spring_v1", "summer_v1", "autumn_v1", "winter_v1"]
+}

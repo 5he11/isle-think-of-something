@@ -1,0 +1,2802 @@
+[
+  {
+    "prompt_id": "description_001",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the parts of a bicycle.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_002",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could someone make a fruit salad?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_003",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might be inside a library?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_004",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the sounds at the seaside.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_005",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What does a cat do when it wakes up?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_006",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a classroom ready for an art lesson.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_007",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What happens to a garden when it rains?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_008",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain how to pass a ball to a friend.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_009",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How can people tell that spring is here?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_010",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would help someone grow a bean in a pot?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_011",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How do birds build a nest?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_012",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a crane move heavy objects?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_013",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a visitor notice about the Moon?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_014",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a guitar make a sound?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_015",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Where does a river go on its way to the sea?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "water",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_016",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain how a magnet works.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "science",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_017",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How do dolphins move through the water?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_018",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might people have kept inside a castle?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "history",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_019",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How can wool turn into a scarf?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_020",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the different parts of a butterfly.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "insects",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_021",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a shop for wizards look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_022",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a playground for giraffes.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_023",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What could a garden on Mars look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_024",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a bus that can go under the sea.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_025",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might a machine catch a cloud?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_026",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a library in a hollow tree.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_027",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a school for robots be like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_028",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a forest where every leaf makes a sound.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_029",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might a coat change colour to match the weather?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "clothes",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_030",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What could be inside a shell big enough to live in?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_031",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could someone mix colours to make a picture?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_032",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain a game that can be played with a piece of paper.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_033",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a busy train station.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_034",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What happens on a trip to a museum?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_035",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could someone look after a dog?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_036",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the smells and sounds in a bakery.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_037",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What does a windy day look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_038",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might people see at a market?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_039",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain how to pack a bag for a day out.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "clothes",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_040",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the inside of a swimming pool building.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sports",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_041",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Why do some trees drop their leaves in autumn?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_042",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a lighthouse help ships?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_043",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a tool people used before electricity.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "history",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_044",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How do shadows change during the day?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "science",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_045",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does an elephant use its trunk?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_046",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does milk get from a farm to a shop?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_047",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What keeps an aeroplane in the air?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_048",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the different instruments in an orchestra.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_049",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a plant get water to its leaves?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_050",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a rocket leave the ground?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_051",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might a toy museum for mice look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_052",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a kitchen inside a giant pumpkin.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_053",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain how to play a game when everyone can float.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_054",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might a book read itself aloud?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_055",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe an invention for folding sunshine into parcels.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_056",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What could grow in a garden made of glass?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_057",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might a wand help a baker?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_058",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a rainbow feel like to walk along?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_059",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a station for flying trains.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_060",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What sounds could come from a piano made of ice?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "description_061",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What can people do at a park?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_062",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could someone decorate a plain box?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_063",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What makes a scooter different from a bicycle?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_064",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe clothes for a snowy day.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "clothes",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_065",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain how to make a den indoors.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_066",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might be found on a woodland floor?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_067",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could a class prepare for a visitor?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_068",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe how an ice cube changes in a warm drink.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_069",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a puppy need in a new home?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_070",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the colours in a sunset.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_071",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How do bees help flowers?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "insects",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_072",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What makes a boat float?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "science",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_073",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What does an astronaut wear for a spacewalk?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_074",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a market in ancient Rome.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "history",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_075",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a windmill turn?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_076",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How do penguins keep warm?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_077",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a suitcase that can hold a whole house.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_078",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might a family travel on a soap bubble?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_079",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might a bedroom in a mountain look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "housing",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_080",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a book whose pages are made of water.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "description_081",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How could someone make a puppet from a sock?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_082",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a road on a rainy evening.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_083",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might be happening backstage at a theatre?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_084",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would someone see in a vegetable patch?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_085",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a banana change as it ripens?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_086",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What might be on the cover of a book?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_087",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What could be useful on a camping trip?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "outdoors",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_088",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain a game played with counters.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_089",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What does a horse look like when it runs?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_090",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe the tools in an artist's bag.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_091",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a rainbow form?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "science",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_092",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Why do some birds travel so far in winter?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_093",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Explain why Earth has day and night.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_094",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How does a camera take a photograph?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_095",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What happens to a puddle in the sunshine?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "water",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_096",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How did people send messages before telephones?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "not_applicable",
+    "knowledge_requirement": "specialist",
+    "safe_for_default_bank": true,
+    "tags": [
+      "history",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_097",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a town small enough to fit in a pocket.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_098",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "How might an orchestra of insects make music?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_099",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "What would a postbox for sea creatures look like?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "description_100",
+    "prompt_version": "1.0.0",
+    "genre": "description",
+    "mode_compatibility": [
+      "idea_basket"
+    ],
+    "prompt_text": "Describe a map that changes when someone walks.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  }
+]

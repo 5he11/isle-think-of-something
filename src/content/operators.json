@@ -1,0 +1,44 @@
+{
+  "story": {
+    "version": "story_v2",
+    "steps": [
+      { "name": "PERSON", "question": "Who is in the story?" },
+      { "name": "GOAL", "question": "What do they want to do?" },
+      {
+        "name": "SURPRISE_CHANGE",
+        "question": "What changes or surprises them?"
+      },
+      { "name": "DO", "question": "What do they do next?" },
+      { "name": "END", "question": "How does it finish?" }
+    ]
+  },
+  "opinion": {
+    "version": "opinion_v2",
+    "steps": [
+      { "name": "WHO", "question": "Who does this matter to?" },
+      {
+        "name": "GOOD",
+        "question": "What is one good thing about your choice?"
+      },
+      {
+        "name": "DIFFERENT",
+        "question": "How might another person choose differently?"
+      },
+      { "name": "EXAMPLE", "question": "What example could show your idea?" },
+      {
+        "name": "ANOTHER_VIEW",
+        "question": "What might someone with another view say?"
+      }
+    ]
+  },
+  "description": {
+    "version": "description_v1",
+    "steps": [
+      { "name": "LOOK", "question": "What would you notice?" },
+      { "name": "PARTS", "question": "What parts does it have?" },
+      { "name": "USE", "question": "What does a part do?" },
+      { "name": "WHERE", "question": "Where is something located?" },
+      { "name": "EXAMPLE", "question": "What example do you know?" }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+dist
+.wrangler
+src/content/*.json
+playwright-report
+test-results

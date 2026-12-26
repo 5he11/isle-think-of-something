@@ -1,0 +1,25 @@
+# Parent review
+
+After private setup, use **Prompts** to read all three sets of topics. Keep the reserved set away from the child. Approve the bank only after checking age, wording, emotional safety and near duplicates. To use a smaller collection, leave the built-in bank off and add reviewed family topics.
+
+**Rounds** opens the saved record on any authorised device. A note and a transcription correction sit alongside the exact original words. Save edits before changing tabs. For adult suggestions and reminders, leave unknown values blank and use zero only if observed. Record a child's own words typed by a scribe separately from ideas supplied by an adult.
+
+**Review similar ideas** starts with a comparison that ignores differences in case, surrounding spaces and repeated whitespace. Punctuation still matters. Grouping uses the original child idea IDs. Exact matches move together. Ungroup to revise the selection. The initial distinct count and all original entries remain available.
+
+**Writing on paper** within a round links an observation to a saved topic. **Paper** is for an unseen task with no game plan. Standalone paper records use the date range only because they have no game mode or support setting.
+
+## Reading evidence
+
+Use **Learning Process** to filter similar starting conditions. Measured, training and transfer records have separate sections. The main sample requires a completed, assessed observation without an interruption or invalidation. For starts, a round with no requested clue uses the number of child ideas collected. An automatically displayed strategy question is part of starting support. Fresh-topic attempts and paper observations are reported separately so incomplete evidence can stay unknown.
+
+**Settings** shows the current support and rationale for each activity. Version 1.0.0 starts with a full question. Three consecutive observed starts before a requested clue with zero recorded adult content suggestions can reduce support by one step. Two early clue requests across successive observations or repeated topic access difficulties can add support. Distressed and transfer observations are excluded. The Worker recalculates these recommendations in saved order. Parent overrides take priority. The child can always ask for a clue.
+
+**Adventure Engagement** shows rounds grouped by the reward setting. An opened reveal comes from the saved record. Add explicit observations for voluntary continuation, island opens, comfortable stops, deferrals, interruptions or pressure. The app cannot infer a child's intention or feelings. These counts describe rounds and cannot establish the effect of the island on learning.
+
+**Reports** applies the same filters to a baseline and comparison period. Match familiarity, visible support and adult assistance before comparing. Widen dates when there are too few observations. Print previews exclude original prompts and fragments unless selected. Downloaded and clipboard reports include the full selected records. A spreadsheet-safe CSV protects formula-like cells by adding an apostrophe. JSON preserves the exact source.
+
+## Private copies
+
+Check every preview carefully. The local pattern scan can miss names and identifying details. Copying a report puts it on the device clipboard. Only the parent can mark a submission. The game never submits records to an AI service. Use **Family data** for a full backup or a validated restore. A report is not a restorable backup.
+
+Run `npm test -- src/parent` for synthetic domain and component checks, including T17, T46–49, T62–63 and T65. The full browser suite exercises the protected gate and review on another device.

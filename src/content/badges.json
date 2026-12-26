@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "badges": [
+    { "id": "FIRST_LANDING", "title": "First Landing", "predicate": "visit" },
+    {
+      "id": "STORY_TRAVELLER",
+      "title": "Story Traveller",
+      "predicate": "story"
+    },
+    {
+      "id": "OPINION_TRAVELLER",
+      "title": "Opinion Traveller",
+      "predicate": "opinion"
+    },
+    {
+      "id": "DETAIL_TRAVELLER",
+      "title": "Detail Traveller",
+      "predicate": "description"
+    },
+    {
+      "id": "CLUE_EXPLORER",
+      "title": "Clue Explorer",
+      "predicate": "clue_requested"
+    },
+    { "id": "CHANGED_COURSE", "title": "Changed Course", "predicate": "skip" },
+    { "id": "SAFE_STOP", "title": "Safe Stop", "predicate": "stop" },
+    {
+      "id": "NEW_ADVENTURE_VISITOR",
+      "title": "New Adventure",
+      "predicate": "transfer_probe"
+    },
+    {
+      "id": "ISLAND_EXPLORER",
+      "title": "Island Explorer",
+      "predicate": "all_genres"
+    }
+  ]
+}

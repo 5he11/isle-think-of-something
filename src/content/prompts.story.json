@@ -1,0 +1,3002 @@
+[
+  {
+    "prompt_id": "story_001",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child looks after a neighbour's pet for the afternoon. What happens?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_002",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone finds a bright ribbon in the garden. What happens next?",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "gardens",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_003",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two cousins take a train to the seaside.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_004",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A family makes a cake in the shape of a map.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "baking",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_005",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child opens a tiny bookshop in a cardboard box.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_006",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A drummer wants to start a band in the park.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_007",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "The teacher brings a large envelope to class.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_008",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A friend invents a new game with a ball and a hoop.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sports",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_009",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone builds a kite out of an old shirt.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_010",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A robin visits the same windowsill every morning.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_011",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A young astronaut packs a picnic for the Moon.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_012",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A turtle opens a post office under the sea.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_013",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A toy train makes a stop on a cloud.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_014",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child's drawings begin to move.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_015",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A character steps out of a book to visit a library.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_016",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two friends spend a day on a floating island.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "adventure",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_017",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A fox asks a child for a dancing lesson.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_018",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A visitor arrives from a planet made of glass.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_019",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A robot is curious about puddles.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_020",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "One morning, it starts to snow flower petals.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_021",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child tries to follow a butterfly round a meadow.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_022",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A bus driver decides to decorate the bus for spring.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_023",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Friends plan a picture to cover a whole wall.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_024",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone takes a new dish to a community picnic.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_025",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child plans a little surprise for a neighbour.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_026",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two friends set up a tent in a garden.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_027",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A cat curls up in an open suitcase.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_028",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child spots a message in a bottle on the beach.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_029",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A class decides what to put in a time capsule.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_030",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child makes up a game for a rainy afternoon.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_031",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A tree asks a gardener to help it see the world.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_032",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child can hear the thoughts of hats.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_033",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A whale would like to join a choir.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_034",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A folded paper boat grows big enough for its maker.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_035",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A cloud tries out a new shape for a special day.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_036",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone discovers a tune that changes the colour of the sky.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_037",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A lift has a button marked ‘Anywhere’.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_038",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A baker makes bread that floats.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_039",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A star comes to stay in a child's bedroom.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_040",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A mermaid wants to learn a game played on land.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_041",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A dancer prepares a show for a family gathering.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "dance",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_042",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A market stall sells only things beginning with one letter.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "shopping",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_043",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child sets out to build a bridge across a stream for toy cars.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "water",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_044",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A painter decides to use only shades of green.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_045",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A dog carries a soft toy to the park.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_046",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child grows a sunflower next to a garden gate.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "gardens",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_047",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "People on a street arrange a parade for their pets.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_048",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two friends try to photograph a shadow.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "science",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_049",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A football team designs a new kit.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_050",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child rides on the top deck of a bus for the first time.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_051",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A maker invents a machine for sorting dreams.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "inventions",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_052",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A mushroom village prepares for its first visitor.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_053",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "An apple rolls out of a lunchbox and introduces itself.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_054",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A pair of socks can take the wearer anywhere with a hop.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_055",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A tiny elephant moves into a doll's house.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_056",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "The toys plan a museum to show how children live.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_057",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A lighthouse starts sending messages to the stars.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_058",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A gardener grows a plant with buttons instead of flowers.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "gardens",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_059",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A library lends out smells as well as books.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_060",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "The wind brings a parcel to a rooftop garden.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "weather",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "training"
+  },
+  {
+    "prompt_id": "story_061",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A family spends the night on a train.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_062",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A class chooses a mascot for a school trip.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_063",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child turns a corner of a room into a small theatre.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "homes",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_064",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone plants a seed in a bright yellow boot.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "gardens",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_065",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two neighbours arrange a toy swap.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_066",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child makes a pattern with pebbles at the seaside.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_067",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A curious goat visits an outdoor painting class.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_068",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child learns to steer a canoe with a friend.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_069",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A musician takes a violin to a busy station.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_070",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child writes a letter to a favourite author.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_071",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A washing machine starts making tiny clothes for mice.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "machines",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_072",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child steps inside a painting for a look around.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_073",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "The Moon asks for ideas for a new name.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_074",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "An oak tree invites the park animals to a meeting.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_075",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A shop sells jars of sound.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_076",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A train passenger has a ticket to yesterday.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_077",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A small door appears in the side of a teapot.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "home",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_078",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A shadow wants to invent its own dance.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "dance",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_079",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "The class goes on a trip in a giant bubble.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "school",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_080",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A chef is asked to cook for a friendly giant.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "measured"
+  },
+  {
+    "prompt_id": "story_081",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child finds a smooth stone with a hole in the middle.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_082",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two cousins decide to send each other postcards made by hand.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "family",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_083",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A group of children turn a playground into a pretend town.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "games",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_084",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone makes a costume out of old newspapers.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "crafts",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_085",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child teaches a puppy a trick.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "pets",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_086",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A family plans a day out by bicycle.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "transport",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_087",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A young cook tries to make a sandwich for a whole team.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "food",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_088",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child takes a sketchbook to a busy harbour.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "art",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_089",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A group of neighbours start a seed library.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "community",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_090",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Friends put together a concert with kitchen objects.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "third_person_character",
+    "knowledge_requirement": "everyday",
+    "safe_for_default_bank": true,
+    "tags": [
+      "music",
+      "realistic"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_091",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Each morning, a different flag grows in a flowerpot.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "garden",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_092",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A child's umbrella works as a translator for birds.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "magic",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_093",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Two explorers discover a playground on a distant planet.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "space",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_094",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A river would like to try flowing uphill.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "nature",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_095",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A map shows places that have yet to be built.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "travel",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_096",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A family of penguins runs a hotel in the desert.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "animals",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_097",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "Someone opens a book with a different ending each day.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "books",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_098",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A crab brings an invitation to a party on the ocean floor.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "sea",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_099",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "A wooden horse dreams of riding a bicycle.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "toys",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  },
+  {
+    "prompt_id": "story_100",
+    "prompt_version": "1.0.0",
+    "genre": "story",
+    "mode_compatibility": [
+      "idea_basket",
+      "context_bridge",
+      "change_lab"
+    ],
+    "prompt_text": "An inventor builds a machine that makes invisible things visible.",
+    "age_band": "7-9",
+    "emotional_valence": "neutral",
+    "contains_harm": false,
+    "contains_death": false,
+    "contains_bullying": false,
+    "contains_injury": false,
+    "contains_fear": false,
+    "contains_loss": false,
+    "first_person_requirement": false,
+    "hypothetical_distance_default": "far_fictional",
+    "knowledge_requirement": "imaginative",
+    "safe_for_default_bank": true,
+    "tags": [
+      "inventions",
+      "fiction"
+    ],
+    "author_source": "Isle Think of Something!",
+    "review_status": "pending",
+    "training_or_probe": "transfer_probe"
+  }
+]

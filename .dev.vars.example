@@ -1,0 +1,3 @@
+# Disposable values for local synthetic play only. Never deploy these.
+LOCAL_DEV=true
+PARENT_PIN=246810

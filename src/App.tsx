@@ -1,0 +1,422 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { LockKeyhole } from 'lucide-react'
+import { api, ApiError, loadFamily, lock, login, SaveQueue } from './api'
+import {
+  defaultSettings,
+  roundSchema,
+  settingsSchema,
+  type Round,
+  type Family,
+  type Game,
+} from './domain/types'
+import { Harbour, Decoration, Stop } from './Harbour'
+import { ChildGame } from './child/ChildGame'
+import type { AdventureState } from './adventure'
+const Unsaved = lazy(() => import('./parent/Unsaved').then((m) => ({ default: m.Unsaved })))
+const Parent = lazy(() => import('./parent/Parent').then((m) => ({ default: m.Parent })))
+type Page =
+  'loading' | 'home' | 'gate' | 'setup' | 'parent' | 'play' | 'stopped' | 'finish' | 'decorate' | 'offline'
+
+export function App() {
+  const [page, show] = useState<Page>('loading')
+  const pageRef = useRef<Page>('loading')
+  const navigate = (to: Page) => {
+    pageRef.current = to
+    show(to)
+  }
+  const [game, setGame] = useState<Game | null>(null)
+  const [family, setFamily] = useState<Family>()
+  const [resume, setResume] = useState<Round>()
+  const [status, setStatus] = useState('')
+  const [failure, warn] = useState('')
+  const [decoration, choose] = useState('')
+  const poolRef = useRef('')
+  poolRef.current = decoration
+  const [problem, report] = useState('')
+  const [pending, setPending] = useState(false)
+  // Matches the adult session lifetime in worker/access.ts. Child play has no time limit.
+  const [adultUntil, setAdultUntil] = useState(0)
+  useEffect(() => {
+    if (!adultUntil) return
+    const expire = () => {
+      if (Date.now() < adultUntil || !['parent', 'setup'].includes(pageRef.current)) return
+      setAdultUntil(0)
+      lock()
+      setFamily(undefined)
+      report('Parent Mode has locked. Enter your PIN to reopen it.')
+      navigate('gate')
+    }
+    const timeout = window.setTimeout(expire, Math.max(0, adultUntil - Date.now()))
+    document.addEventListener('visibilitychange', expire)
+    return () => {
+      window.clearTimeout(timeout)
+      document.removeEventListener('visibilitychange', expire)
+    }
+  }, [adultUntil])
+  const completed = useRef<Round | null>(null)
+  const [queue] = useState(
+    () =>
+      new SaveQueue(
+        (state, error) => {
+          setStatus(
+            state === 'confirmed'
+              ? 'Your ideas are saved.'
+              : state === 'pending'
+                ? 'Saving…'
+                : 'Not saved yet.',
+          )
+          warn(
+            state === 'error'
+              ? error instanceof ApiError
+                ? error.message
+                : 'Check the connection and retry.'
+              : '',
+          )
+        },
+        (round, receipt) => {
+          setGame((g) =>
+            g
+              ? {
+                  ...g,
+                  adventure: receipt.adventure,
+                  seen: g.seen.includes(round.prompt_id) ? g.seen : [...g.seen, round.prompt_id],
+                  resume: null,
+                }
+              : g,
+          )
+          if (
+            round.stage === 'CHILD_COMPLETE' &&
+            pageRef.current === 'finish' &&
+            round.round_id === completed.current?.round_id &&
+            receipt.offer
+          ) {
+            void api<{ ok: boolean }>('/api/reveal', { pool: receipt.offer, round_id: round.round_id })
+              .then((result) => {
+                if (
+                  result.ok &&
+                  pageRef.current === 'finish' &&
+                  round.round_id === completed.current?.round_id
+                ) {
+                  choose(receipt.offer!)
+                  navigate('decorate')
+                }
+              })
+              .catch(() => {
+                /* An unseen choice remains available in the harbour. */
+              })
+          }
+        },
+      ),
+  )
+  const request = useRef(0)
+  async function load() {
+    const seq = ++request.current
+    try {
+      const g = await api<Game | null>('/api/game')
+      if (request.current !== seq) return
+      if (g) {
+        settingsSchema.parse(g.settings)
+        if (g.resume) roundSchema.parse(g.resume)
+      }
+      setGame(g)
+      navigate('home')
+    } catch {
+      if (request.current === seq) navigate('offline')
+    }
+  }
+  useEffect(() => {
+    void load()
+    const retry = () => void queue.flush()
+    function leave(e: BeforeUnloadEvent) {
+      if (queue.unsaved) {
+        e.preventDefault()
+        e.returnValue = true
+      }
+    }
+    window.addEventListener('online', retry)
+    window.addEventListener('beforeunload', leave)
+    return () => {
+      window.removeEventListener('online', retry)
+      window.removeEventListener('beforeunload', leave)
+    }
+  }, [queue])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.setAttribute('tabindex', '-1')
+    document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [page])
+  function home() {
+    completed.current = null
+    setResume(undefined)
+    report('')
+    navigate('home')
+  }
+  function stop() {
+    if (completed.current) {
+      const r = structuredClone(completed.current)
+      r.stage = 'STOPPED'
+      r.actions.push('stop')
+      r.skips.stop_reason = 'child_choice'
+      queue.enqueue(r)
+    }
+    completed.current = null
+    navigate('stopped')
+  }
+  function exit() {
+    lock()
+    setAdultUntil(0)
+    setFamily(undefined)
+    setGame(null)
+    report('')
+    setStatus('')
+    navigate('loading')
+    void load()
+  }
+  async function reload() {
+    const f = await loadFamily()
+    if (pageRef.current === 'parent') setFamily(f)
+  }
+  async function unlock(pin: string) {
+    setPending(true)
+    report('')
+    try {
+      const until = Date.now() + 1800000
+      await login(pin)
+      if (pageRef.current !== 'gate') {
+        lock()
+        return
+      }
+      setAdultUntil(until)
+      if (!game) {
+        navigate('setup')
+        return
+      }
+      const f = await loadFamily()
+      if (pageRef.current === 'gate') {
+        setFamily(f)
+        navigate('parent')
+      }
+    } catch (e) {
+      lock()
+      report(e instanceof ApiError ? e.message : 'Check your family connection.')
+    } finally {
+      setPending(false)
+    }
+  }
+  async function setup() {
+    report('')
+    setPending(true)
+    try {
+      await api('/api/parent/setup', { consent: true, settings: defaultSettings })
+      const f = await loadFamily()
+      if (pageRef.current === 'setup') {
+        // The cloud profile now exists, even if the parent's session expires before returning home.
+        setGame({
+          profile_id: f.profile_id,
+          settings: defaultSettings,
+          seen: [],
+          prompts: [],
+          support: {},
+          adventure: null,
+          resume: null,
+        })
+        setFamily(f)
+        navigate('parent')
+      }
+    } catch (err) {
+      report(err instanceof ApiError ? err.message : 'Check your connection.')
+    } finally {
+      setPending(false)
+    }
+  }
+  const gate = () => {
+    report('')
+    navigate('gate')
+  }
+  return (
+    <div className={game?.settings.reduced_motion ? 'still' : ''}>
+      {page === 'loading' && (
+        <p role="status" className="centre">
+          Opening the harbour…
+        </p>
+      )}
+      {page === 'offline' && (
+        <main className="centre card stack">
+          <h1>Connection needed</h1>
+          <p>Ask a grown-up to check the connection or renew family sign-in.</p>
+          <a href="/" target="_blank" rel="noreferrer">
+            Open sign-in separately
+          </a>
+          <button onClick={() => void load()}>Retry</button>
+        </main>
+      )}
+      {page === 'home' && (
+        <Harbour
+          game={game}
+          gate={gate}
+          stop={stop}
+          choose={(pool) => {
+            choose(pool)
+            navigate('decorate')
+          }}
+          start={(resume) => {
+            if (!queue.unsaved) setStatus('')
+            setResume(resume ? (game?.resume ?? undefined) : undefined)
+            navigate('play')
+          }}
+        />
+      )}
+      {page === 'gate' && (
+        <main className="centre card stack">
+          <LockKeyhole size={36} />
+          <h1>Parent Mode</h1>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const pin = String(new FormData(e.currentTarget).get('pin'))
+              e.currentTarget.reset()
+              void unlock(pin)
+            }}
+          >
+            <label>
+              Parent PIN
+              <input
+                type="password"
+                name="pin"
+                inputMode="numeric"
+                pattern="[0-9]{6,12}"
+                autoComplete="off"
+                required
+              />
+            </label>
+            <div className="row">
+              <button className="primary" disabled={pending}>
+                Unlock
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  lock()
+                  home()
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+          <p role="alert">{problem}</p>
+        </main>
+      )}
+      {page === 'setup' && (
+        <main className="centre card stack">
+          <h1>Set up your private island</h1>
+          <p>
+            Confirmed actions, exact words, topics, choices and parent notes go to your private Cloudflare
+            database. A connection is needed to sign in, review history and save. Closing before
+            confirmation can lose unsaved work.
+          </p>
+          <p>
+            Use a nickname and leave out contact details. There are no adverts, third-party analytics,
+            automatic AI submissions or audio recordings. Timing starts off. Only a parent can export or
+            delete records.
+          </p>
+          <p>
+            Review the topics before opening the game to a child. You can also restore a family file in
+            Family data after setup.
+          </p>
+          <button className="primary" disabled={pending} onClick={setup}>
+            I agree to private cloud saves
+          </button>
+          <button disabled={pending} onClick={exit}>
+            Cancel
+          </button>
+          <p role="alert">{problem}</p>
+        </main>
+      )}
+      {page === 'parent' && family && (
+        <Suspense fallback={<p role="status">Opening Parent Mode…</p>}>
+          {queue.unsaved && (
+            <Unsaved
+              failure={failure}
+              rounds={queue.pendingRounds()}
+              discard={() => {
+                if (queue.discard()) {
+                  warn('')
+                  exit()
+                }
+              }}
+            />
+          )}
+          <Parent family={family} reload={reload} exit={exit} />
+        </Suspense>
+      )}
+      {page === 'play' && game && (
+        <ChildGame
+          game={game}
+          resume={resume}
+          status={status}
+          onHome={home}
+          onSave={(r) => queue.enqueue(r)}
+          onStop={stop}
+          onFinish={(r) => {
+            completed.current = r
+            navigate('finish')
+          }}
+        />
+      )}
+      {page === 'stopped' && (
+        <main className="centre card stack centred">
+          <h1>Stopped.</h1>
+          <p role="status">{status}</p>
+          <button onClick={home}>Back to the {game?.adventure ? 'island' : 'harbour'}</button>
+        </main>
+      )}
+      {page === 'finish' && (
+        <main className="centre stack">
+          <div className="row top">
+            <button onClick={home}>Skip</button>
+            <Stop stop={stop} />
+          </div>
+          <section className="card stack centred">
+            <h1>Sea you later</h1>
+            <p role="status">{status}</p>
+            <button onClick={home}>Back to the harbour</button>
+            <details>
+              <summary>Help</summary>You can stop here.
+            </details>
+          </section>
+        </main>
+      )}
+      {page === 'decorate' && (
+        <Decoration
+          pool={decoration}
+          firstShow={!!completed.current}
+          stop={stop}
+          home={home}
+          apply={async (item) => {
+            const state = await api<AdventureState>('/api/decorate', { pool: decoration, item })
+            setGame((g) => (g ? { ...g, adventure: state } : g))
+            if (pageRef.current === 'decorate' && poolRef.current === decoration) home()
+          }}
+        />
+      )}
+      {failure && (
+        <aside className="notice centre stack" role="alert">
+          <strong>Keep this tab open. Ask a grown-up to check the connection.</strong>
+          <details>
+            <summary>Save help for a grown-up</summary>
+            <p>
+              {failure} Reloading or closing can lose unsaved changes. For conflicting copies, return to the
+              harbour and open Parent Mode to review both.
+            </p>
+            <a href="/" target="_blank" rel="noreferrer">
+              Renew family sign-in separately
+            </a>
+          </details>
+          <button onClick={() => void queue.flush()}>Retry save</button>
+        </aside>
+      )}
+    </div>
+  )
+}
