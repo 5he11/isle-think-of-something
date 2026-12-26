@@ -257,6 +257,17 @@ export const roundSchema = z
       badge_events: list,
       cosmetic_choice_offered: note,
       cosmetic_choice_selected: note,
+      decoration_exit: z.enum(['later', 'skip', 'stop']).optional(),
+      session: z
+        .strictObject({
+          id: z.uuid(),
+          opened_island: flag,
+          new_round_from_harbour: flag,
+          followed_reveal: flag,
+          visible: flag,
+          notifications: flag,
+        })
+        .optional(),
       child_opened_reward_screen: flag,
       continued_voluntarily_after_reward: observed,
       reward_related_parent_observation: note,
@@ -264,7 +275,15 @@ export const roundSchema = z
     chatgpt_submission: submission,
     export_history: z.array(submission),
     strategy_taps: list,
-    bridge: z.strictObject({ known: text, name: text, route: text }).nullable(),
+    bridge: z
+      .strictObject({
+        known: text,
+        name: text,
+        route: text,
+        provenance: z.literal('child').optional(),
+        child_ideas_before: count.optional(),
+      })
+      .nullable(),
     stretch: note,
     paper_invited: observed,
   })
@@ -329,15 +348,20 @@ export type Game = {
   seen: string[]
   prompts: Prompt[]
   support: Record<string, Level>
+  fixed_support?: string[]
   adventure: AdventureState | null
   resume: Round | null
 }
 export function newRound(game: Game, prompt: Prompt, mode: Mode): Round {
   const now = new Date()
   const genre = prompt.genre
-  const support = game.support[genre + ':' + mode] ?? 3
+  const key = genre + ':' + mode
+  const support = game.settings.overrides[key] ?? game.support[key] ?? 3
+  const fixed = game.fixed_support?.includes(key) || game.settings.overrides[key] != null
   const probe = prompt.training_or_probe === 'transfer_probe'
-  const initial = (probe && game.settings.transfer_lower ? Math.max(0, support - 1) : support) as Level
+  const initial = (
+    probe && game.settings.transfer_lower && !fixed ? Math.max(0, support - 1) : support
+  ) as Level
   const chapter = game.adventure?.current_chapter ?? 'harbour'
   const seen = game.seen.includes(prompt.prompt_id)
   const timed = game.settings.timing_enabled

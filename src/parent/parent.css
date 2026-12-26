@@ -195,6 +195,9 @@
 .parent .chart {
   min-width: 0;
 }
+.parent .paper-bar {
+  display: none;
+}
 @media print {
   :has(> .parent) > :not(.parent) {
     display: none !important;
@@ -221,8 +224,30 @@
     padding: 0;
   }
   .parent .facts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0;
+  }
+  .parent .rates li {
+    margin: 5pt 0;
+  }
+  .parent .paper-bar {
+    display: block;
+    float: right;
+    margin: 3pt 0 0 8pt;
+    width: 26%;
+    height: auto;
+    max-width: 140pt;
+  }
+  .parent .rates li::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+  .parent .rates strong {
+    font-size: 10pt;
+  }
+  .parent .facts dt, .parent article strong {
+    break-after: avoid;
   }
   .parent :is(h2, h3, h4) {
     break-after: avoid;

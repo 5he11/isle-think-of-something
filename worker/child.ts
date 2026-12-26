@@ -99,12 +99,13 @@ function withoutTiming(round: Round, previous?: Round | null) {
     round.missing_data.push('Timing off')
 }
 export async function game(store: Store, p: Profile): Promise<Game> {
-  const [history, resume, custom, seen, builtins] = await Promise.all([
+  const [history, resume, custom, seen, builtins, claims] = await Promise.all([
     store.instructionalHistory(p.id),
     store.current(p.id),
     store.prompts(p.id, true),
     store.seen(p.id),
     p.settings.bank_reviewed ? import('./catalogue').then((m) => m.reviewedBank) : [],
+    store.query('SELECT prompt FROM probe_reservations WHERE profile=?', p.id).raw<[string]>(),
     store.repair(p),
   ])
   await store.same(p)
@@ -150,7 +151,8 @@ export async function game(store: Store, p: Profile): Promise<Game> {
         tags: ['family'],
       })),
     ].filter((t) => settings.transfer_enabled || t.training_or_probe !== 'transfer_probe'),
-    seen,
+    seen: [...seen, ...claims.map(([id]) => id)],
+    fixed_support: Object.keys(settings.overrides),
     adventure: visible(p),
     support,
     resume: resume && !terminal(resume) ? updateRound(resume) : null,
@@ -167,7 +169,14 @@ function result(p: Profile, r: Round, revision: number) {
     c.milestone_unlocked_this_round.some((id) => !p.adventure.seen_notifications.includes(id))
       ? c.cosmetic_choice_offered
       : null
-  return { revision, adventure: visible(p), offer }
+  const badge = !!(
+    visible(p) &&
+    p.settings.reward_notifications_enabled &&
+    r.stage === 'CHILD_COMPLETE' &&
+    !r.skips.round_stopped_early &&
+    c.badge_events.length
+  )
+  return { revision, adventure: visible(p), offer, badge }
 }
 async function acknowledgement(store: Store, profile: string, roundId: string, requestId: string) {
   const revision = await store
@@ -177,6 +186,59 @@ async function acknowledgement(store: Store, profile: string, roundId: string, r
   const [current, saved] = await Promise.all([store.profile(), store.round(profile, roundId)])
   conflict(current?.id === profile && saved)
   return result(current, saved, revision)
+}
+async function validateTopic(store: Store, p: Profile, r: Round) {
+  const builtin = p.settings.bank_reviewed
+    ? (await import('./catalogue')).reviewedById.get(r.prompt_id)
+    : undefined
+  const entry = builtin ?? (await store.customPrompt(p.id, r.prompt_id))
+  requireThat(
+    entry &&
+      entry.review_status === 'approved' &&
+      (p.settings.transfer_enabled || entry.training_or_probe !== 'transfer_probe') &&
+      entry.prompt_version === r.prompt_version &&
+      entry.prompt_text === r.prompt_text &&
+      entry.genre === r.genre &&
+      entry.training_or_probe === r.training_or_probe &&
+      entry.mode_compatibility.some((m) => m === r.mode),
+    409,
+    'Please check this topic with a parent.',
+  )
+}
+function reservation(store: Store, p: Profile, prompt: string) {
+  return store
+    .query('SELECT round_id FROM probe_reservations WHERE profile=? AND prompt=?', p.id, prompt)
+    .first<string>('round_id')
+}
+// A device must hold the claim before showing an unseen topic. A cancelled
+// request can only remove its own claim, never an exposure or another child's work.
+export async function reserve(store: Store, p: Profile, data: unknown) {
+  const { round: r, cancel } = z.object({ round: roundSchema, cancel: z.boolean() }).parse(data)
+  requireThat(
+    r.profile_id === p.id && r.training_or_probe === 'transfer_probe' && !r.actions.length && !r.revision,
+  )
+  if (cancel) {
+    await store
+      .query(
+        'DELETE FROM probe_reservations WHERE profile=? AND prompt=? AND round_id=?',
+        p.id,
+        r.prompt_id,
+        r.round_id,
+      )
+      .run()
+    return { ok: true }
+  }
+  await validateTopic(store, p, r)
+  conflict(
+    !(await store.query('SELECT 1 FROM exposure WHERE profile=? AND prompt=?', p.id, r.prompt_id).first()),
+  )
+  const owner = await reservation(store, p, r.prompt_id)
+  if (owner) conflict(owner === r.round_id)
+  else
+    await store.run(p, [
+      store.query('INSERT INTO probe_reservations VALUES(?,?,?)', p.id, r.prompt_id, r.round_id),
+    ])
+  return { ok: true }
 }
 export async function checkpoint(store: Store, p: Profile, data: unknown) {
   const { round: r, request_id } = z.object({ round: roundSchema, request_id: z.uuid() }).parse(data)
@@ -206,22 +268,15 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
     r.prompt_seen_before = old.prompt_seen_before
   } else {
     conflict(!(await store.query('SELECT id FROM deleted WHERE id=?', r.round_id).first()))
-    const builtin = p.settings.bank_reviewed
-      ? (await import('./catalogue')).reviewedById.get(r.prompt_id)
-      : undefined
-    const entry = builtin ?? (await store.customPrompt(p.id, r.prompt_id))
-    requireThat(
-      entry &&
-        entry.review_status === 'approved' &&
-        (p.settings.transfer_enabled || entry.training_or_probe !== 'transfer_probe') &&
-        entry.prompt_version === r.prompt_version &&
-        entry.prompt_text === r.prompt_text &&
-        entry.genre === r.genre &&
-        entry.training_or_probe === r.training_or_probe &&
-        entry.mode_compatibility.some((m) => m === r.mode),
-      409,
-      'Please check this topic with a parent.',
-    )
+    await validateTopic(store, p, r)
+    if (r.training_or_probe === 'transfer_probe') {
+      const owner = await reservation(store, p, r.prompt_id)
+      conflict(!owner || owner === r.round_id)
+      if (owner)
+        ops.push(
+          store.query('DELETE FROM probe_reservations WHERE profile=? AND round_id=?', p.id, r.round_id),
+        )
+    }
     r.prompt_seen_before = !!(await store
       .query('SELECT 1 FROM exposure WHERE profile=? AND prompt=?', p.id, r.prompt_id)
       .first())
@@ -237,7 +292,20 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
   if (old?.timing.first_idea_latency_valid === false) r.timing.first_idea_latency_valid = false
   if (old?.selection.choice_latency_valid === false) r.selection.choice_latency_valid = false
   annotations(r, old)
+  const session = r.reward_context.session
   const c = (r.reward_context = old?.reward_context ?? context(p))
+  if (!old && session) {
+    const showing = !!visible(p)
+    c.session = {
+      ...session,
+      visible: showing,
+      notifications: showing && p.settings.reward_notifications_enabled,
+      opened_island: showing && session.opened_island,
+      followed_reveal: showing && session.followed_reveal,
+    }
+  }
+  if (old?.stage === 'CHILD_COMPLETE' && r.stage === 'STOPPED' && c.child_opened_reward_screen)
+    c.decoration_exit = 'stop'
   const events: RewardEvent[] = []
   if (p.settings.reward_system_enabled && (p.settings.island_visible || p.settings.record_hidden)) {
     for (const intentional_action of r.actions.slice(old?.actions.length ?? 0)) {
@@ -302,11 +370,27 @@ export async function reveal(store: Store, p: Profile, data: unknown) {
   return { ok: true }
 }
 export async function decorate(store: Store, p: Profile, data: unknown) {
-  const { pool, item } = z.object({ pool: z.string(), item: z.string().nullable() }).parse(data)
+  const { pool, item, exit, round_id } = z
+    .object({
+      pool: z.string(),
+      item: z.string().nullable(),
+      exit: z.enum(['later', 'skip', 'stop']).optional(),
+      round_id: z.uuid().optional(),
+    })
+    .parse(data)
   requireThat(visible(p) && p.adventure.offered_pools.includes(pool), 403)
-  if (!item) return visible(p)
   const offer = await store.offer(p.id, pool)
   requireThat(offer)
+  if (!item) {
+    if (exit && round_id === offer.round_id) {
+      const r = await store.round(p.id, round_id)
+      if (r?.reward_context.child_opened_reward_screen && !r.reward_context.decoration_exit) {
+        r.reward_context.decoration_exit = exit
+        await store.run(p, [store.save(r)])
+      }
+    }
+    return visible(p)
+  }
   const change = choose(p.adventure, offer, item, crypto.randomUUID())
   requireThat(change)
   if (

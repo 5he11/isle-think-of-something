@@ -4,9 +4,13 @@ This is the evidence index for [release issue #40](https://github.com/5he11/isle
 
 ## Initial implementation results
 
-The 0.1.0 build passed a clean lockfile install, local D1 migrations, TypeScript and Vite with Node.js 24.22.3. Vitest ran 73 passing tests in 10 files. Playwright ran four scenarios in each of Chromium 156.0.8078.79, Firefox 162.0.1 and WebKit 27.2 on Linux. All 12 passed. The test machine used a system Chromium binary and locally installed WebKit shared libraries. The Playwright host dependency check was skipped after supplying those libraries. All three engines launched and ran the scenarios.
+The 0.1.0 build passed a clean lockfile install, local D1 migrations, TypeScript and Vite with Node.js 24.22.3. Vitest ran 103 passing tests in 11 files. Playwright ran four scenarios in each of Chromium 156.0.8078.79, Firefox 162.0.1 and WebKit 27.2 on Linux. All 12 passed. The test machine used a system Chromium binary and locally installed WebKit shared libraries. The Playwright host dependency check was skipped after supplying those libraries. All three engines launched and ran the scenarios.
 
 The [family tests][family] include a private file download with the sensitive-pattern warning, a cancelled deletion, full removal, two restores and a comparison of the complete backup. The [additional flows][secondary] exercise quiet paper writing, hidden and disabled islands, keyboard exits and the first season following visit 55. Worker tests include a 150-round synthetic history, overlapping writes, stale edits and optional R2 in Miniflare. See the [parent tests][parent], [evidence tests][evidence] and [child tests][child] for consent, optional controls and speech with a simulated local engine. The optional integration review is [recorded separately](integrations.md).
+
+[Report tests][reports] exercise filters, drill-down, overlapping periods, empty comparisons, optional raw writing, sensitive-pattern checks and cancellation. Chromium print checks on synthetic records produced five- and six-page versions with six monochrome bars. The [Worker tests][worker] cover upgrading an older database, restoring across a changed topic collection, retaining grouped ideas and paper observations, and invalidating consented timing measurements. Two devices competing for an unseen prompt can hold only one claim. Cancelling before display leaves no resumable round. See the [storage notes](storage.md) for the interruption case.
+
+The [harbour](harbour.png) was captured before setup with no family record. The family scenario checks the first badge and a deferred choice. Session observations distinguish starting another visit from resuming. A parent records whether continuation was voluntary.
 
 The six cloud cases still need the live checks listed below. These passes establish local behaviour. No person has approved the built-in topics through these tests. Physical devices, real Access renewal, assistive technology, real speech hardware and a production workload remain outside the automated results.
 
@@ -108,6 +112,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 [evidence]: ../src/parent/evidence.test.ts
 [topics]: ../src/content/prompts.test.ts
 [parent]: ../src/parent/Parent.test.tsx
+[reports]: ../src/parent/Reports.test.tsx
 [secondary]: ../e2e/secondary.spec.ts
 [access]: ../worker/access.test.ts
 

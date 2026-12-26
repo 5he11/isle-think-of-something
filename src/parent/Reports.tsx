@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CAUTION, type Round } from '../domain/types'
 import { Check, Exports, Facts, human, Preview, type Props } from './Controls'
-import { analysisRequest, limitations, oneRound, prettyJSON } from './exports'
+import { analysisRequest, limitations, oneRound, prettyJSON, reportCaution } from './exports'
 import { groups, learning, engagement, proportion } from './assessment'
 
 const keys = [
@@ -95,13 +95,22 @@ function Learning({ rounds }: { rounds: Round[] }) {
         {chart.map((c) => (
           <li key={c.label}>
             {c.label}
+            {/* A fixed-size vector bar stays beside its label across page breaks.
+                Printing a responsive chart at the browser width can crop its axes. */}
+            {c.percent !== null && (
+              <svg className="paper-bar" viewBox="0 0 102 10" width="102" height="10" aria-hidden="true">
+                <rect x="1" y="1" width="100" height="8" fill="white" stroke="black" />
+                <rect x="1" y="1" width={c.percent} height="8" fill="black" />
+              </svg>
+            )}
             <strong>{fraction(c)}</strong>
           </li>
         ))}
       </ol>
       <p>
         Support at the start and the median highest support use 0 for the prompt alone and 3 for a full
-        question. Categories below show the number of records in each group.
+        question. Change Lab categories count strategy taps only. Open the round to read the child’s own
+        words.
       </p>
       <Facts data={context} />
     </>
@@ -111,24 +120,39 @@ function Adventure({ rounds }: { rounds: Round[] }) {
   return (
     <>
       <p>{CAUTION}</p>
-      {engagement(rounds).map(({ enabled, rounds, opened, continued, selected, pressure, observations }) => (
-        <div key={String(enabled)}>
-          <h4>
-            Rewards {enabled ? 'on' : 'off'} · {count(rounds)}
-          </h4>
-          <Facts
-            data={{
-              opened: fraction(opened),
-              continued_after_reward: fraction(continued),
-              decoration_selected: fraction(selected),
-              pressure_reported: fraction(pressure),
-              observations,
-            }}
-          />
-        </div>
-      ))}
+      {engagement(rounds).map(
+        ({
+          enabled,
+          rounds,
+          sessions,
+          sessionDetails,
+          opened,
+          continued,
+          selected,
+          pressure,
+          observations,
+        }) => (
+          <div key={String(enabled)}>
+            <h4>
+              Rewards {enabled ? 'on' : 'off'} · {count(rounds)} · {count(sessions, 'session')}
+            </h4>
+            <Facts
+              data={{
+                ...sessionDetails,
+                opened_reward_screen: fraction(opened),
+                continued_after_reward: fraction(continued),
+                decoration_selected: fraction(selected),
+                pressure_reported: fraction(pressure),
+                observations,
+              }}
+            />
+          </div>
+        ),
+      )}
       <p>
-        Voluntary continuation and pressure are reported only by a parent. See Learning Process for transfer.
+        A session groups rounds until Stop, a reload or leaving Parent Mode. Another start means the child
+        used Start a visit at the harbour and opened a topic. A parent records whether continuing was
+        voluntary or felt pressured. See Learning Process for transfer.
       </p>
     </>
   )
@@ -177,8 +201,7 @@ export function Reports({
   const printText = comparing
     ? prettyJSON({
         pseudonym,
-        interpretation_caution: CAUTION,
-        limitations,
+        interpretation_caution: reportCaution(periods),
         periods: periods.map(({ rounds, summary, ...dates }) => ({
           ...dates,
           ...summary,
@@ -238,8 +261,8 @@ export function Reports({
         {panel !== 'Rounds' && <p>{limitations}</p>}
         {overlap && (
           <p role="alert">
-            Choose a baseline end before the comparison starts. Open or overlapping dates may include the same
-            records twice.
+            Choose a baseline end before the comparison starts. Open or overlapping dates may include the
+            same records twice.
           </p>
         )}
         {comparing && (

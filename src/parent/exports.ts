@@ -39,8 +39,33 @@ export function valueText(value: unknown): string {
 
 export const prettyJSON = (data: unknown) => JSON.stringify(data, null, 2)
 
+// Keep the established headings and include new observation fields in plain-text previews.
+const rewardLabels: Record<string, string> = {
+  reward_system_enabled: 'Reward system enabled',
+  reward_rules_version: 'Reward rules version',
+  reward_schema_version: 'Reward schema version',
+  adventure_chapter_before: 'Adventure chapter before',
+  adventure_chapter_after: 'Adventure chapter after',
+  eligible_participation_event: 'Eligible Explorer Visit',
+  reward_event_ids: 'Reward event IDs',
+  milestone_unlocked_this_round: 'Milestone unlocked',
+  badge_events: 'Badges',
+  cosmetic_choice_offered: 'Cosmetic choice offered',
+  cosmetic_choice_selected: 'Cosmetic selected',
+  decoration_exit: 'Decoration exit',
+  session: 'Island session',
+  child_opened_reward_screen: 'Opened reward screen',
+  continued_voluntarily_after_reward: 'Continued voluntarily',
+  reward_related_parent_observation: 'REWARD-RELATED PARENT OBSERVATION',
+}
+
 export function copyForChatGPT(r: Round, pseudonym = 'H', withJSON = false) {
   const { assistance: help, reward_context: a } = r
+  const contextKeys = new Set([...Object.keys(rewardLabels), ...Object.keys(a)])
+  const context = Array.from(contextKeys, (key, index): [string, unknown] => [
+    (index === 0 ? 'ADVENTURE CONTEXT:\n' : '') + (rewardLabels[key] ?? key.replaceAll('_', ' ')),
+    Reflect.get(a, key),
+  ])
   const fields: [string, unknown][] = [
     ['Pseudonym', pseudonym],
     ['Schema', r.schema_version],
@@ -69,8 +94,11 @@ export function copyForChatGPT(r: Round, pseudonym = 'H', withJSON = false) {
     ],
     ['BRIDGE', r.bridge],
     ['GAME FRAMES', r.game_supplied_content],
+    ['STRATEGY CHOICES', r.strategy_taps],
     ['CUE HISTORY', r.cue_history],
     ['Raw idea count', r.raw_idea_count],
+    ['Exact distinct count', r.automatic_exact_distinct_count],
+    ['Parent-reviewed groups by idea ID', r.parent_semantic_duplicate_groups],
     ['Distinct idea count', r.distinct_idea_count],
     ['Distinct-count method', r.distinct_count_method],
     ['SELECTION', r.selection],
@@ -78,26 +106,14 @@ export function copyForChatGPT(r: Round, pseudonym = 'H', withJSON = false) {
       'Selected words',
       r.raw_ideas.filter((i) => r.selection.selected_idea_ids.includes(i.idea_id)).map((i) => i.text),
     ],
+    ['Optional stretch', r.stretch],
     ['ASSISTANCE:\nAdult content ideas', help.adult_content_ideas_given],
     ['Adult strategy reminders', help.adult_strategy_reminders],
     ['Child requested hints', help.child_requested_hint_count],
     ['STOP / SKIP', r.skips],
     ['TRANSFER', r.transfer_metrics],
     ['OFFLINE WRITING', r.optional_offline_writing],
-    ['ADVENTURE CONTEXT:\nReward system enabled', a.reward_system_enabled],
-    ['Reward rules version', a.reward_rules_version],
-    ['Reward schema version', a.reward_schema_version],
-    ['Adventure chapter before', a.adventure_chapter_before],
-    ['Adventure chapter after', a.adventure_chapter_after],
-    ['Eligible Explorer Visit', a.eligible_participation_event],
-    ['Reward event IDs', a.reward_event_ids],
-    ['Milestone unlocked', a.milestone_unlocked_this_round],
-    ['Badges', a.badge_events],
-    ['Cosmetic choice offered', a.cosmetic_choice_offered],
-    ['Cosmetic selected', a.cosmetic_choice_selected],
-    ['Opened reward screen', a.child_opened_reward_screen],
-    ['Continued voluntarily', a.continued_voluntarily_after_reward],
-    ['REWARD-RELATED PARENT OBSERVATION', a.reward_related_parent_observation],
+    ...context,
     ['PARENT OBSERVATION', r.parent_observation],
     ['OBSERVATION DETAILS', r.observation],
     ['MISSING DATA', r.missing_data],
@@ -127,9 +143,20 @@ function block(value: unknown) {
   return '\n' + fence + '\n' + text + '\n' + fence + '\n'
 }
 
+export function reportCaution(periods: Period[]) {
+  const ids = periods.flatMap((p) => p.rounds.map((r) => r.round_id))
+  const unique = new Set(ids).size
+  const warnings = [CAUTION, limitations]
+  if (unique === 1) warnings.push(oneRound)
+  if (unique < ids.length)
+    warnings.push(
+      'Some rounds occur in both periods. Compare separate dates before interpreting any differences.',
+    )
+  return warnings.join(' ')
+}
+
 export function exportRecords(periods: Period[], format: Format, pseudonym = 'H') {
-  const count = periods.reduce((n, p) => n + p.rounds.length, 0)
-  const note = [CAUTION, limitations, ...(count === 1 ? [oneRound] : [])].join(' ')
+  const note = reportCaution(periods)
   const header = { report_version: '1.0.0', pseudonym, interpretation_caution: note }
   if (format === 'json') {
     periods.forEach((p) => p.rounds.forEach((r) => roundSchema.parse(r)))

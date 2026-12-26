@@ -58,13 +58,21 @@ export function learning(rounds: Round[]) {
         const n = firstIdeas(r)
         return n == null ? null : n > 0
       }),
-      'No adult content suggestions': proportion(sample, (r) => zero(r.assistance.adult_content_ideas_given)),
+      'No adult content suggestions': proportion(sample, (r) =>
+        zero(r.assistance.adult_content_ideas_given),
+      ),
       'Generated ideas without adult content help': proportion(sample, (r) =>
         r.assistance.adult_content_ideas_given == null
           ? null
           : r.assistance.adult_content_ideas_given === 0 && r.raw_idea_count > 0,
       ),
-      'Ideas after third-person framing': proportion(portal, (r) => r.raw_idea_count > 0),
+      'Ideas after third-person framing': proportion(portal, (r) => {
+        // A child may add an idea, then change the character. Older records did
+        // not store an idea count at framing, so the order can be unknown.
+        const before = r.bridge?.child_ideas_before
+        if (before == null || before > r.raw_idea_count) return null
+        return r.raw_idea_count > before
+      }),
       'Fresh topic attempted': proportion(transfer, (r) => r.transfer_metrics?.attempted ?? null),
       'Fresh topic attempted without adult suggestions': proportion(transfer, (r) =>
         r.transfer_metrics?.attempted ? zero(r.assistance.adult_content_ideas_given) : null,
@@ -77,9 +85,16 @@ export function learning(rounds: Round[]) {
       'Independent paper start without a plan': paper(false),
     },
     topicAndMode: frequencies(sample, (r) => r.genre + ' / ' + r.mode),
-    automaticStartingQuestion: frequencies(sample, (r) =>
-      r.cue_history.some((c) => c.automatic && c.cue_level === 3) ? 'Shown' : 'No full question',
-    ),
+    changeLabCategoriesSelected: groups(
+      sample.filter((r) => r.mode === 'change_lab').flatMap((r) => r.strategy_taps),
+      (category) => category,
+    ).map(([category, taps]) => category + ' × ' + taps.length),
+    automaticStartingQuestion: frequencies(sample, (r) => {
+      const first = r.cue_history[0]
+      return r.initial_cue_level === 3 && first?.automatic && first.cue_level === 3
+        ? 'Shown'
+        : 'No full question'
+    }),
     initialSupport: frequencies(sample, (r) => r.initial_cue_level),
     medianHighestSupport: Object.fromEntries(
       groups(sample, (r) => r.genre + ' / ' + r.mode).map(([k, v]) => [
@@ -109,8 +124,33 @@ export function engagement(rounds: Round[]) {
   return [true, false].map((enabled) => {
     const sample = rounds.filter((r) => r.reward_context.reward_system_enabled === enabled)
     const contexts = sample.map((r) => r.reward_context)
+    const sessions = groups(
+      contexts.flatMap((a) => (a.session ? [a.session] : [])),
+      (s) => s.id,
+    )
+    const sessionsWith = (key: 'opened_island' | 'new_round_from_harbour' | 'followed_reveal') =>
+      sessions.filter(([, items]) => items.some((s) => s[key])).length
+    const exits = (stage: 'STOPPED' | 'SKIPPED', exit: 'stop' | 'skip') =>
+      sample.filter(
+        (r) =>
+          r.reward_context.decoration_exit === exit ||
+          (r.reward_context.session?.followed_reveal && r.stage === stage),
+      ).length
     return {
       enabled,
+      sessions: sessions.length,
+      sessionDetails: {
+        rounds_without_session: contexts.filter((a) => !a.session).length,
+        sessions_with_island_opened: sessionsWith('opened_island'),
+        sessions_with_another_start_from_harbour: sessionsWith('new_round_from_harbour'),
+        sessions_with_a_start_after_reveal: sessionsWith('followed_reveal'),
+        rounds_with_hidden_island: contexts.filter((a) => a.session?.visible === false).length,
+        rounds_with_silent_island: contexts.filter((a) => a.session?.visible && !a.session.notifications)
+          .length,
+        chose_later: contexts.filter((a) => a.decoration_exit === 'later').length,
+        stops_after_reveal: exits('STOPPED', 'stop'),
+        skips_after_reveal: exits('SKIPPED', 'skip'),
+      },
       rounds: sample.length,
       opened: proportion(contexts, (a) => a.child_opened_reward_screen),
       continued: proportion(contexts, (a) => a.continued_voluntarily_after_reward),
@@ -119,7 +159,8 @@ export function engagement(rounds: Round[]) {
         (r) =>
           r.reward_context.cosmetic_choice_selected
             ? true
-            : r.observation.adventure_tags.includes('chose later')
+            : r.reward_context.decoration_exit === 'later' ||
+                r.observation.adventure_tags.includes('chose later')
               ? false
               : null,
       ),

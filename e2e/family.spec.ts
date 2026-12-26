@@ -69,6 +69,7 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   await click(p, 'Surprise me')
   await click(p, 'Finish without stretching')
   await expect(p.getByText('The island has a new flag.')).toBeVisible()
+  await expect(p.getByText('A new badge is in your Explorer Book.')).toBeVisible()
   await click(p, 'Leaf')
   await click(p, 'Explorer Book')
   await expect(p.getByText('First Landing')).toBeVisible()
@@ -126,6 +127,16 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   expect(res.headers()['cache-control']).toContain('no-store')
   const f = (await res.json()) as Family
   expect(f.rounds).toHaveLength(5)
+  const firstSession = f.rounds[4].reward_context.session!
+  expect(firstSession.new_round_from_harbour).toBe(false)
+  expect(f.rounds[3].reward_context.session).toMatchObject({
+    id: firstSession.id,
+    opened_island: true,
+    new_round_from_harbour: true,
+    followed_reveal: true,
+  })
+  expect(f.rounds[2].reward_context.session?.id).not.toBe(firstSession.id)
+  expect(f.rounds[2].reward_context.decoration_exit).toBe('later')
   expect(f.rounds[2].parent_observation).toBe('Synthetic note')
   expect(f.rounds[2].raw_ideas[0].input_mode).toBe('parent_scribe_verbatim')
   expect(f.rounds[2].optional_offline_writing.attempted).toBe(true)

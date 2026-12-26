@@ -6,8 +6,28 @@ import catalogue from '../src/content/cosmetics.json'
 import rules from '../src/content/milestones.json'
 import { type Profile, Store, paperSchema, json } from './repository'
 import { requireThat } from './access'
-
+import archivedTopics from './backup-topics-v1.json'
 import { version } from './family'
+
+// Pin original built-in wording for restore only. These rows validate historical
+// evidence. They cannot appear in a new round or replace a custom prompt.
+const originalTopics = Object.entries(archivedTopics).flatMap(([pool, topics]) =>
+  Object.entries(topics).map(([prompt_id, prompt_text]) => ({
+    prompt_id,
+    prompt_text,
+    prompt_version: '1.0.0',
+    genre: prompt_id.split('_')[0],
+    training_or_probe: pool,
+  })),
+)
+const originalVersions = Object.fromEntries(originalTopics.map((t) => [t.prompt_id, t.prompt_version]))
+const semver = z.string().regex(/^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/)
+// Catalogue 1.x can add items and pools without changing existing IDs or slots.
+function compatible(source: string, target: string) {
+  const [a, b, c] = semver.parse(source).split('.').map(Number)
+  const [x, y, z] = semver.parse(target).split('.').map(Number)
+  return a === x && (b < y || (b === y && c <= z))
+}
 const backupSchema = z.strictObject({
   version: z.literal(version),
   profile_id: z.uuid(),
@@ -19,11 +39,12 @@ const backupSchema = z.strictObject({
   paper: z.array(paperSchema),
   seen: z.array(z.string()),
   retained_round_ids: z.array(z.uuid()),
-  catalogue_version: z.literal(catalogue.version),
+  catalogue_version: semver,
+  bank_versions: z.record(promptSchema.shape.prompt_id, semver).optional(),
   caution: z.string(),
 })
 export function checkPrompts(prompts: Prompt[]) {
-  const ids = new Set(bank.map((x) => x.prompt_id))
+  const ids = new Set([...originalTopics, ...bank].map((x) => x.prompt_id))
   const existing = new Map<string, Prompt>()
   for (const p of prompts) {
     requireThat(!ids.has(p.prompt_id))
@@ -57,11 +78,37 @@ export function validate(input: unknown) {
   const b = migrate(input)
   const profile = b.profile_id
   requireThat(
+    compatible(b.catalogue_version, catalogue.version),
+    400,
+    'This decoration catalogue requires another app release. The current records are unchanged.',
+  )
+  // Consent covers a particular collection, not future changes to it.
+  const reviewed = b.bank_versions ?? originalVersions
+  if (
+    Object.keys(reviewed).length !== bank.length ||
+    bank.some((t) => reviewed[t.prompt_id] !== t.prompt_version)
+  ) {
+    b.settings.bank_reviewed = false
+  }
+  requireThat(
     b.adventure.profile_id === profile &&
       b.adventure.reward_system_enabled === b.settings.reward_system_enabled,
   )
   checkPrompts(b.prompts)
-  const topics = new Map([...bank, ...b.prompts].map((p) => [p.prompt_id + ':' + p.prompt_version, p]))
+  const topics = new Map<string, (typeof originalTopics)[number]>()
+  for (const t of [...originalTopics, ...bank, ...b.prompts]) {
+    const key = t.prompt_id + ':' + t.prompt_version
+    const previous = topics.get(key)
+    requireThat(
+      !previous ||
+        (previous.prompt_text === t.prompt_text &&
+          previous.genre === t.genre &&
+          previous.training_or_probe === t.training_or_probe),
+      400,
+      'A topic changed without a new version. Please use a compatible app release.',
+    )
+    topics.set(key, t)
+  }
   const topicIds = new Set([...topics.values()].map((p) => p.prompt_id))
   const roundIds = new Set(b.retained_round_ids)
   requireThat(roundIds.size === b.retained_round_ids.length)
@@ -75,6 +122,8 @@ export function validate(input: unknown) {
         p.genre === r.genre &&
         p.training_or_probe === r.training_or_probe &&
         seen.has(r.prompt_id),
+      400,
+      'This file has an unknown or changed topic. Restore with a release that supports the original version.',
     )
     requireThat(!roundIds.has(r.round_id) && r.profile_id === profile && r.revision > 0)
     roundIds.add(r.round_id)
@@ -90,6 +139,11 @@ export function validate(input: unknown) {
       )
     }
     if (e.event_type === 'cosmetic_choice_offered' || e.event_type === 'cosmetic_selected') {
+      requireThat(
+        e.payload.catalogue_version && compatible(e.payload.catalogue_version, b.catalogue_version),
+        400,
+        'A recorded decoration references an unsupported catalogue version.',
+      )
       const pool = poolFor(e.payload.pool ?? '')
       requireThat(pool && e.payload.milestone)
       const id = e.payload.milestone
@@ -128,7 +182,31 @@ export function validate(input: unknown) {
   for (const [slot, id] of Object.entries(b.adventure.cosmetic_equipped)) {
     requireThat(catalogue.pools.some((p) => p.slot === slot && p.options.some((x) => x.id === id)))
   }
-  b.adventure = rebuild(b.adventure, b.events)
+  const state = rebuild(b.adventure, b.events)
+  // Counts can be reconstructed. Never silently drop a chosen decoration
+  // or an offer if the catalogue or a historical event is missing.
+  for (const field of [
+    'cosmetic_inventory',
+    'offered_pools',
+    'deferred_cosmetic_choices',
+    'unlocked_milestone_ids',
+    'badge_ids',
+  ] as const) {
+    const recorded = new Set(state[field])
+    requireThat(
+      b.adventure[field].every((id) => recorded.has(id)),
+      400,
+      'The island history is incomplete. Restore a file containing the original events.',
+    )
+  }
+  for (const [slot, id] of Object.entries(b.adventure.cosmetic_equipped)) {
+    requireThat(
+      state.cosmetic_equipped[slot as keyof typeof state.cosmetic_equipped] === id,
+      400,
+      'An equipped decoration does not match the saved events.',
+    )
+  }
+  b.adventure = state
   return b
 }
 export async function restore(store: Store, p: Profile | null, input: unknown) {

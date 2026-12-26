@@ -12,6 +12,8 @@ A private family game for practising what comes before writing. Start with a top
 
 Adventure progression records participation and exploration, not writing skill or mastery.
 
+![The first screen with Inkling, Crab and a lighthouse beside the parent setup button](docs/harbour.png)
+
 ## Run a local game
 
 Use Node.js 24.15 or newer in the 24.x series and npm. A player needs only a current browser. Keep local development on loopback with synthetic data. The synthetic PIN is public.

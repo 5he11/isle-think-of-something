@@ -88,7 +88,12 @@ describe('Support and learning evidence', () => {
     s.initial_cue_level = 0
     const metrics = learning([r, s])
     expect(metrics.initialSupport).toEqual({ 0: 1, 3: 1 })
-    expect(metrics.rates['No adult content suggestions']).toEqual({ yes: 1, n: 1, percent: 100, missing: 1 })
+    expect(metrics.rates['No adult content suggestions']).toEqual({
+      yes: 1,
+      n: 1,
+      percent: 100,
+      missing: 1,
+    })
     expect(engagement([r, s])[0].pressure.percent).toBeNull()
     expect(engagement([r, s])[1].rounds).toBe(0)
   })
@@ -100,6 +105,15 @@ describe('Parent exports', () => {
     r.prompt_text = '=2+2 "quoted"'
     r.parent_observation = '   @example'
     r.reward_context.reward_related_parent_observation = 'A calm stop'
+    r.reward_context.decoration_exit = 'later'
+    r.reward_context.session = {
+      id: crypto.randomUUID(),
+      opened_island: true,
+      new_round_from_harbour: false,
+      followed_reveal: false,
+      visible: true,
+      notifications: false,
+    }
     r.reward_context.milestone_unlocked_this_round = ['first_landing']
     const periods = [{ name: 'Period', start: '', end: '', rounds: [r] }]
     const csv = exportRecords(periods, 'csv'),
@@ -122,6 +136,8 @@ describe('Parent exports', () => {
       text: 'adult input',
     })
     const text = copyForChatGPT(r)
+    expect(text).toContain('Decoration exit:\nlater')
+    expect(text).toContain(r.reward_context.session.id)
     expect(text).toContain('RAW CHILD IDEAS:\n1. ' + r.raw_ideas[0].text)
     expect(text).toContain('adult_content_help — adult input')
     expect(text).toContain(CAUTION)
@@ -203,7 +219,7 @@ it('compares the three measured samples from the guide with their recorded denom
       if (i < 6) {
         r.mode = 'context_bridge'
         r.perspective_used = 'third_person_character'
-        r.bridge = { known: 'pet', name: 'Fictional', route: 'character' }
+        r.bridge = { known: 'pet', name: 'Fictional', route: 'character', child_ideas_before: 0 }
       }
       if (i < 4) {
         r.optional_offline_writing = {
@@ -223,24 +239,124 @@ it('compares the three measured samples from the guide with their recorded denom
     const portal = measured
       .slice(0, 6)
       .map((r, i) => updateRound({ ...r, raw_ideas: i < month + 3 ? make().raw_ideas : [] }))
-    expect(learning(portal).rates['Ideas after third-person framing']).toMatchObject({ n: 6, yes: month + 3 })
-    const probes = measured
-      .slice(0, 4)
-      .map((r, i) => ({
-        ...r,
-        training_or_probe: 'transfer_probe' as const,
-        transfer_metrics: {
-          novel_prompt: true,
-          attempted: true,
-          completed_without_adult_content_help: null,
-          support_level_used: r.highest_support_used,
-          ideas_before_first_requested_cue: null,
-        },
-        assistance: { ...r.assistance, adult_content_ideas_given: i <= month ? 0 : 1 },
-      }))
+    expect(learning(portal).rates['Ideas after third-person framing']).toMatchObject({
+      n: 6,
+      yes: month + 3,
+    })
+    const probes = measured.slice(0, 4).map((r, i) => ({
+      ...r,
+      training_or_probe: 'transfer_probe' as const,
+      transfer_metrics: {
+        novel_prompt: true,
+        attempted: true,
+        completed_without_adult_content_help: null,
+        support_level_used: r.highest_support_used,
+        ideas_before_first_requested_cue: null,
+      },
+      assistance: { ...r.assistance, adult_content_ideas_given: i <= month ? 0 : 1 },
+    }))
     expect(learning(probes).rates['Fresh topic attempted without adult suggestions']).toMatchObject({
       n: 4,
       yes: month + 1,
     })
   }
+})
+
+it('T49 the same round in two periods is still one observation in all formats', () => {
+  const r = make()
+  const periods = ['Baseline', 'Comparison'].map((name) => ({ name, start: '', end: '', rounds: [r] }))
+  for (const format of ['json', 'csv', 'md'] as const) {
+    const output = exportRecords(periods, format)
+    expect(output).toContain(oneRound)
+    expect(output).toContain('Some rounds occur in both periods.')
+  }
+  const empty = periods.map((p) => ({ ...p, rounds: [] }))
+  expect(exportRecords(empty, 'json')).not.toContain(oneRound)
+  expect(exportRecords(empty, 'md')).toContain('Records included — 0')
+  expect(exportRecords(empty, 'csv')).toContain('Baseline')
+})
+
+it('T48 a new adventure observation is retained in the plain-text copy without JSON', () => {
+  const r = make()
+  r.reward_context = Object.assign({}, r.reward_context, { new_observation: 'Synthetic event' })
+  expect(copyForChatGPT(r)).toContain('new observation:\nSynthetic event')
+})
+
+it('C06 Story Portal counts new child ideas after the selected frame only', () => {
+  const rows = [make(), make(), make()]
+  for (const r of rows) {
+    r.mode = 'context_bridge'
+    r.perspective_used = 'third_person_character'
+    r.bridge = { known: 'pet', name: 'Fictional', route: 'character' }
+  }
+  rows[0].bridge!.child_ideas_before = 0
+  rows[1].bridge!.child_ideas_before = 1
+  // The third observation predates bridge order recording.
+  const rate = learning(rows).rates['Ideas after third-person framing']
+  expect(rate).toEqual({ yes: 1, n: 2, missing: 1, percent: 50 })
+})
+
+it('C06 linked paper starts count separate plans, unknown outcomes and independent attempts', () => {
+  const rows = [make(), make(), make()]
+  rows.forEach((r, i) => {
+    r.optional_offline_writing.child_used_game_plan = i !== 0
+    r.optional_offline_writing.started_without_content_prompt = i === 0
+    r.optional_offline_writing.attempted = i === 2 ? null : true
+  })
+  const { rates } = learning(rows)
+  expect(rates['Independent paper start with a plan']).toEqual({ yes: 0, n: 1, percent: 0, missing: 1 })
+  expect(rates['Independent paper start without a plan']).toEqual({
+    yes: 1,
+    n: 1,
+    percent: 100,
+    missing: 0,
+  })
+})
+
+it('#32 Groups starts, skips and exits separately from voluntary continuation and pressure', () => {
+  const a = make(),
+    b = make(),
+    c = make(),
+    d = make()
+  const first = {
+    id: crypto.randomUUID(),
+    opened_island: true,
+    new_round_from_harbour: false,
+    followed_reveal: false,
+    visible: true,
+    notifications: true,
+  }
+  a.reward_context.session = first
+  a.reward_context.decoration_exit = 'later'
+  b.reward_context.session = { ...first, new_round_from_harbour: true, followed_reveal: true }
+  b.stage = 'SKIPPED'
+  c.reward_context.session = {
+    ...first,
+    id: crypto.randomUUID(),
+    opened_island: false,
+    notifications: false,
+  }
+  c.observation.interrupted = true
+  d.reward_context.session = {
+    ...first,
+    id: crypto.randomUUID(),
+    visible: false,
+    notifications: false,
+    opened_island: false,
+  }
+  d.reward_context.reward_system_enabled = false
+  const [on, off] = engagement([a, b, c, d])
+  expect(on.sessions).toBe(2)
+  expect(on.sessionDetails).toMatchObject({
+    sessions_with_another_start_from_harbour: 1,
+    sessions_with_island_opened: 1,
+    rounds_with_silent_island: 1,
+    chose_later: 1,
+    skips_after_reveal: 1,
+  })
+  expect(off.sessionDetails.rounds_with_hidden_island).toBe(1)
+  expect(on.continued.n).toBe(0)
+  expect(on.pressure.n).toBe(0)
+  a.reward_context.continued_voluntarily_after_reward = true
+  expect(engagement([a, b, c, d])[0].continued).toMatchObject({ n: 1, yes: 1 })
 })

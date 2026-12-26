@@ -50,7 +50,12 @@ export async function loadFamily() {
   first.rounds.forEach((r) => roundSchema.parse(r))
   return first
 }
-export type Receipt = { revision: number; adventure: AdventureState | null; offer: string | null }
+export type Receipt = {
+  revision: number
+  adventure: AdventureState | null
+  offer: string | null
+  badge?: boolean
+}
 type Job = { round: Round; request_id: string }
 // Keep immutable, ordered snapshots only in the open tab. Retry with the
 // identical request ID even if D1 committed but its response was lost.

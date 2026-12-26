@@ -77,6 +77,7 @@ beforeAll(async () => {
   await login()
   await call('parent/setup', { consent: true, settings: defaultSettings })
   await migrate('0002_paper')
+  await migrate('0003_probe_reservations')
   expect((await family()).settings).toEqual(defaultSettings)
 }, 30000)
 afterAll(async () => {
@@ -498,4 +499,203 @@ it('Resetting cosmetic choices keeps learning records and removes only selection
   expect(after.adventure.deferred_cosmetic_choices).toEqual(['flag_symbols_v1'])
   const backup = await call('parent/backup')
   await call('parent/restore', { backup, confirm: false })
+})
+
+it('T35 only one device can expose the same reserved topic and no visit precedes an action', async () => {
+  const attempt = () =>
+    newRound(
+      g,
+      g.prompts.find((p) => p.training_or_probe === 'transfer_probe')!,
+      'idea_basket',
+    )
+  const result = await Promise.allSettled([save(attempt()), save(attempt())])
+  expect(result.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+  expect(result.find((r) => r.status === 'rejected')?.reason.message).toMatch(/409/)
+  const f = await family()
+  expect(f.rounds).toHaveLength(1)
+  expect(f.events).toEqual([])
+  expect(f.rounds[0].prompt_seen_before).toBe(false)
+})
+
+it('T45 old wording, retired exposure and decorations survive an additive catalogue and topic update', async () => {
+  const { bank } = await import('../src/content/prompts')
+  const { default: catalogue } = await import('../src/content/cosmetics.json')
+  const r = visit()
+  r.stage = 'CHILD_COMPLETE'
+  await save(r)
+  await call('decorate', { item: 'shell', pool: 'flag_symbols_v1' })
+  const other = visit()
+  const retired = bank.find((p) => p.genre === 'story' && p.prompt_id !== r.prompt_id)!
+  other.prompt_id = retired.prompt_id
+  other.prompt_text = retired.prompt_text
+  await save(other)
+  await call('parent/delete', { round_id: other.round_id, confirm: true, mode: 'keep' })
+  const before = await family()
+  const file = await call<Family & { bank_versions?: Record<string, string> }>('parent/backup')
+  delete file.bank_versions // Historical exports predate this optional field.
+  const original = [...bank]
+  const oldVersion = catalogue.version
+  const index = bank.findIndex((p) => p.prompt_id === r.prompt_id)
+  try {
+    bank[index] = { ...bank[index], prompt_text: 'A child visits an orchard.', prompt_version: '1.0.1' }
+    bank.splice(bank.indexOf(retired), 1)
+    catalogue.version = '1.1.0'
+    catalogue.pools.push({ ...catalogue.pools[0], id: 'new_pool' })
+    await call('parent/restore', { backup: file, confirm: true })
+    const after = await family()
+    expect(after.rounds).toEqual(before.rounds)
+    expect(after.adventure).toEqual(before.adventure)
+    expect(after.events).toEqual(before.events)
+    expect(after.settings.bank_reviewed).toBe(false)
+    expect((await call<Game>('game')).seen).toEqual(
+      expect.arrayContaining([r.prompt_id, retired.prompt_id]),
+    )
+    const tampered = structuredClone(file)
+    tampered.rounds[0].prompt_text = 'A child visits an orchard.'
+    for (const backup of [tampered, { ...file, catalogue_version: '2.0.0' }]) {
+      await expect(call('parent/restore', { backup, confirm: true })).rejects.toThrow(/400/)
+    }
+    expect(await family()).toEqual(after)
+  } finally {
+    bank.splice(0, bank.length, ...original)
+    catalogue.version = oldVersion
+    catalogue.pools.pop()
+  }
+})
+
+it('T35 holds a cross-device claim without recording an unseen topic, even if Stop interrupts', async () => {
+  const r = newRound(
+    g,
+    g.prompts.find((p) => p.training_or_probe === 'transfer_probe')!,
+    'idea_basket',
+  )
+  const other = { ...r, round_id: crypto.randomUUID() }
+  const claim = (round: Round, cancel = false) => call('probe', { round, cancel })
+  await claim(r)
+  await claim(r)
+  await expect(claim(other)).rejects.toThrow(/409/)
+  await claim(other, true)
+  await expect(save(other)).rejects.toThrow(/409/)
+  const held = await call<Game>('game')
+  expect(held.resume).toBeNull()
+  expect(held.seen).toContain(r.prompt_id)
+  expect((await family()).rounds).toEqual([])
+  expect(await new Store(db).seen(g.profile_id)).toEqual([])
+  await claim(r, true)
+  expect((await call<Game>('game')).seen).not.toContain(r.prompt_id)
+  await claim(other)
+  await save(other)
+  await claim(other, true)
+  expect(await new Store(db).seen(g.profile_id)).toEqual([r.prompt_id])
+  await expect(claim(r)).rejects.toThrow(/409/)
+  expect((await family()).events).toEqual([])
+})
+
+it('#32 Session context is parent-only. A choice deferred and later selected preserves both observations.', async () => {
+  const r = visit()
+  const session = {
+    id: crypto.randomUUID(),
+    opened_island: true,
+    new_round_from_harbour: false,
+    followed_reveal: false,
+    visible: true,
+    notifications: true,
+  }
+  r.reward_context.session = session
+  await save(r)
+  expect((await call<Game>('game')).resume?.reward_context.session).toBeUndefined()
+  r.stage = 'CHILD_COMPLETE'
+  r.revision = 1
+  const { offer: pool } = await save(r)
+  expect((await call<{ ok: boolean }>('reveal', { round_id: r.round_id, pool })).ok).toBe(true)
+  await call('decorate', { pool, item: null, exit: 'later', round_id: r.round_id })
+  await call('decorate', { pool, item: 'leaf' })
+  expect((await family()).rounds[0].reward_context).toMatchObject({
+    session,
+    decoration_exit: 'later',
+    cosmetic_choice_selected: 'leaf',
+  })
+})
+
+it('#30 #41 Keeps independent paper notes and grouped ideas intact through deletion and restore', async () => {
+  const r = visit()
+  for (const text of ['a bird imitates the beep', 'bird makes the microwave sound']) {
+    r.raw_ideas.push({
+      ...r.raw_ideas[0],
+      idea_id: crypto.randomUUID(),
+      created_order: r.raw_ideas.length + 1,
+      text,
+    })
+    r.actions.push('idea_added')
+  }
+  r.stage = 'CHILD_COMPLETE'
+  await save(r)
+  const before = await family()
+  const round = before.rounds[0]
+  round.parent_semantic_duplicate_groups = [round.raw_ideas.map((i) => i.idea_id)]
+  round.optional_offline_writing = {
+    attempted: true,
+    child_used_game_plan: true,
+    adult_content_prompts_count: null,
+    child_generated_plan_notes: 2,
+    started_without_content_prompt: null,
+  }
+  await call('parent/observe', { round })
+  const paper = {
+    date: '2025-01-01',
+    prompt: 'A postcard from a tree',
+    writing: {
+      ...round.optional_offline_writing,
+      child_used_game_plan: false,
+      adult_content_prompts_count: 0,
+      started_without_content_prompt: true,
+    },
+    notes: null,
+  }
+  await call('parent/paper', paper)
+  const backup = await call<Family>('parent/backup')
+  expect(backup.rounds[0].distinct_idea_count).toBe(1)
+  expect(backup.adventure).toEqual(before.adventure)
+  await call('parent/delete', { confirm: true, mode: 'keep', round_id: round.round_id })
+  expect((await family()).rounds).toHaveLength(0)
+  await call('parent/restore', { backup, confirm: true })
+  const restored = await family()
+  expect(restored.paper).toEqual([paper])
+  expect(restored.rounds[0]).toMatchObject({
+    raw_ideas: r.raw_ideas,
+    optional_offline_writing: round.optional_offline_writing,
+    parent_semantic_duplicate_groups: round.parent_semantic_duplicate_groups,
+  })
+  expect(restored.adventure).toEqual(before.adventure)
+})
+
+it('#43 Preserves explicit consent and invalidated latencies separately through backup and restore', async () => {
+  const settings = { ...(await family()).settings, timing_enabled: true }
+  await call('parent/settings', { settings })
+  g = await call<Game>('game')
+  const r = visit()
+  r.timing.first_idea_latency_valid = true
+  r.timing.first_idea_latency_ms = 2000
+  r.selection = {
+    ...r.selection,
+    method: 'child_pick_any',
+    selected_idea_ids: [r.raw_ideas[0].idea_id],
+    timing_recorded: true,
+    choice_latency_ms: 1200,
+    choice_latency_valid: true,
+  }
+  r.stage = 'CHILD_COMPLETE'
+  await save(r)
+  const round = (await family()).rounds[0]
+  round.timing.first_idea_latency_valid = false
+  round.timing.notes = 'Interrupted'
+  round.selection.choice_latency_valid = false
+  await call('parent/observe', { round })
+  const backup = await call<Family>('parent/backup')
+  await call('parent/restore', { backup, confirm: true })
+  const restored = await family()
+  expect(restored.settings.timing_enabled).toBe(true)
+  expect(restored.rounds[0].timing).toEqual(round.timing)
+  expect(restored.rounds[0].selection).toEqual(round.selection)
+  expect(restored.adventure).toEqual(backup.adventure)
 })

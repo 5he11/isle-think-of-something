@@ -17,6 +17,14 @@ const Parent = lazy(() => import('./parent/Parent').then((m) => ({ default: m.Pa
 type Page =
   'loading' | 'home' | 'gate' | 'setup' | 'parent' | 'play' | 'stopped' | 'finish' | 'decorate' | 'offline'
 
+// This random ID groups rounds in an open tab. No device identifier or time data.
+const freshSession = () => ({
+  id: crypto.randomUUID() as string,
+  opened: false,
+  started: false,
+  returned: false,
+  afterReveal: false,
+})
 export function App() {
   const [page, show] = useState<Page>('loading')
   const pageRef = useRef<Page>('loading')
@@ -54,6 +62,26 @@ export function App() {
     }
   }, [adultUntil])
   const completed = useRef<Round | null>(null)
+  const [badge, setBadge] = useState(false)
+  const session = useRef<ReturnType<typeof freshSession> | null>(null)
+  const claims = useRef(new Map<string, Promise<unknown>>())
+  function saveRound(round: Round) {
+    const current = session.current
+    if (!current || round.revision !== 0) return queue.enqueue(round)
+    const record = structuredClone(round)
+    record.reward_context.session = {
+      id: current.id,
+      opened_island: current.opened,
+      new_round_from_harbour: current.returned,
+      followed_reveal: current.afterReveal,
+      visible: !!game?.adventure,
+      notifications: !!game?.settings.reward_notifications_enabled,
+    }
+    current.started = true
+    current.afterReveal = false
+    current.returned = false
+    queue.enqueue(record)
+  }
   const [queue] = useState(
     () =>
       new SaveQueue(
@@ -87,9 +115,10 @@ export function App() {
           if (
             round.stage === 'CHILD_COMPLETE' &&
             pageRef.current === 'finish' &&
-            round.round_id === completed.current?.round_id &&
-            receipt.offer
+            round.round_id === completed.current?.round_id
           ) {
+            setBadge(!!receipt.badge)
+            if (!receipt.offer) return
             void api<{ ok: boolean }>('/api/reveal', { pool: receipt.offer, round_id: round.round_id })
               .then((result) => {
                 if (
@@ -97,6 +126,7 @@ export function App() {
                   pageRef.current === 'finish' &&
                   round.round_id === completed.current?.round_id
                 ) {
+                  if (session.current) session.current.afterReveal = true
                   choose(receipt.offer!)
                   navigate('decorate')
                 }
@@ -146,23 +176,28 @@ export function App() {
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [page])
   function home() {
+    setBadge(false)
     completed.current = null
     setResume(undefined)
     report('')
     navigate('home')
   }
   function stop() {
+    session.current = null
+    setBadge(false)
     if (completed.current) {
       const r = structuredClone(completed.current)
       r.stage = 'STOPPED'
       r.actions.push('stop')
       r.skips.stop_reason = 'child_choice'
+      r.skips.round_stopped_early = true
       queue.enqueue(r)
     }
     completed.current = null
     navigate('stopped')
   }
   function exit() {
+    session.current = null
     lock()
     setAdultUntil(0)
     setFamily(undefined)
@@ -254,12 +289,19 @@ export function App() {
         <Harbour
           game={game}
           gate={gate}
+          onExplore={() => {
+            session.current ??= freshSession()
+            session.current.opened = true
+          }}
           stop={stop}
           choose={(pool) => {
             choose(pool)
             navigate('decorate')
           }}
           start={(resume) => {
+            session.current ??= freshSession()
+            session.current.returned = !resume && session.current.started
+            if (resume) session.current.started = true
             if (!queue.unsaved) setStatus('')
             setResume(resume ? (game?.resume ?? undefined) : undefined)
             navigate('play')
@@ -357,7 +399,35 @@ export function App() {
           resume={resume}
           status={status}
           onHome={home}
-          onSave={(r) => queue.enqueue(r)}
+          reserveProbe={async (round) => {
+            if (queue.unsaved) void queue.flush()
+            if (queue.unsaved) throw new Error('Pending saves')
+            const claim = api('/api/probe', { round: roundSchema.parse(round), cancel: false })
+            claims.current.set(round.round_id, claim)
+            try {
+              await claim
+              return 0
+            } catch (e) {
+              if (!(e instanceof ApiError) || e.status !== 409) throw e
+              const current = await api<Game | null>('/api/game')
+              if (
+                !current ||
+                current.profile_id !== round.profile_id ||
+                !current.seen.includes(round.prompt_id)
+              )
+                throw e
+              setGame((g) => (g ? { ...g, seen: current.seen } : g))
+              return null
+            } finally {
+              claims.current.delete(round.round_id)
+            }
+          }}
+          onCancelProbe={(round) => {
+            const release = () => api('/api/probe', { round, cancel: true }).catch(() => undefined)
+            // The request must settle first. Never block Stop on a network response.
+            void Promise.resolve(claims.current.get(round.round_id)).then(release, release)
+          }}
+          onSave={saveRound}
           onStop={stop}
           onFinish={(r) => {
             completed.current = r
@@ -380,6 +450,7 @@ export function App() {
           </div>
           <section className="card stack centred">
             <h1>Sea you later</h1>
+            {badge && <p>A new badge is in your Explorer Book.</p>}
             <p role="status">{status}</p>
             <button onClick={home}>Back to the harbour</button>
             <details>
@@ -392,8 +463,17 @@ export function App() {
         <Decoration
           pool={decoration}
           firstShow={!!completed.current}
+          badge={badge}
           stop={stop}
-          home={home}
+          home={(exit) => {
+            if (completed.current) {
+              const round_id = completed.current.round_id
+              void api('/api/decorate', { item: null, pool: decoration, exit, round_id }).catch(() => {
+                // The choice remains available. No exit observation is inferred if delivery fails.
+              })
+            }
+            home()
+          }}
           apply={async (item) => {
             const state = await api<AdventureState>('/api/decorate', { pool: decoration, item })
             setGame((g) => (g ? { ...g, adventure: state } : g))

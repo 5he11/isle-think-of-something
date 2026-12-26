@@ -46,6 +46,7 @@ export async function family(store: Store, p: Profile, page?: number) {
       more: rounds.length > pageSize,
     }
   }
+  const { reviewedBank } = await import('./catalogue')
   const seen = await store.seen(p.id)
   const retained_round_ids = await store.deleted(p.id)
   await store.same(p)
@@ -55,6 +56,7 @@ export async function family(store: Store, p: Profile, page?: number) {
     seen,
     retained_round_ids,
     catalogue_version: catalogue.version,
+    bank_versions: Object.fromEntries(reviewedBank.map((t) => [t.prompt_id, t.prompt_version])),
     caution: CAUTION,
   }
 }

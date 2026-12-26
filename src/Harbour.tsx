@@ -47,7 +47,9 @@ export function Harbour({
   gate,
   stop,
   choose,
+  onExplore,
 }: {
+  onExplore?: () => void
   game: Game | null
   start: (resume: boolean) => void
   gate: () => void
@@ -137,7 +139,10 @@ export function Harbour({
               <button
                 key={name}
                 aria-pressed={panel === name}
-                onClick={() => show(panel === name ? '' : name)}
+                onClick={() => {
+                  if (name !== panel) onExplore?.()
+                  show(panel === name ? '' : name)
+                }}
               >
                 <Icon size={21} />
                 {name}
@@ -208,15 +213,17 @@ export function Harbour({
 export function Decoration({
   pool,
   firstShow,
+  badge,
   stop,
   apply,
   home,
 }: {
   pool: string
   firstShow: boolean
+  badge?: boolean
   stop: () => void
   apply: (id: string) => Promise<void>
-  home: () => void
+  home: (exit: 'later' | 'skip') => void
 }) {
   const [busy, setBusy] = useState(false),
     [warning, setWarning] = useState('')
@@ -225,7 +232,7 @@ export function Decoration({
   return (
     <main className="centre stack">
       <div className="row top">
-        <button onClick={home}>Skip</button>
+        <button onClick={() => home('skip')}>Skip</button>
         <Stop stop={stop} />
       </div>
       <section className="card stack centred">
@@ -238,6 +245,7 @@ export function Decoration({
             {first && <p>The island has a new flag.</p>}
           </>
         )}
+        {badge && <p>A new badge is in your Explorer Book.</p>}
         <h2>{choice.name}</h2>
         <p>Pick one you like.</p>
         <div className="row choices">
@@ -261,7 +269,7 @@ export function Decoration({
             </button>
           ))}
         </div>
-        <button onClick={home}>Choose later</button>
+        <button onClick={() => home('later')}>Choose later</button>
         <details>
           <summary>Help</summary>You can change it later.
         </details>

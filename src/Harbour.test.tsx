@@ -110,3 +110,16 @@ it('T28 T29 T51 hide, quiet and reduce motion leave choices intact', () => {
   click('Flag symbol')
   expect(props.choose).toHaveBeenCalledWith('flag_symbols_v1')
 })
+
+it('#46 Stop works with the harbour animation active and leaves the island intact', async () => {
+  const game = sample()
+  const before = structuredClone(game)
+  const stop = vi.fn()
+  const { container } = render(
+    <Harbour game={game} start={vi.fn()} choose={vi.fn()} stop={stop} gate={vi.fn()} />,
+  )
+  expect(container.querySelector('.motion')).toBeTruthy()
+  click('Stop')
+  expect(stop).toHaveBeenCalledOnce()
+  expect(game).toEqual(before)
+})
