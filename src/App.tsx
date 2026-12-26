@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
+import { childCopy } from './content/copy'
 import { api, ApiError, loadFamily, lock, login, SaveQueue } from './api'
 import {
   defaultSettings,
@@ -46,15 +47,21 @@ export function App() {
   const [adultUntil, setAdultUntil] = useState(0)
   useEffect(() => {
     if (!adultUntil) return
+    let timeout: number
     const expire = () => {
-      if (Date.now() < adultUntil || !['parent', 'setup'].includes(pageRef.current)) return
+      window.clearTimeout(timeout)
+      if (Date.now() < adultUntil) {
+        timeout = window.setTimeout(expire, adultUntil - Date.now())
+        return
+      }
+      if (!['parent', 'setup'].includes(pageRef.current)) return
       setAdultUntil(0)
       lock()
       setFamily(undefined)
       report('Parent Mode has locked. Enter your PIN to reopen it.')
       navigate('gate')
     }
-    const timeout = window.setTimeout(expire, Math.max(0, adultUntil - Date.now()))
+    expire()
     document.addEventListener('visibilitychange', expire)
     return () => {
       window.clearTimeout(timeout)
@@ -88,10 +95,10 @@ export function App() {
         (state, error) => {
           setStatus(
             state === 'confirmed'
-              ? 'Your ideas are saved.'
+              ? childCopy.save.confirmed
               : state === 'pending'
-                ? 'Saving…'
-                : 'Not saved yet.',
+                ? childCopy.save.pending
+                : childCopy.save.offline,
           )
           warn(
             state === 'error'
@@ -156,7 +163,7 @@ export function App() {
   }
   useEffect(() => {
     void load()
-    const retry = () => void queue.flush()
+    const retry = () => queue.retry()
     function leave(e: BeforeUnloadEvent) {
       if (queue.unsaved) {
         e.preventDefault()
@@ -183,6 +190,8 @@ export function App() {
     navigate('home')
   }
   function stop() {
+    // A slow initial load or offline retry cannot dismiss the stopped screen.
+    request.current++
     session.current = null
     setBadge(false)
     if (completed.current) {
@@ -215,8 +224,7 @@ export function App() {
     setPending(true)
     report('')
     try {
-      const until = Date.now() + 1800000
-      await login(pin)
+      const until = await login(pin)
       if (pageRef.current !== 'gate') {
         lock()
         return
@@ -227,6 +235,7 @@ export function App() {
         return
       }
       const f = await loadFamily()
+      if (Date.now() >= until) throw new ApiError(401, 'Please renew family sign-in.')
       if (pageRef.current === 'gate') {
         setFamily(f)
         navigate('parent')
@@ -271,18 +280,20 @@ export function App() {
   return (
     <div className={game?.settings.reduced_motion ? 'still' : ''}>
       {page === 'loading' && (
-        <p role="status" className="centre">
-          Opening the harbour…
-        </p>
+        <main className="centre card stack centred">
+          <h1>{childCopy.interface.opening}</h1>
+          <Stop stop={stop} />
+        </main>
       )}
       {page === 'offline' && (
         <main className="centre card stack">
-          <h1>Connection needed</h1>
-          <p>Ask a grown-up to check the connection or renew family sign-in.</p>
+          <h1>{childCopy.interface.connection}</h1>
+          <Stop stop={stop} />
+          <p>{childCopy.interface.grownUp}</p>
           <a href="/" target="_blank" rel="noreferrer">
-            Open sign-in separately
+            {childCopy.interface.signIn}
           </a>
-          <button onClick={() => void load()}>Retry</button>
+          <button onClick={() => void load()}>{childCopy.interface.retry}</button>
         </main>
       )}
       {page === 'home' && (
@@ -312,6 +323,11 @@ export function App() {
         <main className="centre card stack">
           <LockKeyhole size={36} />
           <h1>Parent Mode</h1>
+          {problem && (
+            <a href="/" target="_blank" rel="noreferrer">
+              Open family sign-in separately
+            </a>
+          )}
           <form
             className="stack"
             onSubmit={(e) => {
@@ -382,6 +398,7 @@ export function App() {
             <Unsaved
               failure={failure}
               rounds={queue.pendingRounds()}
+              saved={family.rounds}
               discard={() => {
                 if (queue.discard()) {
                   warn('')
@@ -437,24 +454,35 @@ export function App() {
       )}
       {page === 'stopped' && (
         <main className="centre card stack centred">
-          <h1>Stopped.</h1>
+          <h1>{childCopy.interface.stopped}</h1>
           <p role="status">{status}</p>
-          <button onClick={home}>Back to the {game?.adventure ? 'island' : 'harbour'}</button>
+          <button
+            onClick={() => {
+              if (game) home()
+              else {
+                navigate('loading')
+                void load()
+              }
+            }}
+          >
+            {game?.adventure ? childCopy.interface.island : childCopy.actions.harbour}
+          </button>
         </main>
       )}
       {page === 'finish' && (
         <main className="centre stack">
           <div className="row top">
-            <button onClick={home}>Skip</button>
+            <button onClick={home}>{childCopy.actions.skip}</button>
             <Stop stop={stop} />
           </div>
           <section className="card stack centred">
-            <h1>Sea you later</h1>
-            {badge && <p>A new badge is in your Explorer Book.</p>}
+            <h1>{childCopy.interface.finish}</h1>
+            {badge && <p>{childCopy.decoration.badge}</p>}
             <p role="status">{status}</p>
-            <button onClick={home}>Back to the harbour</button>
+            <button onClick={home}>{childCopy.actions.harbour}</button>
             <details>
-              <summary>Help</summary>You can stop here.
+              <summary>{childCopy.actions.help}</summary>
+              {childCopy.help.paper}
             </details>
           </section>
         </main>
@@ -483,9 +511,9 @@ export function App() {
       )}
       {failure && (
         <aside className="notice centre stack" role="alert">
-          <strong>Keep this tab open. Ask a grown-up to check the connection.</strong>
+          <strong>{childCopy.interface.stayOpen}</strong>
           <details>
-            <summary>Save help for a grown-up</summary>
+            <summary>{childCopy.interface.saveHelp}</summary>
             <p>
               {failure} Reloading or closing can lose unsaved changes. For conflicting copies, return to the
               harbour and open Parent Mode to review both.
@@ -494,7 +522,7 @@ export function App() {
               Renew family sign-in separately
             </a>
           </details>
-          <button onClick={() => void queue.flush()}>Retry save</button>
+          <button onClick={() => queue.retry()}>{childCopy.interface.retrySave}</button>
         </aside>
       )}
     </div>

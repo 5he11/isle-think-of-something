@@ -58,7 +58,7 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
         </button>
       </header>
       <small className="no-print">
-        Parent Mode locks 30 minutes after sign-in. Save changes before leaving this page.
+        Parent Mode locks after 30 minutes or when family sign-in expires, whichever comes first. Save changes before leaving this page.
       </small>
       <nav aria-label="Parent tools">
         {tabs.map(([name, Icon]) => (

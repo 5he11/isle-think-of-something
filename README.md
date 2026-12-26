@@ -37,11 +37,13 @@ npm run e2e
 
 Run the build before browser tests. Playwright starts the built Worker on loopback port 4216 with a new D1 directory per invocation. The scripted reset applies only to that test server. See the [T01–T65 and C01–C06 evidence index](docs/acceptance.md) for test files and the real-device checks still required.
 
+To review topics on paper, run `npm run review:prompts`. Open the resulting `scripts/prompt-review.local.html` offline and print the sheets you need. The [guide](docs/prompts.md#print-a-private-checklist) explains the three pools and how to keep the reserved topics private.
+
 ## Family use
 
 Follow the [private deployment guide](docs/deploy.md) before entering family information. One Cloudflare Worker handles the React application, static assets and the same-origin API. The Worker verifies Cloudflare Access on every request. The PIN is a separate adult gate. D1 holds the family record. R2 is optional and unconfigured by default. There is no analytics SDK, external AI service, service worker cache or browser database.
 
-Use **Lock and exit** before handing the device to a child. Wait for save confirmation before closing or switching devices. If a save is interrupted, stay in the same tab and use **Retry save**. The child can still stop immediately. A parent can renew Access in another tab and retry. For a conflict, go to the harbour and enter Parent Mode. Compare the pending copy with Rounds, keep a private local copy if useful, then choose which version to keep. The app never automatically merges two versions.
+Use **Lock and exit** before handing the device to a child. Wait for save confirmation before closing or switching devices. If a save is interrupted, stay in the same tab and use **Retry save**. The child can still stop immediately. A parent can renew Access in another tab and retry. For a conflict, go to the harbour and enter Parent Mode. Expand the topic under **Unsaved changes on this device** to compare the saved and pending versions. Use **Review local copy** to save a private file before discarding any pending changes. The app never automatically merges two versions.
 
 Read the [parent guide](src/parent/README.md) and [storage and recovery notes](docs/storage.md). Put only synthetic fixtures in tests, issues, screenshots and commits.
 

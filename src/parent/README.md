@@ -18,6 +18,12 @@ Use **Learning Process** to filter similar starting conditions. Measured, traini
 
 **Reports** applies the same filters to a baseline and comparison period. Match familiarity, visible support and adult assistance before comparing. Widen dates when there are too few observations. Print previews exclude original prompts and fragments unless selected. Downloaded and clipboard reports include the full selected records. A spreadsheet-safe CSV protects formula-like cells by adding an apostrophe. JSON preserves the exact source.
 
+## Comparing an interrupted save
+
+If another device has newer work, leave the original tab open. After unlocking Parent Mode, expand the topic under **Unsaved changes on this device**. Compare the exact fragments, stages and sources. The two expandable records below the comparison contain the other details. A missing saved round can mean a new visit has yet to reach the server or a previously saved round was deleted.
+
+Use **Review local copy** to check and download unconfirmed records privately before discarding anything. This file cannot be imported as a family backup. If the connection alone was interrupted, use **Retry save**. For genuinely different versions, keep the separate file and use the confirmation box only when ready to discard **all** pending changes in this tab.
+
 ## Private copies
 
 Check every preview carefully. The local pattern scan can miss names and identifying details. Copying a report puts it on the device clipboard. Only the parent can mark a submission. The game never submits records to an AI service. Use **Family data** for a full backup or a validated restore. A report is not a restorable backup.

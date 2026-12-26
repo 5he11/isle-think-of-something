@@ -47,7 +47,25 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   expect(bad.status()).toBe(404)
   expect((await bad.json()).error).toBeTruthy()
   expect((await request.get('/api/parent/family')).status()).toBe(403)
-  await p.goto('/harbour')
+  const shell = await p.goto('/harbour')
+  expect(shell?.headers()['content-security-policy']).toContain("connect-src 'self'")
+  await expect(p.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest).toMatchObject({
+    name: 'Isle Think of Something!',
+    display: 'standalone',
+    start_url: '/',
+  })
+  expect(manifest.icons).toEqual([
+    { src: '/ink-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/ink-512.png', sizes: '512x512', type: 'image/png' },
+  ])
+  for (const icon of manifest.icons) {
+    const data = await request.get(icon.src)
+    expect(data.headers()['content-type']).toContain('image/png')
+    const png = await data.body()
+    expect(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20)).toEqual(icon.sizes)
+  }
   await p.reload()
   await click(p, 'Parent setup')
   await unlock(p)
@@ -121,6 +139,10 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   await click(laptop, 'Finish without choosing')
   await saved(laptop)
   await laptop.close()
+  // This tablet has an older view of the same round. Its copy must remain
+  // private and available for comparison even when the laptop has finished.
+  await p.getByLabel('Idea', { exact: true }).fill('a different ending')
+  await click(p, 'Add idea')
   await click(p, 'Stop')
   await expect(p.getByText('Not saved yet.')).toBeVisible()
   const res = await request.get('/api/parent/family', { headers: { 'X-Parent': await login() } })
@@ -146,6 +168,32 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   expect(f.adventure.badge_ids).toEqual(
     expect.arrayContaining(['SAFE_STOP', 'CLUE_EXPLORER', 'NEW_ADVENTURE_VISITOR']),
   )
+  await click(p, 'Back to the island')
+  await click(p, 'Parent Mode')
+  await unlock(p)
+  const pending = p.getByRole('region', { name: 'Pending changes' })
+  await pending.locator('summary').first().click()
+  await expect(pending.locator('.copy-comparison')).toContainText('a different ending')
+  await expect(pending.locator('.copy-comparison')).toContainText('bird sings at the window')
+  await pending.getByText('All saved fields').click()
+  await expect(pending.getByText(/Synthetic note/).first()).toBeVisible()
+  await click(p, 'Review local copy')
+  await expect(pending.locator('.preview pre')).toContainText('a different ending')
+  await expect(pending.locator('.preview pre')).not.toContainText('Synthetic note')
+  const discard = button(p, /^Discard local changes/)
+  await expect(discard).toBeDisabled()
+  await pending.getByLabel(/all unsaved changes/).check()
+  await discard.click()
+  await expect(button(p, 'Parent Mode')).toBeVisible()
+  await expect(p.getByText('a different ending')).toHaveCount(0)
+  const storage = await p.evaluate(async () => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    caches: 'caches' in window ? await caches.keys() : [],
+    workers: 'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0,
+    databases: typeof indexedDB.databases === 'function' ? (await indexedDB.databases()).length : 0,
+  }))
+  expect(storage).toEqual({ local: 0, session: 0, caches: [], workers: 0, databases: 0 })
   expect(other).toEqual([])
   expect(errors).toEqual([])
 })

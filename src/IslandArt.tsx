@@ -1,12 +1,13 @@
+import { childCopy } from './content/copy'
 import type { AdventureState } from './adventure'
 import catalogue from './content/cosmetics.json'
 const ink = '#183953'
 export function Inkling({ size = 130 }: { size?: number }) {
-  return <img width={size} src="/ink.svg" alt="Inkling the octopus" />
+  return <img width={size} src="/ink.svg" alt={childCopy.interface.inkling} />
 }
 export function Crab() {
   return (
-    <svg viewBox="0 0 148 110" width="100%" role="img" aria-label="Crab">
+    <svg viewBox="0 0 148 110" width="100%" role="img" aria-label={childCopy.interface.crab}>
       <g fill="#ff7860" stroke={ink} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
         <path
           d="M47 69Q15 66 16 88M46 76Q27 78 29 96M52 82Q42 92 47 101M99 69Q131 66 132 88M98 76Q119 78 118 96M95 82Q105 92 100 101"
@@ -71,11 +72,7 @@ export function IslandArt({ world }: { world?: AdventureState | null }) {
   }
   return (
     <div className="isle">
-      <svg
-        viewBox="0 0 700 530"
-        role="img"
-        aria-label="A little green island with a striped lighthouse, a jetty and a boat"
-      >
+      <svg viewBox="0 0 700 530" role="img" aria-label={childCopy.interface.landscape}>
         <g stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="468" cy="116" r="84" fill="#ffe58a" stroke="#fff2ad" strokeWidth="14" />
           <g fill="#ffffef" stroke="none">

@@ -4,7 +4,7 @@ The Worker serves one family per deployment. Only a parent can enable saves. Clo
 
 ## Authorisation
 
-Set `PARENT_PIN` as a Worker secret with 6–12 digits. Five PIN attempts are permitted per Access identity in a five-minute window. A successful check resets the attempt count and creates an opaque, 30-minute adult session, bound to the Access subject. The tab holds the token in memory. The database stores only its digest. Leaving Parent Mode requests revocation. A lost connection can delay revocation until expiry, so close the parent view before handing a device back. If Access expires, renew the family session in another tab before retrying, leaving the original tab open. Never include personal details, a PIN or an Access token in a URL or issue report.
+Set `PARENT_PIN` as a Worker secret with 6–12 digits. Five PIN attempts are permitted per Access identity in a five-minute window. A successful check resets the attempt count and creates an opaque adult session bound to the Access subject. It expires after 30 minutes or when the current Access identity token expires, whichever comes first. Renewing Access does not extend Parent Mode. The tab holds the token in memory. The database stores only its digest. Leaving Parent Mode requests revocation. A lost connection can delay revocation until expiry, so close the parent view before handing a device back. If Access expires, renew the family session in another tab before retrying, leaving the original tab open. Never include personal details, a PIN or an Access token in a URL or issue report.
 
 ## Commit and replay
 
@@ -44,6 +44,17 @@ Only after a parent opts in, use a dedicated private bucket for this deployment.
 | `isle/v1/30/` | 30 days |
 | `isle/v1/90/` | 90 days |
 
-Bind the bucket as `BACKUPS` only after configuring those rules. Parent Mode then offers a manual review and consent step for each snapshot. The Worker uses opaque object names, blocks expired reads and sweeps expired objects when listing the bucket. Provider lifecycle removal can lag the retention date. A snapshot upload must fit within 24 MB to leave room for the restore request. There is no background upload.
+Bind the bucket as `BACKUPS` only after configuring those rules. Leave it unbound for a core installation. The app never provisions a bucket or subscribes to a paid service. In a deployment with the binding, new uploads start switched off in Parent Mode. Existing copies can still be listed, downloaded and removed.
+
+1. Open **Parent Mode → Family data** and allow one new snapshot. Choose 7, 30 or 90 days.
+2. Review the full record, including private names, the child's wording and adult observations. Looking at this preview creates no R2 object. Confirm the chosen retention period and select **Create snapshot**. New uploads switch off again after a successful save.
+3. Check the receipt or list the stored copies. Each entry gives the UTC creation date, backup format version, file size and retention period. After an interruption, check the list before making another copy. If another device changed the family record during review, start a fresh review.
+4. To recover a snapshot, open **Review stored copy**, inspect the data and select **Validate for restore**. The same validation and confirmation steps apply as for a downloaded file. The Worker rechecks the stored object and current family revision at confirmation. An expired, deleted or changed object cannot be restored from a stale preview.
+
+The Worker uses an opaque random name under the retention prefix. It sets private, no-store caching and places only the format version in custom metadata. It checks expiry on reads and removes expired objects when listing the bucket. Provider lifecycle removal can lag the retention date. A snapshot must fit within 24 MB. There are no scheduled uploads or file attachments. Keeping a private downloaded copy remains an option when R2 is unavailable.
 
 Deleting a single round leaves prior snapshots intact. Remove those copies separately if appropriate. Delete all requests removal of all managed copies before deleting D1 data. D1 and R2 do not share a transaction. On a partial failure, inspect the bucket and retry deletion. Keep the binding available until every managed copy has been removed. Unbinding the bucket does not delete its contents.
+
+### Checking an optional deployment
+
+Run `npx vitest run worker/worker.test.ts -t C05` for synthetic Miniflare tests of absent storage, disabled creation, parent-only access, recovery, expiry and failed operations. Before using an existing private bucket, separately check its public access and lifecycle rules in Cloudflare. The binding alone cannot verify those settings. Use disposable records to confirm the private restore path and removal, then delete the test snapshots.

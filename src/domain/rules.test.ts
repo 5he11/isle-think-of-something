@@ -104,3 +104,34 @@ describe('Child control', () => {
     }
   })
 })
+
+it('C03 A reconnect before an interrupted POST settles triggers one ordered retry', async () => {
+  const requests: { request_id: string; round: Round }[] = []
+  let reject!: (cause: Error) => void
+  const network = new Promise<Response>((_, fail) => {
+    reject = fail
+  })
+  vi.stubGlobal('fetch', async (_path: string, options: RequestInit) => {
+    const body = JSON.parse(String(options.body))
+    requests.push(body)
+    return requests.length === 1 ? network : Response.json({ revision: body.round.revision + 1 })
+  })
+  try {
+    const report = vi.fn(),
+      q = new SaveQueue(report, vi.fn()),
+      r = make()
+    q.enqueue(r)
+    q.enqueue({ ...r, stage: 'STOPPED' })
+    q.retry()
+    q.retry()
+    expect(requests).toHaveLength(1)
+    reject(new Error('connection lost'))
+    await vi.waitFor(() => expect(q.unsaved).toBe(false))
+    expect(requests).toHaveLength(3)
+    expect(requests[1]).toEqual(requests[0])
+    expect(requests[2].round).toMatchObject({ revision: 1, stage: 'STOPPED' })
+    expect(report).toHaveBeenLastCalledWith('confirmed')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

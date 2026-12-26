@@ -1,3 +1,4 @@
+import { childCopy as copy, equippedLabel } from './content/copy'
 import { useState } from 'react'
 import {
   BookOpen,
@@ -19,28 +20,11 @@ import milestones from './content/milestones.json'
 export const Stop = ({ stop }: { stop: () => void }) => (
   <button className="halt" onClick={stop}>
     <Octagon size={19} />
-    Stop
+    {copy.actions.stop}
   </button>
 )
 
-const places = [
-  ['first_landing', 'Idea Garden', 'A little seed is growing in the garden.'],
-  ['explorer_library', 'Explorer Library', 'A quiet nook for stories.'],
-  ['maker_workshop', 'The Write Brothers’ Workshop', 'A place to make things.'],
-  ['garden_tree', 'Garden tree', 'A shady spot in the garden.'],
-  ['hill_path', 'Hill path', 'A winding path above the sea.'],
-  ['observatory', 'The Imaginarium', 'Look up at the sky from the observatory.'],
-  ['island_lanterns', 'Lantern walk', 'Little lights around the island.'],
-  ['explorer_boat', 'Explorer Boat', 'A sail to catch the wind.'],
-  ['main_complete', 'Island Seasons', 'Your island remembers your adventures.'],
-]
-const chat = [
-  'Inkling: Welcome to my island!',
-  'Crab: What’s it called?',
-  'Inkling: Hmm… Isle Think of Something!',
-  'Crab: That’s a funny name.',
-  'Inkling: Wait… you’ve just named my island!',
-]
+const { places, chat, landmarks } = copy
 export function Harbour({
   game,
   start,
@@ -72,13 +56,13 @@ export function Harbour({
       <header className="sea-nav row">
         <div className="row mark">
           <Compass size={28} />
-          {visible ? 'Harbour' : 'Isle Think of Something!'}
+          {visible ? copy.harbour.name : copy.harbour.title}
         </div>
         <div className="row">
           {game && (
             <button onClick={gate}>
               <LockKeyhole size={17} />
-              Parent Mode
+              {copy.harbour.parent}
             </button>
           )}
           {game && <Stop stop={stop} />}
@@ -87,31 +71,31 @@ export function Harbour({
       <section className="hero">
         <div className="intro">
           <h1>
-            Isle Think <br />
-            of <span>Something!</span>
+            {copy.harbour.first} <br />
+            {copy.harbour.middle} <span>{copy.harbour.last}</span>
           </h1>
-          <p>Little ideas. Big adventures.</p>
+          <p>{copy.harbour.tagline}</p>
           {!game ? (
             <>
               <button className="launch" onClick={gate}>
                 <LockKeyhole size={23} />
-                Parent setup
+                {copy.harbour.setup}
                 <ChevronRight />
               </button>
-              <small>A grown-up sets up your island first.</small>
+              <small>{copy.harbour.setupHint}</small>
             </>
           ) : !ready ? (
-            <p className="muted">A grown-up can choose topics in Parent Mode.</p>
+            <p className="muted">{copy.harbour.checkTopics}</p>
           ) : (
             <div className="stack">
               {game.resume && (
                 <button className="primary" onClick={() => start(true)}>
-                  Return to my ideas
+                  {copy.harbour.resume}
                 </button>
               )}
               <button className="launch" onClick={() => start(false)}>
                 <Compass />
-                Start a visit
+                {copy.harbour.start}
                 <ChevronRight />
               </button>
             </div>
@@ -127,13 +111,13 @@ export function Harbour({
       </section>
       {visible && (
         <>
-          <nav className="row piers" aria-label="Around the island">
+          <nav className="row piers" aria-label={copy.harbour.nav}>
             {(
               [
-                ['Meet Inkling', MessageCircle],
-                ['Explore', Compass],
-                ['Explorer Book', BookOpen],
-                ...(island.offered_pools.length ? [['Decorate', Paintbrush] as const] : []),
+                [copy.harbour.meet, MessageCircle],
+                [copy.harbour.explore, Compass],
+                [copy.harbour.book, BookOpen],
+                ...(island.offered_pools.length ? [[copy.harbour.decorate, Paintbrush] as const] : []),
               ] as const
             ).map(([name, Icon]) => (
               <button
@@ -153,24 +137,19 @@ export function Harbour({
             <section className="card stack wharf" aria-label={panel}>
               <div className="row">
                 <h2>{panel}</h2>
-                <button onClick={() => show('')}>Close</button>
+                <button onClick={() => show('')}>{copy.actions.close}</button>
               </div>
-              {panel === 'Meet Inkling' && chat.map((line) => <p key={line}>{line}</p>)}
-              {panel === 'Explore' &&
-                [
-                  ['harbour', 'Harbour', 'Inkling and Crab live here.'],
-                  ['tank', 'The Think Tank', 'An underwater idea laboratory.'],
-                  ['twist', 'Plot Twist Point', 'A place to imagine a change.'],
-                  ...unlocked,
-                ].map(([key, title, desc]) => (
+              {panel === copy.harbour.meet && chat.map((line) => <p key={line}>{line}</p>)}
+              {panel === copy.harbour.explore &&
+                [...landmarks, ...unlocked].map(([key, title, desc]) => (
                   <details key={key}>
                     <summary>{title}</summary>
                     <p>{desc}</p>
                   </details>
                 ))}
-              {panel === 'Explorer Book' &&
+              {panel === copy.harbour.book &&
                 (!island.badge_ids.length ? (
-                  <p>This is your book of island memories.</p>
+                  <p>{copy.harbour.emptyBook}</p>
                 ) : (
                   <div className="row">
                     {badges.badges
@@ -183,7 +162,7 @@ export function Harbour({
                       ))}
                   </div>
                 ))}
-              {panel === 'Decorate' && (
+              {panel === copy.harbour.decorate && (
                 <div className="row">
                   {catalogue.pools
                     .filter((p) => island.offered_pools.includes(p.id))
@@ -195,8 +174,7 @@ export function Harbour({
                       )
                       return (
                         <button key={p.id} onClick={() => choose(p.id)}>
-                          {p.name}
-                          {current && ' · ' + current.name}
+                          {equippedLabel(p.name, current?.name)}
                         </button>
                       )
                     })}
@@ -232,22 +210,20 @@ export function Decoration({
   return (
     <main className="centre stack">
       <div className="row top">
-        <button onClick={() => home('skip')}>Skip</button>
+        <button onClick={() => home('skip')}>{copy.actions.skip}</button>
         <Stop stop={stop} />
       </div>
       <section className="card stack centred">
         <Flag size={50} fill="#feba51" />
         {firstShow && (
           <>
-            <h1>
-              {first ? 'Your first Explorer Visit is saved.' : 'Something new has opened on the island.'}
-            </h1>
-            {first && <p>The island has a new flag.</p>}
+            <h1>{first ? copy.decoration.first : copy.decoration.opened}</h1>
+            {first && <p>{copy.decoration.flag}</p>}
           </>
         )}
-        {badge && <p>A new badge is in your Explorer Book.</p>}
+        {badge && <p>{copy.decoration.badge}</p>}
         <h2>{choice.name}</h2>
-        <p>Pick one you like.</p>
+        <p>{copy.decoration.choose}</p>
         <div className="row choices">
           {choice.options.map((item) => (
             <button
@@ -258,7 +234,7 @@ export function Decoration({
                 try {
                   await apply(item.id)
                 } catch {
-                  setWarning('That change isn’t saved yet. You can choose later.')
+                  setWarning(copy.decoration.offline)
                 } finally {
                   setBusy(false)
                 }
@@ -269,9 +245,10 @@ export function Decoration({
             </button>
           ))}
         </div>
-        <button onClick={() => home('later')}>Choose later</button>
+        <button onClick={() => home('later')}>{copy.decoration.later}</button>
         <details>
-          <summary>Help</summary>You can change it later.
+          <summary>{copy.actions.help}</summary>
+          {copy.actions.changeLater}
         </details>
         <p role="status">{warning}</p>
       </section>

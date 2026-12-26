@@ -3,9 +3,10 @@ import story from "./prompts.story.json";
 import opinion from "./prompts.opinion.json";
 import description from "./prompts.description.json";
 
+import { needsCopyReview } from "./copyRules";
+export { pressureWords } from "./copyRules";
+
 // A conservative screen supports, but cannot replace, a parent's review.
-export const pressureWords =
-  /\b(best|worst|fail(ed|ure)?|too slow|faster|beat|not enough|perfect|master(ed)?|level up|genius|cleverest|advanced|behind|poor|excellent|gifted|deficient|levelled up|streak|score|win|winner|race|leaderboard|points|one point|\d+ point|deadline|unlock|earn(ed)?|only \w+ (ideas?|rounds?)|seconds? left|moved up|dropped down|keep playing|come back tomorrow|can you get \d+|great job getting|deserve|needed fewer clues|clever|almost unlocked)\b/i;
 const harmWords =
   /\b(harm(s|ed|ful)?|death|die[ds]?|dead|dying|kill\w*|injur\w*|hurt\w*|bull(y\w*|ied|ies)|fear\w*|scary|scared|fright\w*|danger\w*|unsafe|risk\w*|sad(ness)?|conflict\w*|fight\w*|attack\w*|lost|loss|los(e|ing)|afraid|accident\w*|argue\w*|argument\w*|war|sick\w*|threat\w*|violence|angry|hate\w*|terrifi\w*|worr\w*|panic\w*|punish\w*|weapon\w*|stole\w*|steal\w*|cry(ing)?|blood|emergency|disaster\w*)\b/i;
 const forcedSelf =
@@ -15,7 +16,7 @@ function safeWords(s: string) {
   const normal = s.normalize("NFKC").replace(/\s+/g, " ").trim();
   return (
     !!normal &&
-    !pressureWords.test(normal) &&
+    !needsCopyReview(normal) &&
     !harmWords.test(normal) &&
     !forcedSelf.test(normal) &&
     !/[\p{Cc}\p{Cf}]/u.test(s)
@@ -34,7 +35,7 @@ export const promptSchema = z
       .string()
       .min(1)
       .max(360)
-      .refine(safeWords, "Please check this wording for safety, pressure or a required personal experience."),
+      .refine(safeWords, "Please check this wording for safety, pressure, British spelling or a required personal experience."),
     age_band: z.literal("7-9"),
     emotional_valence: z.enum(["neutral", "positive"]),
     contains_harm: z.literal(false),

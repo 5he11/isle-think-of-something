@@ -26,7 +26,7 @@ let keyIssuer = ''
 export async function identity(request: Request, env: Env) {
   const url = new URL(request.url)
   if (env.LOCAL_DEV === 'true' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
-    return 'local-test'
+    return { subject: 'local-test', expires: Infinity }
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
   const team = env.ACCESS_TEAM_DOMAIN
   requireThat(
@@ -50,8 +50,8 @@ export async function identity(request: Request, env: Env) {
       algorithms: ['RS256'],
       requiredClaims: ['sub', 'exp', 'email'],
     })
-    requireThat(payload.sub && payload.email)
-    return payload.sub
+    requireThat(payload.sub && payload.email && typeof payload.exp === 'number')
+    return { subject: payload.sub, expires: payload.exp * 1000 }
   } catch {
     throw new Failure(401, 'Please renew family sign-in.')
   }
@@ -60,7 +60,7 @@ export async function digest(input: string) {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input))
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
 }
-export async function login(env: Env, subject: string, input: unknown) {
+export async function login(env: Env, subject: string, input: unknown, familyExpiry: number) {
   const { pin } = z.object({ pin: z.string().max(32) }).parse(input)
   const now = Date.now(),
     db = env.DB
@@ -80,15 +80,16 @@ export async function login(env: Env, subject: string, input: unknown) {
   let mismatch = 0
   for (let i = 0; i < expected.length; i++) mismatch |= actual.charCodeAt(i) ^ expected.charCodeAt(i)
   requireThat(mismatch === 0, 403, 'Please check the PIN.')
+  // A later family sign-in must not revive an earlier adult session.
+  const expires = Math.min(familyExpiry, now + 30 * 60 * 1000)
+  requireThat(expires > Date.now(), 401, 'Please renew family sign-in.')
   const token = crypto.randomUUID()
   await db.batch([
     db.prepare('DELETE FROM pin_attempts WHERE subject=?').bind(subject),
     db.prepare('DELETE FROM adult_sessions WHERE expires<=?').bind(now),
-    db
-      .prepare('INSERT INTO adult_sessions VALUES(?,?,?)')
-      .bind(await digest(token), subject, now + 1800000),
+    db.prepare('INSERT INTO adult_sessions VALUES(?,?,?)').bind(await digest(token), subject, expires),
   ])
-  return { token }
+  return { token, validForMs: Math.max(0, expires - Date.now()) }
 }
 export async function adult(db: D1Database, subject: string, request: Request) {
   const hash = await digest(request.headers.get('X-Parent') ?? '')

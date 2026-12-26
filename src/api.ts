@@ -31,7 +31,17 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   return data as T
 }
 export async function login(pin: string) {
-  session = (await api<{ token: string }>('/api/parent/login', { pin })).token
+  // Use a duration measured by the Worker. Counting from before the request
+  // also accounts conservatively for round-trip time and device clock skew.
+  const start = Date.now()
+  const { token, validForMs } = await api<{ token: string; validForMs: number }>('/api/parent/login', {
+    pin,
+  })
+  const deadline = start + validForMs
+  if (!Number.isFinite(deadline) || deadline <= Date.now() || validForMs > 1800000)
+    throw new ApiError(401, 'Please renew family sign-in.')
+  session = token
+  return deadline
 }
 export function lock() {
   if (session) void api('/api/parent/logout', {}).catch(() => {})
@@ -62,6 +72,7 @@ type Job = { round: Round; request_id: string }
 export class SaveQueue {
   private pending: Job[] = []
   private sending = false
+  private retryRequested = false
   private revisions = new Map<string, number>()
   constructor(
     private inform: (status: 'pending' | 'confirmed' | 'error', error?: unknown) => void,
@@ -85,6 +96,12 @@ export class SaveQueue {
     this.pending.push({ round: structuredClone({ ...round, revision }), request_id: crypto.randomUUID() })
     void this.flush()
   }
+  // A device can reconnect before a failed request settles. Remember that
+  // signal once, without starting a second concurrent POST or a retry loop.
+  retry() {
+    if (this.sending) this.retryRequested = true
+    else void this.flush()
+  }
   async flush() {
     if (this.sending || !this.unsaved) return
     this.sending = true
@@ -98,14 +115,19 @@ export class SaveQueue {
         })
         if (receipt.revision !== job.round.revision + 1)
           throw new ApiError(409, 'Check the latest saved copy on the other device.')
+        this.retryRequested = false
         this.pending.shift()
         this.saved(job.round, receipt)
       }
       this.inform('confirmed')
     } catch (err) {
-      this.inform('error', err)
+      if (!this.retryRequested) this.inform('error', err)
     } finally {
       this.sending = false
+      if (this.retryRequested) {
+        this.retryRequested = false
+        void this.flush()
+      }
     }
   }
 }

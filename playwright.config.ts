@@ -19,9 +19,14 @@ export default defineConfig({
         hasTouch: true,
       },
     },
-    { name: 'firefox', use: { browserName: 'firefox', viewport: { width: 1366, height: 850 } } },
+    {
+      name: 'firefox',
+      testIgnore: '**/accessibility.spec.ts',
+      use: { browserName: 'firefox', viewport: { width: 1366, height: 850 } },
+    },
     {
       name: 'webkit',
+      testIgnore: '**/accessibility.spec.ts',
       use: {
         browserName: 'webkit',
         viewport: { width: 390, height: 844 },

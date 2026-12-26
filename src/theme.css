@@ -370,3 +370,27 @@ small {
     margin-top: 0;
   }
 }
+
+.copy-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 1rem;
+}
+.copy-comparison > div {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.8rem;
+}
+.copy-comparison p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy-comparison ol {
+  padding-inline-start: 1.25rem;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

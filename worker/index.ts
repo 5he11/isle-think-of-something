@@ -9,7 +9,7 @@ const apiHeaders = {
   'Referrer-Policy': 'no-referrer',
 }
 async function handle(request: Request, env: Env) {
-  const subject = await identity(request, env)
+  const { subject, expires } = await identity(request, env)
   const url = new URL(request.url)
   if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
     const asset = await env.ASSETS.fetch(request)
@@ -35,7 +35,7 @@ async function handle(request: Request, env: Env) {
       throw new Failure(400, 'Invalid file.')
     })
   }
-  if (path === '/parent/login' && verb === 'POST') return login(env, subject, body)
+  if (path === '/parent/login' && verb === 'POST') return login(env, subject, body, expires)
   if (path.startsWith('/parent/')) {
     const token = await adult(env.DB, subject, request)
     if (path === '/parent/logout' && verb === 'POST') {

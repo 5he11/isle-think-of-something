@@ -1,61 +1,12 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import type { Game, Settings, Family, Round } from '../src/domain/types'
+import { expect, test, type Page } from '@playwright/test'
+import { freshFamily } from './fixture'
+import type { Round } from '../src/domain/types'
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
 const click = (page: Page, name: string | RegExp) => button(page, name).click()
 const saved = (page: Page) => expect(page.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
 
-// A disposable profile on the isolated D1 database created by playwright.config.ts.
-// Deleting a profile revokes all adult sessions, so sign in again before setup.
-async function freshFamily(
-  request: APIRequestContext,
-  baseURL: string | undefined,
-  options: Partial<Settings>,
-) {
-  if (!baseURL || !/^http:\/\/127\.0\.0\.1:\d+$/.test(baseURL))
-    throw new Error('Local Playwright server required')
-  const origin = baseURL
-  const post = async (route: string, data: unknown, token = '') => {
-    const response = await request.post('/api/' + route, { headers: { origin, 'X-Parent': token }, data })
-    expect(response.status(), route).toBe(200)
-    return response.json()
-  }
-  const login = async () => String((await post('parent/login', { pin: '246810' })).token)
-  const loadGame = async (): Promise<Game | null> => (await request.get('/api/game')).json()
-  if (await loadGame()) await post('parent/delete-all', { confirm: true }, await login())
-  const token = await login()
-  const settings: Settings = {
-    display_name: '',
-    pseudonym: 'H',
-    bank_reviewed: true,
-    backup_reminder: false,
-    reward_system_enabled: true,
-    reward_notifications_enabled: true,
-    island_visible: true,
-    record_hidden: true,
-    reduced_motion: false,
-    animations_enabled: false,
-    transfer_enabled: false,
-    transfer_lower: false,
-    paper_enabled: false,
-    timing_enabled: false,
-    overrides: {},
-    inaccessible_threshold: 2,
-    ...options,
-  }
-  await post('parent/setup', { consent: true, settings }, token)
-  const read = async (): Promise<Family> => {
-    const result = await request.get('/api/parent/family', { headers: { 'X-Parent': token } })
-    expect(result.status()).toBe(200)
-    return result.json()
-  }
-  const change = async (patch: Partial<Settings>) => {
-    Object.assign(settings, patch)
-    await post('parent/settings', { settings }, token)
-  }
-  return { post, read, change }
-}
 async function keyboard(page: Page, name: string | RegExp) {
   const target = button(page, name)
   await expect(target).toBeVisible()
@@ -240,4 +191,157 @@ test('T60: keep the collection after the final chapter and enter the first Islan
   expect(season.current_chapter).toBe('island_seasons')
   expect(season.unlocked_milestone_ids).toEqual([...completed.unlocked_milestone_ids, 'season_1'])
   expect(season.cosmetic_equipped).toMatchObject({ sculpture: 'dolphin', tree_decoration: 'butterfly' })
+})
+
+test('C01 C03 C05 recover from an expired sign-in, a quota response and an offline Stop in the original tab', async ({
+  page,
+  context,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  await page.goto('/')
+  await start(page, /^Idea Basket/, /^Story /)
+  await saved(page)
+  const idea = page.getByLabel('Idea', { exact: true })
+  const words = '  cloud shaped like a mitten  '
+  await idea.fill(words)
+  await page.route('**/api/checkpoint', (r) =>
+    r.fulfill({ status: 401, json: { error: 'Please renew family sign-in.' } }),
+  )
+  await click(page, 'Add idea')
+  await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
+  await page.getByText('Save help for a grown-up').click()
+  const freshPage = context.waitForEvent('page')
+  await page.getByRole('link', { name: 'Renew family sign-in separately' }).click()
+  const other = await freshPage
+  await click(other, 'Parent Mode')
+  await expect(other.getByLabel('Parent PIN')).toBeVisible()
+  await other.close()
+  await page.unroute('**/api/checkpoint')
+  await page.route('**/api/checkpoint', (r) =>
+    r.fulfill({
+      status: 503,
+      json: { error: 'Storage limit reached. Keep this tab open and retry when capacity returns.' },
+    }),
+  )
+  await click(page, 'Retry save')
+  await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
+  const summary = page.getByText('Save help for a grown-up')
+  if (!(await page.getByText(/Storage limit reached/).isVisible())) await summary.click()
+  await expect(page.getByText(/Storage limit reached/)).toBeVisible()
+  await page.unroute('**/api/checkpoint')
+  await context.setOffline(true)
+  try {
+    await click(page, 'Need a clue')
+    await click(page, 'Stop')
+    await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+    await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
+    await expect(page.locator('main')).not.toContainText(/badge|flag|Your ideas are saved/)
+    expect((await family.read()).rounds[0].raw_ideas).toEqual([])
+  } finally {
+    await context.setOffline(false)
+  }
+  await saved(page)
+  await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  const f = await family.read()
+  expect(f.rounds).toHaveLength(1)
+  expect(f.rounds[0].raw_ideas.map((i) => i.text)).toEqual([words])
+  expect(f.rounds[0].actions).toEqual(['idea_added', 'clue_requested', 'stop'])
+  expect(f.events.filter((e) => e.event_type === 'explorer_visit')).toHaveLength(1)
+  expect(f.adventure.unique_eligible_visit_count).toBe(1)
+})
+
+test('C04 optional on-device speech stores only reviewed text and makes no audio request', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  // Give this isolated browser context a text-only fake local recogniser. Never access a microphone.
+  await page.addInitScript(() => {
+    class LocalOnly {
+      static async available({ langs, processLocally }: { langs: string[]; processLocally: boolean }) {
+        return processLocally && langs.length === 1 && langs[0] === 'en-GB' ? 'available' : 'unavailable'
+      }
+      private local = false
+      lang = ''
+      get processLocally() {
+        return this.local
+      }
+      set processLocally(value: boolean) {
+        this.local = value
+      }
+      onresult?: (event: unknown) => void
+      start() {
+        if (!this.local || this.lang !== 'en-GB') throw new Error('On-device English required')
+        this.onresult?.({ results: [{ isFinal: true, 0: { transcript: 'lighthouse pear' } }] })
+      }
+      abort() {}
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: LocalOnly, configurable: true })
+  })
+  const uploads: string[] = [],
+    outside: string[] = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).origin !== baseURL) outside.push(req.resourceType())
+    if (req.method() === 'POST') uploads.push(req.headers()['content-type'])
+  })
+  await page.goto('/')
+  await start(page, /^Idea Basket/, /^Story /)
+  await saved(page)
+  const before = uploads.length
+  await click(page, 'Speak on this device')
+  const idea = page.getByLabel('Idea', { exact: true })
+  await expect(idea).toHaveValue('lighthouse pear')
+  await idea.fill('lighthouse pair')
+  expect(uploads).toHaveLength(before)
+  await click(page, 'Confirm spoken words')
+  await saved(page)
+  await click(page, "I'm done for now")
+  await click(page, 'Surprise me')
+  await click(page, 'Stop')
+  await saved(page)
+  const r = (await family.read()).rounds[0]
+  expect(r.raw_ideas.map((i) => [i.provenance, i.text])).toEqual([
+    ['speech_recognition_raw', 'lighthouse pear'],
+    ['parent_transcription_correction', 'lighthouse pair'],
+    ['child', 'lighthouse pair'],
+  ])
+  expect(r.selection.selected_idea_ids).toEqual([r.raw_ideas[2].idea_id])
+  expect(r.raw_idea_count).toBe(1)
+  expect(outside).toEqual([])
+  expect([...new Set(uploads)]).toEqual(['application/json'])
+})
+
+test('T50 Keyboard-only play can reach the harbour after a first visit and defer the flag', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  await page.goto('/')
+  for (const name of ['Start a visit', /^Idea Basket/, /^Story /, 'Draw a topic', 'Some'])
+    await keyboard(page, name)
+  const text = page.getByLabel('Idea', { exact: true })
+  await expect(text).toBeVisible()
+  for (let i = 0; i < 24; i++) {
+    if (await text.evaluate((el) => document.activeElement === el)) break
+    await page.keyboard.press('Tab')
+  }
+  await expect(text).toBeFocused()
+  await page.keyboard.type('small striped sailing boat')
+  for (const name of [
+    'Add idea',
+    "I'm done for now",
+    'Keep them all',
+    'Finish without stretching',
+    'Choose later',
+  ])
+    await keyboard(page, name)
+  await expect(button(page, 'Start a visit')).toBeVisible()
+  const f = await family.read()
+  expect(f.rounds[0].raw_ideas[0].text).toBe('small striped sailing boat')
+  expect(f.adventure.unique_eligible_visit_count).toBe(1)
+  expect(f.adventure.deferred_cosmetic_choices).toContain('flag_symbols_v1')
 })

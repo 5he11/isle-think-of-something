@@ -1,3 +1,4 @@
+import { childCopy as copy, speechConfirmation, checkpointStatus } from '../content/copy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CircleHelp, Lightbulb, Octagon, Plus, SkipForward, X } from 'lucide-react'
 import { categories, operators } from '../content/operators'
@@ -20,6 +21,7 @@ import {
   bridgeFrame,
   childIdeas,
   currentStep,
+  currentClue,
   genres,
   pauseTiming,
   setCue,
@@ -29,24 +31,7 @@ import { Topics, paths, genreIcons } from './Topics'
 import { Finish } from './Finish'
 import './child.css'
 
-const familiarity = [
-  ['Lots', 'familiar'],
-  ['Some', 'somewhat_familiar'],
-  ['Not much', 'unfamiliar'],
-  ['Skip question', 'not_answered'],
-] as const
-const roles = [
-  ['A child', 'child'],
-  ['An observer', 'observer'],
-  ['A character from a book', 'book'],
-  ['My own view', 'self'],
-] as const
-const sources = {
-  typing: 'My typing',
-  scribe: 'Parent scribe',
-  content: 'Grown-up’s idea',
-  reminder: 'Grown-up’s reminder',
-}
+const { sources } = copy
 type Props = {
   game: Game
   resume?: Round | null
@@ -95,6 +80,7 @@ export function ChildGame({
   const [help, setHelp] = useState(false)
   const [paused, setPaused] = useState(false)
   const [draft, setDraft] = useState('')
+  const [extra, setExtra] = useState('')
   const [source, setSource] = useState<keyof typeof sources>('typing')
   const [known, setKnown] = useState(round?.bridge?.known ?? '')
   const [name, setName] = useState(round?.bridge?.name ?? '')
@@ -111,6 +97,13 @@ export function ChildGame({
   const askingBridge = round && atBridge(round)
   const step = round && !askingBridge ? currentStep(round) : 0
   const cue = round?.cue_history.at(-1)
+  const firstClue = cue?.requested_by_child && round?.assistance.child_requested_hint_count === 1
+  const hasDraft =
+    (generating && !!(draft || speech.raw)) ||
+    (stage === 'OPTIONAL_STRETCH' && !!extra) ||
+    (stage === 'CONTEXT_BRIDGE_OPTIONAL' &&
+      ((!!known && known !== round?.bridge?.known) ||
+        (role !== 'self' && !!name && name !== round?.bridge?.name)))
   const GenreIcon = genreIcons[genre]
   const match = useMemo(
     () => indexPrompts(game.prompts, [...game.seen, ...seen], observations),
@@ -213,14 +206,13 @@ export function ChildGame({
         reservation.current = null
         setSeen((current) => [...current, prompt.prompt_id])
         if (revision === null) {
-          notify('This topic is already in use. You can choose another.')
+          notify(copy.topics.inUse)
           return
         }
         if (revision === 0) commit(candidate)
         else setRound({ ...candidate, revision })
       } catch {
-        if (reservation.current === candidate)
-          notify('We need a connection to open this topic. You can try again.')
+        if (reservation.current === candidate) notify(copy.topics.offline)
       } finally {
         if (!reservation.current || reservation.current === candidate) setChecking(false)
       }
@@ -234,6 +226,7 @@ export function ChildGame({
     setRound(null)
     speech.clear()
     setDraft('')
+    setExtra('')
     setSource('typing')
     setKnown('')
     setName('')
@@ -316,7 +309,8 @@ export function ChildGame({
               ? 'adult_strategy_prompt'
               : 'child',
         )
-      if (askingBridge && r.raw_ideas.at(-1)?.provenance === 'child') setCue(r, 1, r.initial_cue_level, false)
+      if (askingBridge && r.raw_ideas.at(-1)?.provenance === 'child')
+        setCue(r, 1, r.initial_cue_level, false)
       if (r.stage === 'GENERATION_CUE') r.stage = transition(r.stage, 'dismissClue')
     })
     if (source === 'reminder' || source === 'content') setSource('typing')
@@ -335,14 +329,23 @@ export function ChildGame({
   const showingCue =
     stage === 'GENERATION_CUE' || (!askingBridge && cue?.automatic && (round?.initial_cue_level ?? 0) > 0)
   const titles: Partial<Record<Stage, string>> = {
-    MODE_SELECT: 'How shall we explore?',
-    GENRE_SELECT: 'What kind of ideas?',
-    PROMPT_SELECT_OR_DRAW: 'Choose a topic',
-    SKIPPED: 'A different path?',
-    SELECTION: ideas.length ? 'Now you can pick any one.' : 'You can finish here.',
-    OPTIONAL_STRETCH: 'A little stretch?',
-    OPTIONAL_OFFLINE_CHECK: round?.paper_invited ? 'Quiet time' : 'Want to use these ideas on paper?',
-    CHILD_COMPLETE: 'All done.',
+    MODE_SELECT: copy.stage.mode,
+    GENRE_SELECT: copy.stage.genre,
+    PROMPT_SELECT_OR_DRAW: copy.stage.topic,
+    SKIPPED: copy.stage.skipped,
+    SELECTION: ideas.length ? copy.stage.selection : copy.stage.empty,
+    OPTIONAL_STRETCH: copy.stage.stretch,
+    OPTIONAL_OFFLINE_CHECK: round?.paper_invited ? copy.stage.quiet : copy.stage.paper,
+    CHILD_COMPLETE: copy.stage.complete,
+  }
+  function helpText() {
+    if (paused) return copy.help.paused
+    if (round && (stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL'))
+      return currentClue(round)
+    if (stage === 'SELECTION') return ideas.length ? copy.help.selection : copy.help.empty
+    if (stage === 'OPTIONAL_STRETCH') return copy.help.stretch
+    if (stage === 'OPTIONAL_OFFLINE_CHECK') return copy.help.paper
+    return copy.help.path
   }
   const assistance = () => {
     if (paused) {
@@ -358,45 +361,48 @@ export function ChildGame({
   }
   return (
     <main className="play">
-      <nav aria-label="Round controls" className="play-bar">
+      <nav aria-label={copy.stage.controls} className="play-bar">
         <button className="play-stop" onClick={() => leave(true)}>
           <Octagon />
-          Stop
+          {copy.actions.stop}
         </button>
         {canSkip && (
           <button onClick={() => leave(false)}>
             <SkipForward />
-            Skip
+            {copy.actions.skip}
           </button>
         )}
         <button onClick={assistance}>
           <CircleHelp />
-          Help
+          {copy.actions.help}
         </button>
-        {round && canSkip && <button onClick={() => pause(!paused)}>{paused ? 'Resume' : 'Pause'}</button>}
+        {round && canSkip && (
+          <button onClick={() => pause(!paused)}>
+            {paused ? copy.actions.resume : copy.actions.pause}
+          </button>
+        )}
       </nav>
       {help && (paused || !generating) && (
         <aside role="status" className="play-help">
-          {paused
-            ? 'Resume when you want to. Stopping is always allowed.'
-            : round && ['FAMILIARITY_CHECK_OPTIONAL', 'CONTEXT_BRIDGE_OPTIONAL'].includes(stage)
-              ? cue?.text
-              : stage === 'SELECTION'
-                ? 'Any idea is okay. You can also keep them all.'
-                : stage === 'OPTIONAL_STRETCH'
-                  ? 'One word is okay. You can leave this empty.'
-                  : 'Choose a path you like. Stopping is always allowed.'}
-          <button aria-label="Close help" onClick={() => setHelp(false)}>
+          {helpText()}
+          {!paused &&
+            firstClue &&
+            (stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL') && (
+              <p>{copy.help.firstClue}</p>
+            )}
+          <button aria-label={copy.help.close} onClick={() => setHelp(false)}>
             <X />
           </button>
         </aside>
       )}
       <section className={'card play-card' + (generating ? ' play-collect' : '')}>
         <h1 className="play-title" tabIndex={-1} ref={heading}>
-          {paused ? 'Paused.' : (titles[stage] ?? label)}
+          {paused ? copy.stage.paused : (titles[stage] ?? label)}
         </h1>
         <div className="play-body" hidden={paused}>
-          {!round && (notice || checking) && <p role="status">{checking ? 'Checking the topic…' : notice}</p>}
+          {!round && (notice || checking) && (
+            <p role="status">{checking ? copy.topics.checking : notice}</p>
+          )}
           {!round && !checking && (
             <Topics
               game={game}
@@ -430,9 +436,9 @@ export function ChildGame({
           {stage === 'SKIPPED' && (
             <div className="row">
               <button className="primary" onClick={different}>
-                A different topic
+                {copy.actions.different}
               </button>
-              <button onClick={onHome}>Back to the harbour</button>
+              <button onClick={onHome}>{copy.actions.harbour}</button>
             </div>
           )}
           {round && canSkip && (
@@ -443,9 +449,9 @@ export function ChildGame({
               </p>
               {stage === 'FAMILIARITY_CHECK_OPTIONAL' && (
                 <>
-                  <h2>How much do you know about this topic?</h2>
+                  <h2>{copy.familiarity.question}</h2>
                   <div className="row">
-                    {familiarity.map(([name, value]) => (
+                    {copy.familiarity.choices.map(([name, value]) => (
                       <button key={name} onClick={() => answer(value)}>
                         {name}
                       </button>
@@ -455,9 +461,9 @@ export function ChildGame({
               )}
               {stage === 'CONTEXT_BRIDGE_OPTIONAL' && (
                 <>
-                  <p>You do not have to pretend this happened to you.</p>
+                  <p>{copy.bridge.optional}</p>
                   <label>
-                    What do you know about this?
+                    {copy.bridge.known}
                     <input
                       value={known}
                       onChange={(e) => setKnown(e.target.value)}
@@ -467,9 +473,9 @@ export function ChildGame({
                       autoCapitalize="none"
                     />
                   </label>
-                  <h2>Let's make a character.</h2>
+                  <h2>{copy.bridge.character}</h2>
                   <div className="row">
-                    {roles.map(([title, key]) => (
+                    {copy.bridge.roles.map(([title, key]) => (
                       <button key={key} aria-pressed={role === key} onClick={() => setRole(key)}>
                         {title}
                       </button>
@@ -477,7 +483,7 @@ export function ChildGame({
                   </div>
                   {role !== 'self' && (
                     <label>
-                      What could we call them? (Optional)
+                      {copy.bridge.name}
                       <input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -490,25 +496,25 @@ export function ChildGame({
                   )}
                   <div className="row">
                     <button className="primary" onClick={() => edit((r) => begin(r, true))}>
-                      {role === 'self' ? 'Use my own view' : 'Use this character'}
+                      {role === 'self' ? copy.bridge.self : copy.bridge.use}
                     </button>
-                    <button onClick={() => edit((r) => begin(r, false))}>Skip character</button>
+                    <button onClick={() => edit((r) => begin(r, false))}>{copy.bridge.skip}</button>
                   </div>
                 </>
               )}
               {generating && (
                 <>
-                  <p>First we collect ideas. We do not choose yet.</p>
+                  <p>{copy.collect.intro}</p>
                   {round.bridge && askingBridge && (
                     <div className="play-cue">
                       <p className="play-words">{bridgeFrame(round.bridge)}</p>
-                      <button onClick={() => hint(1)}>Next clue</button>
+                      <button onClick={() => hint(1)}>{copy.collect.next}</button>
                     </div>
                   )}
                   <div className="play-controls">
                     <button onClick={() => hint(step)}>
                       <Lightbulb />
-                      Need a clue
+                      {copy.collect.clue}
                     </button>
                     {mode !== 'idea_basket' && (
                       <button
@@ -519,37 +525,38 @@ export function ChildGame({
                           })
                         }
                       >
-                        Change character
+                        {copy.bridge.change}
                       </button>
                     )}
                     {genre === 'description' && (
                       <button onClick={() => edit((r) => r.actions.push('information_needed'))}>
-                        I need information first
+                        {copy.collect.information}
                       </button>
                     )}
                   </div>
                   {round.actions.at(-1) === 'information_needed' && (
-                    <p role="status">You can pause here to find out more.</p>
+                    <p role="status">{copy.collect.pause}</p>
                   )}
                   {showingCue && cue && (
                     <div className="play-cue" id="play-clue">
                       <p aria-live="polite">
                         {cue.cue_level === 1 && <GenreIcon aria-hidden />}
-                        {cue.text}
+                        {currentClue(round)}
                       </p>
+                      {firstClue && <p>{copy.help.firstClue}</p>}
                       <div className="row">
                         <button onClick={() => hint((step + 1) % operators[genre].steps.length)}>
-                          Next clue
+                          {copy.collect.next}
                         </button>
                         {stage === 'GENERATION_CUE' && (
                           <>
-                            <button onClick={() => dismiss(false)}>Back to ideas</button>
-                            <button onClick={() => dismiss(true)}>Skip clue</button>
+                            <button onClick={() => dismiss(false)}>{copy.collect.back}</button>
+                            <button onClick={() => dismiss(true)}>{copy.collect.skip}</button>
                           </>
                         )}
                         {mode === 'change_lab' && pool === 'training' && step === 2 && (
                           <button aria-expanded={more} onClick={() => setMore(!more)}>
-                            Kinds of change
+                            {copy.collect.change}
                           </button>
                         )}
                       </div>
@@ -581,9 +588,9 @@ export function ChildGame({
                     }}
                   >
                     <div className="row">
-                      <label htmlFor="idea">One word is enough.</label>
+                      <label htmlFor="idea">{copy.collect.enough}</label>
                       <select
-                        aria-label="Who is typing?"
+                        aria-label={copy.collect.source}
                         disabled={!!speech.raw || listening}
                         value={source}
                         onChange={(event) => setSource(event.target.value as keyof typeof sources)}
@@ -594,22 +601,25 @@ export function ChildGame({
                           </option>
                         ))}
                       </select>
-                      {speech.available && source === 'typing' && !speech.raw && speech.phase === 'idle' && (
-                        <button
-                          className="play-speak"
-                          type="button"
-                          disabled={!!draft}
-                          onClick={speech.listen}
-                        >
-                          Speak on this device
-                        </button>
-                      )}
+                      {speech.available &&
+                        source === 'typing' &&
+                        !speech.raw &&
+                        speech.phase === 'idle' && (
+                          <button
+                            className="play-speak"
+                            type="button"
+                            disabled={!!draft}
+                            onClick={speech.listen}
+                          >
+                            {copy.speech.speak}
+                          </button>
+                        )}
                     </div>
                     <textarea
                       readOnly={listening}
                       id="idea"
                       rows={2}
-                      aria-label="Idea"
+                      aria-label={copy.collect.idea}
                       value={draft}
                       ref={field}
                       onChange={(event) => setDraft(event.target.value)}
@@ -624,7 +634,7 @@ export function ChildGame({
                         <div className="row" role="status">
                           {speech.raw ? (
                             <>
-                              <span>I heard “{speech.raw}”. A grown-up can correct the words above.</span>
+                              <span>{speechConfirmation(speech.raw)}</span>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -632,15 +642,15 @@ export function ChildGame({
                                   setDraft('')
                                 }}
                               >
-                                Clear these words
+                                {copy.speech.clear}
                               </button>
                             </>
                           ) : listening ? (
                             <button type="button" onClick={speech.clear}>
-                              Cancel listening
+                              {copy.speech.cancel}
                             </button>
                           ) : speech.phase === 'unavailable' ? (
-                            <span>Try typing or ask a parent to write for you.</span>
+                            <span>{copy.speech.fallback}</span>
                           ) : null}
                         </div>
                       )}
@@ -648,14 +658,14 @@ export function ChildGame({
                       <button type="submit" className="primary" disabled={!draft.trim()}>
                         <Plus />
                         {speech.raw
-                          ? 'Confirm spoken words'
+                          ? copy.speech.confirm
                           : source === 'scribe'
-                            ? 'Confirm exact words'
+                            ? copy.collect.exact
                             : source === 'content' || source === 'reminder'
-                              ? 'Record grown-up help'
+                              ? copy.collect.help
                               : ideas.length
-                                ? 'Add another idea'
-                                : 'Add idea'}
+                                ? copy.collect.another
+                                : copy.collect.add}
                       </button>
                       <button
                         type="button"
@@ -666,7 +676,7 @@ export function ChildGame({
                           })
                         }
                       >
-                        I'm done for now
+                        {copy.collect.done}
                       </button>
                     </div>
                   </form>
@@ -679,7 +689,7 @@ export function ChildGame({
                       )
                       .map((i) => (
                         <p className="play-words" key={i.idea_id}>
-                          {i.provenance === 'child' ? null : <strong>Grown-up · </strong>}
+                          {i.provenance === 'child' ? null : <strong>{copy.collect.adult}</strong>}
                           {i.text}
                         </p>
                       ))}
@@ -687,13 +697,19 @@ export function ChildGame({
                 </>
               )}
               {['SELECTION', 'OPTIONAL_STRETCH', 'OPTIONAL_OFFLINE_CHECK'].includes(stage) && (
-                <Finish round={round} edit={edit} paper={game.settings.paper_enabled} />
+                <Finish
+                  round={round}
+                  edit={edit}
+                  paper={game.settings.paper_enabled}
+                  extra={extra}
+                  setExtra={setExtra}
+                />
               )}
             </>
           )}
         </div>
       </section>
-      {round && <p role="status">{status}</p>}
+      {round && <p role="status">{checkpointStatus(status, hasDraft)}</p>}
     </main>
   )
 }

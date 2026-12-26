@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Harbour, Decoration } from './Harbour'
 import { App } from './App'
 import { initialAdventure } from './adventure'
@@ -122,4 +122,59 @@ it('#46 Stop works with the harbour animation active and leaves the island intac
   click('Stop')
   expect(stop).toHaveBeenCalledOnce()
   expect(game).toEqual(before)
+})
+
+it('T06 Stop also takes priority over an opening request and an offline retry', async () => {
+  let resolve!: (r: Response) => void
+  const first = new Promise<Response>((r) => {
+    resolve = r
+  })
+  const load = vi
+    .fn()
+    .mockReturnValueOnce(first)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json(sample()))
+  vi.stubGlobal('fetch', load)
+  render(<App />)
+  click('Stop')
+  expect(screen.getByText('Stopped.')).toBeTruthy()
+  resolve(Response.json(sample()))
+  await first
+  await waitFor(() => expect(screen.getByText('Stopped.')).toBeTruthy())
+  expect(screen.queryByText('Start a visit')).toBeNull()
+  click('Back to the harbour')
+  await screen.findByText('Connection needed')
+  click('Stop')
+  expect(screen.getByText('Stopped.')).toBeTruthy()
+  click('Back to the harbour')
+  await screen.findByText('Start a visit')
+  expect(load).toHaveBeenCalledTimes(3)
+})
+
+it('C01 The adult screen relocks at the server deadline before 30 minutes', async () => {
+  vi.stubGlobal('fetch', async (path: string) => {
+    if (path === '/api/game') return Response.json(null)
+    if (path === '/api/parent/login') return Response.json({ token: 'local-test', validForMs: 3000 })
+    if (path === '/api/parent/logout') return Response.json({ ok: true })
+    throw Error('unexpected path')
+  })
+  render(<App />)
+  await screen.findByText('Parent setup')
+  click('Parent setup')
+  vi.useFakeTimers()
+  try {
+    fireEvent.change(screen.getByLabelText('Parent PIN'), { target: { value: '246810' } })
+    await act(async () => {
+      click('Unlock')
+    })
+    expect(screen.getByText('Set up your private island')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(3001)
+    })
+    expect(screen.getByLabelText('Parent PIN')).toBeTruthy()
+    expect(screen.queryByText('Set up your private island')).toBeNull()
+    expect(screen.getByText(/Parent Mode has locked/)).toBeTruthy()
+  } finally {
+    vi.useRealTimers()
+  }
 })

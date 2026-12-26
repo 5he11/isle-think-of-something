@@ -1,3 +1,4 @@
+import { childCopy as copy } from '../content/copy'
 import {
   BookOpen,
   Bubbles,
@@ -13,24 +14,9 @@ import type { Prompt } from '../content/prompts'
 import { genres } from './gameplay'
 
 export const paths = [
-  {
-    name: 'Idea Basket',
-    mode: 'idea_basket',
-    Icon: ShoppingBasket,
-    detail: 'Collect words and ideas.',
-  },
-  {
-    name: 'Story Portal',
-    mode: 'context_bridge',
-    Icon: BookOpen,
-    detail: 'Imagine a character.',
-  },
-  {
-    name: 'Change Lab',
-    mode: 'change_lab',
-    Icon: Bubbles,
-    detail: 'Try a story with a twist.',
-  },
+  { mode: 'idea_basket', Icon: ShoppingBasket, ...copy.paths.idea_basket },
+  { mode: 'context_bridge', Icon: BookOpen, ...copy.paths.context_bridge },
+  { mode: 'change_lab', Icon: Bubbles, ...copy.paths.change_lab },
 ] as const
 export const genreIcons = {
   story: BookOpen,
@@ -93,24 +79,27 @@ export function Topics({
                 ))}
               </div>
               <fieldset className="play-pools">
-                <legend>Pick a set of topics</legend>
+                <legend>{copy.topics.sets}</legend>
                 <button aria-pressed={pool === 'training'} onClick={() => setPool('training')}>
-                  Practice
+                  {copy.topics.training}
                 </button>
                 <button aria-pressed={pool === 'measured'} onClick={() => setPool('measured')}>
-                  Just questions
+                  {copy.topics.measured}
                 </button>
                 {game.settings.transfer_enabled && (
-                  <button aria-pressed={pool === 'transfer_probe'} onClick={() => setPool('transfer_probe')}>
-                    New Adventure
+                  <button
+                    aria-pressed={pool === 'transfer_probe'}
+                    onClick={() => setPool('transfer_probe')}
+                  >
+                    {copy.topics.transfer}
                   </button>
                 )}
               </fieldset>
             </>
           ) : (
-            <p>A grown-up can check the topics in Parent Mode.</p>
+            <p>{copy.topics.check}</p>
           )}
-          <button onClick={onHome}>Back to the harbour</button>
+          <button onClick={onHome}>{copy.actions.harbour}</button>
         </>
       )}
       {stage === 'GENRE_SELECT' && (
@@ -121,19 +110,12 @@ export function Topics({
               return (
                 <button className="play-path" key={g} onClick={() => chooseGenre(g)}>
                   <Icon />
-                  <strong>{genres[g]}</strong>{' '}
-                  <span>
-                    {g === 'story'
-                      ? 'Imagine what happens.'
-                      : g === 'opinion'
-                        ? 'Say what you think.'
-                        : 'Describe or explain.'}
-                  </span>
+                  <strong>{genres[g]}</strong> <span>{copy.genreDetails[g]}</span>
                 </button>
               )
             })}
           </div>
-          <button onClick={back}>Change path</button>
+          <button onClick={back}>{copy.actions.changePath}</button>
         </>
       )}
       {stage === 'PROMPT_SELECT_OR_DRAW' && (
@@ -145,12 +127,12 @@ export function Topics({
               </p>
               {pool !== 'transfer_probe' && tags.length > 1 && (
                 <div className="row">
-                  <label htmlFor="topic-group">Show topics about</label>
+                  <label htmlFor="topic-group">{copy.topics.filter}</label>
                   <select id="topic-group" value={filter} onChange={(e) => setFilter(e.target.value)}>
-                    <option value="">Anything</option>
+                    <option value="">{copy.topics.any}</option>
                     {tags.map((tag) => (
                       <option key={tag} value={tag}>
-                        {tag === 'realistic' ? 'everyday life' : tag}
+                        {tag === 'realistic' ? copy.topics.realistic : tag}
                       </option>
                     ))}
                   </select>
@@ -162,7 +144,9 @@ export function Topics({
                     <Compass />
                     <strong>{topic.tags[0]}</strong>{' '}
                     <span>
-                      {topic.knowledge_requirement === 'imaginative' ? 'Imagine' : 'Explore'}
+                      {topic.knowledge_requirement === 'imaginative'
+                        ? copy.topics.imagine
+                        : copy.topics.explore}
                       <ChevronRight aria-hidden />
                     </span>
                   </button>
@@ -174,21 +158,21 @@ export function Topics({
                   onClick={() => expose(topics[Math.floor(Math.random() * topics.length)])}
                 >
                   <Shuffle />
-                  Draw a topic
+                  {copy.topics.draw}
                 </button>
                 {topics.length > 3 && (
                   <button onClick={() => setPreview(promptPage + 3 >= topics.length ? 0 : promptPage + 3)}>
-                    Other topics
+                    {copy.topics.other}
                   </button>
                 )}
               </div>
             </>
           ) : (
-            <p>There are no topics in this set. You can choose another path.</p>
+            <p>{copy.topics.empty}</p>
           )}
           <div className="row">
-            <button onClick={back}>Change path</button>
-            <button onClick={onHome}>Back to the harbour</button>
+            <button onClick={back}>{copy.actions.changePath}</button>
+            <button onClick={onHome}>{copy.actions.harbour}</button>
           </div>
         </>
       )}

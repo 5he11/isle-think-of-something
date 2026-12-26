@@ -265,24 +265,29 @@ it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and resto
   ).rejects.toThrow(/400/)
   expect(await family()).toEqual(expected)
 })
+type StoredCopy = { backup: Family; reference: { snapshot_id: string; etag: string; review: string } }
+async function snapshotRequest(days = 7) {
+  const { review } = await call<{ review: string }>('parent/snapshot-preview')
+  return { days, confirm: true, review }
+}
 it('C05 no subscription required, optional private R2 saves, retention and delete-all', async () => {
   expect((await request('parent/snapshots')).status).toBe(404)
   await save(visit())
-  const create = { days: 7, confirm: true }
   const bucket = (await mf.getR2Bucket('BACKUPS')) as unknown as R2Bucket
   try {
     env.BACKUPS = bucket
+    const create = await snapshotRequest()
     expect((await request('parent/snapshot', create, '')).status).toBe(403)
     expect((await request('parent/snapshot', { ...create, confirm: false })).status).toBe(400)
     const { id } = await call<{ id: string }>('parent/snapshot', create)
     const [obj] = await call<{ id: string; days: number }[]>('parent/snapshots')
     expect(obj).toMatchObject({ id, days: 7, version: '1.1.0' })
-    const file = await call('parent/read-snapshot', { id })
+    const { backup: file, reference } = await call<StoredCopy>('parent/read-snapshot', { id })
     expect(file).toEqual(await call('parent/backup'))
-    await call('parent/restore', { backup: file, confirm: true })
+    await call('parent/restore', { backup: reference, confirm: true })
     await call('parent/delete-snapshot', { id, confirm: true })
     expect((await request('parent/read-snapshot', { id })).status).toBe(404)
-    await call('parent/snapshot', create)
+    await call('parent/snapshot', await snapshotRequest())
     const day = 86400000
     const expiry = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + day * 8)
     try {
@@ -297,10 +302,10 @@ it('C05 no subscription required, optional private R2 saves, retention and delet
       },
       delete: async (key: string) => bucket.delete(key),
     } as unknown as R2Bucket
-    expect((await request('parent/snapshot', create)).status).toBe(503)
+    expect((await request('parent/snapshot', await snapshotRequest())).status).toBe(503)
     expect((await bucket.list()).objects).toHaveLength(0)
     env.BACKUPS = bucket
-    await call('parent/snapshot', create)
+    await call('parent/snapshot', await snapshotRequest())
     env.BACKUPS = {
       ...bucket,
       list: () => Promise.reject(new Error('Simulated network failure')),
@@ -698,4 +703,165 @@ it('#43 Preserves explicit consent and invalidated latencies separately through 
   expect(restored.rounds[0].timing).toEqual(round.timing)
   expect(restored.rounds[0].selection).toEqual(round.selection)
   expect(restored.adventure).toEqual(backup.adventure)
+})
+
+async function withSnapshots(test: (bucket: R2Bucket) => Promise<void>) {
+  const bucket = (await mf.getR2Bucket('BACKUPS')) as unknown as R2Bucket
+  env.BACKUPS = bucket
+  try {
+    await test(bucket)
+  } finally {
+    delete env.BACKUPS
+    await sweep(bucket, true)
+  }
+}
+it('C05 #44 private snapshots stay off until review and protect every operation with Parent Mode', async () => {
+  for (const [path, body] of [
+    ['snapshots', undefined],
+    ['snapshot-preview', undefined],
+    ['snapshot', {}],
+    ['read-snapshot', {}],
+    ['delete-snapshot', {}],
+  ] as const) {
+    expect((await request('parent/' + path, body)).status).toBe(404)
+  }
+  await withSnapshots(async (bucket) => {
+    const preview = await snapshotRequest(30)
+    expect((await bucket.list()).objects).toEqual([])
+    expect((await request('parent/snapshot', { ...preview, confirm: false })).status).toBe(400)
+    expect((await request('parent/snapshot', { ...preview, days: 1000 })).status).toBe(400)
+    expect((await request('parent/snapshot', { days: 7, confirm: true })).status).toBe(400)
+    const r = visit()
+    await save(r)
+    expect((await request('parent/snapshot', preview)).status).toBe(409)
+    expect((await bucket.list()).objects).toEqual([])
+    const create = await snapshotRequest(30)
+    const { id } = await call<{ id: string }>('parent/snapshot', create)
+    const read = await request('parent/read-snapshot', { id })
+    expect(read.headers.get('cache-control')).toContain('no-store')
+    const { reference } = (await read.json()) as StoredCopy
+    for (const [path, body] of [
+      ['snapshot-preview', undefined],
+      ['snapshot', create],
+      ['snapshots', undefined],
+      ['read-snapshot', { id }],
+      ['delete-snapshot', { id, confirm: true }],
+      ['restore', { backup: reference, confirm: true }],
+    ] as const) {
+      expect((await request('parent/' + path, body, '')).status).toBe(403)
+    }
+    expect((await request('parent/snapshot', create)).status).toBe(409)
+    const objects = (await bucket.list({ include: ['customMetadata', 'httpMetadata'] })).objects
+    expect(objects).toHaveLength(1)
+    expect(objects[0].key).toMatch(/^isle\/v1\/30\/[0-9a-f-]{36}$/)
+    expect(objects[0].customMetadata).toEqual({ version: '1.1.0' })
+    expect(objects[0].httpMetadata?.cacheControl).toContain('no-store')
+    const listed = JSON.stringify(await call('parent/snapshots'))
+    for (const secret of [token, 'Synthetic', g.profile_id, r.round_id, r.raw_ideas[0].text])
+      expect(listed).not.toContain(secret)
+  })
+})
+it('C05 #44 recover a deliberately deleted round only after a fresh review and reject a removed snapshot', async () => {
+  await withSnapshots(async () => {
+    const r = visit()
+    await save(r)
+    await call('decorate', { pool: 'flag_symbols_v1', item: 'leaf' })
+    const original = await family()
+    const { id } = await call<{ id: string }>('parent/snapshot', await snapshotRequest(90))
+    const review = async () => (await call<StoredCopy>('parent/read-snapshot', { id })).reference
+    const stale = await review()
+    await call('parent/delete', { round_id: r.round_id, mode: 'rewind', confirm: true })
+    expect((await family()).rounds).toHaveLength(0)
+    expect((await request('parent/restore', { backup: stale, confirm: true })).status).toBe(409)
+    const ref = await review()
+    expect(await call('parent/restore', { backup: ref, confirm: false })).toMatchObject({ rounds: 1 })
+    expect((await family()).rounds).toHaveLength(0)
+    await call('parent/restore', { backup: ref, confirm: true })
+    expect(await family()).toEqual(original)
+    const next = await review()
+    await call('parent/delete-snapshot', { id, confirm: true })
+    expect((await request('parent/restore', { backup: next, confirm: true })).status).toBe(404)
+    expect(await family()).toEqual(original)
+  })
+})
+it('C05 #44 retention is enforced on reads, changed or malformed files never replace live data', async () => {
+  await withSnapshots(async (bucket) => {
+    await save(visit())
+    const original = await family()
+    const make = async (days: number) =>
+      (await call<{ id: string }>('parent/snapshot', await snapshotRequest(days))).id
+    const week = await make(7),
+      month = await make(30)
+    const { reference } = await call<StoredCopy>('parent/read-snapshot', { id: month })
+    await bucket.put('isle/v1/' + month, 'broken')
+    expect((await request('parent/restore', { backup: reference, confirm: true })).status).toBe(409)
+    expect((await request('parent/read-snapshot', { id: month })).status).toBe(400)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 8 * 86400000)
+    try {
+      await login()
+      expect((await request('parent/read-snapshot', { id: week })).status).toBe(410)
+      expect(await bucket.head('isle/v1/' + week)).toBeNull()
+      expect(await bucket.head('isle/v1/' + month)).not.toBeNull()
+    } finally {
+      now.mockRestore()
+    }
+    expect(await family()).toEqual(original)
+  })
+})
+it('C05 #44 compensate a concurrent save during upload and report uncertain cleanup before retry', async () => {
+  await withSnapshots(async (bucket) => {
+    const upload = await snapshotRequest()
+    env.BACKUPS = {
+      put: async (key: string, value: string, options: R2PutOptions) => {
+        const saved = await bucket.put(key, value, options)
+        await save(visit())
+        return saved
+      },
+      delete: (key: string) => bucket.delete(key),
+    } as unknown as R2Bucket
+    expect((await request('parent/snapshot', upload)).status).toBe(409)
+    expect((await bucket.list()).objects).toEqual([])
+    env.BACKUPS = {
+      put: async (key: string, value: string, options: R2PutOptions) => {
+        await bucket.put(key, value, options)
+        throw Error('Connection lost after save')
+      },
+      delete: async () => {
+        throw Error('Network unavailable')
+      },
+    } as unknown as R2Bucket
+    const unconfirmed = await request('parent/snapshot', await snapshotRequest())
+    expect(unconfirmed.status).toBe(503)
+    expect(await unconfirmed.text()).toContain('cleanup could not be confirmed')
+    const [{ key }] = (await bucket.list()).objects
+    const deletion = await request('parent/delete-snapshot', {
+      id: key.slice('isle/v1/'.length),
+      confirm: true,
+    })
+    expect(deletion.status).toBe(503)
+    expect((await call<Family>('parent/backup')).rounds).toHaveLength(1)
+    env.BACKUPS = bucket
+    await call('parent/delete-all', { confirm: true })
+    expect((await bucket.list()).objects).toEqual([])
+    expect(await call('game')).toBeNull()
+  })
+})
+
+it('C05 #44 a simultaneous family change cannot erase new records after snapshot cleanup', async () => {
+  await withSnapshots(async (bucket) => {
+    await call('parent/snapshot', await snapshotRequest())
+    const concurrent = visit()
+    env.BACKUPS = {
+      list: (options: R2ListOptions) => bucket.list(options),
+      delete: async (keys: string[]) => {
+        await bucket.delete(keys)
+        await save(concurrent)
+      },
+    } as unknown as R2Bucket
+    const response = await request('parent/delete-all', { confirm: true })
+    expect(response.status).toBe(409)
+    expect(await response.text()).toContain('snapshots may already have been removed')
+    expect((await bucket.list()).objects).toHaveLength(0)
+    expect((await family()).rounds[0].round_id).toBe(concurrent.round_id)
+  })
 })

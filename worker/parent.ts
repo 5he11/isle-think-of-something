@@ -75,9 +75,13 @@ export async function management(
     ])
     return { ok: true }
   }
-  if (path === 'restore' && verb === 'POST') return (await import('./backup')).restore(store, p, body)
+  if (path === 'restore' && verb === 'POST') {
+    if (z.object({ backup: z.object({ snapshot_id: z.string() }) }).safeParse(body).success)
+      return (await import('./r2')).restoreSnapshot(bucket, store, p, body)
+    return (await import('./backup')).restore(store, p, body)
+  }
   requireThat(p, 409, 'Parent setup is required.')
-  if (['snapshot', 'snapshots', 'delete-snapshot', 'read-snapshot'].includes(path))
+  if (['snapshot', 'snapshots', 'snapshot-preview', 'delete-snapshot', 'read-snapshot'].includes(path))
     return (await import('./r2')).snapshots(bucket, store, p, path, verb, body)
   if (path === 'backup' && verb === 'GET') return family(store, p)
   if (path === 'family' && verb === 'GET')
@@ -182,10 +186,18 @@ export async function management(
     case 'delete-all': {
       z.object({ confirm: z.literal(true) }).parse(body)
       if (bucket) await (await import('./r2')).sweep(bucket, true)
-      await store.run(p, [
-        store.query('DELETE FROM profiles WHERE id=?', p.id),
-        store.db.prepare('DELETE FROM adult_sessions'),
-      ])
+      try {
+        await store.run(p, [
+          store.query('DELETE FROM profiles WHERE id=?', p.id),
+          store.db.prepare('DELETE FROM adult_sessions'),
+        ])
+      } catch (error) {
+        if (!bucket) throw error
+        throw new Failure(
+          error instanceof Failure ? error.status : 503,
+          'Private snapshots may already have been removed. The family database deletion could not be confirmed. Check the saved record and snapshot list before trying again.',
+        )
+      }
       break
     }
     default:

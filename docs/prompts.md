@@ -15,6 +15,22 @@ In **Parent Mode → Prompts**, select each genre and expand a topic to see its 
 
 Training topics support guided practice. Measured topics use strategy questions. New Adventure draws from the reserved pool and excludes topic IDs previously shown to the profile, including skipped topics and older versions. Enable New Adventure separately in **Settings**. Keep reserved topics out of demonstrations and worked examples.
 
+## Print a private checklist
+
+Open `scripts/prompt-review.local.html` in a browser if you already have the generated file. It works offline. The first page links to 30 numbered sheets, each with ten questions. Sheets 1–10 cover stories, 11–20 opinions and 21–30 descriptions. The final two sheets of each genre contain the reserved questions.
+
+To make a fresh copy, run this command from the project folder using [Node.js](../README.md#run-a-local-game).
+
+```sh
+node scripts/review-prompts.mjs
+```
+
+The [generator](../scripts/review-prompts.mjs) reads the three built-in packs and prints the local file path. It needs no server, sign-in, network connection or family database. Re-running it replaces the blank HTML file, which Git ignores.
+
+1. Choose **Print** in the browser. Use portrait A4 or US Letter and switch off browser headers and footers. Check the preview before printing a range. With the cover included, sheet 1 starts on page 2.
+2. Mark **Ready** or **Revisit** on paper. Each row shows the topic ID, version, exact wording, expected knowledge, starting perspective, tone and tags. Use the notes line to record IDs for another look. Keep marked pages or annotated PDFs private and outside the project.
+3. Review all the questions before enabling the full set. The worksheet has no scripts or form submission. It cannot record or apply approval. Use **Parent Mode → Prompts** to save your decision.
+
 ## A practical review
 
 Read each topic aloud. You can work through one genre at a time. Keep a private note of the last ID checked, anything to revisit and your decision. The app stores a single approval for the built-in set.
@@ -41,6 +57,6 @@ For a private review log, a line such as `genre / ID / version / checked date / 
 
 ## Automated checks for maintainers
 
-Run `npx vitest run src/content/prompts.test.ts src/content/copy.test.ts src/parent/evidence.test.ts worker/worker.test.ts` using the [local test setup](acceptance.md). These checks cover the pack size and pool allocation, exact uniqueness, safety flags, restricted wording, version conflicts, review status and seen IDs. The [validator](../src/content/prompts.ts) can reject unsafe metadata and wording. It cannot recognise every sensitive association or judge whether two prompts call for substantially the same answer.
+Run `npx vitest run src/content/review.test.ts src/content/prompts.test.ts src/content/copy.test.ts src/parent/evidence.test.ts worker/worker.test.ts` using the [local test setup](acceptance.md). These checks cover the pack size and pool allocation, exact uniqueness, safety flags, restricted wording, version conflicts, review status and seen IDs. The [validator](../src/content/prompts.ts) can reject unsafe metadata and wording. It cannot recognise every sensitive association or judge whether two prompts call for substantially the same answer.
 
 For changes to the built-in library, retain stable IDs, version genuine wording revisions and preserve historical snapshots and exposure. Check [topic metadata](https://github.com/5he11/isle-think-of-something/issues/14), [the original pack brief](https://github.com/5he11/isle-think-of-something/issues/15), [New Adventure](https://github.com/5he11/isle-think-of-something/issues/29) and the [child-safety rules](SAFETY.md). A synthetic test that enables the bank records no human approval.
