@@ -1,3 +1,4 @@
+import { useChoicePage } from './focus'
 import { childCopy as copy } from '../content/copy'
 import { useState } from 'react'
 import { Shuffle } from 'lucide-react'
@@ -17,6 +18,7 @@ export function Finish({ round, edit, paper, extra, setExtra }: Props) {
   const ideas = childIdeas(round)
   const finishEvent = paper ? 'paper' : 'finish'
   const [page, setPage] = useState(0)
+  const choices = useChoicePage(page, ideas.length, setPage)
   const selected = ideas.filter((i) => round?.selection.selected_idea_ids.includes(i.idea_id))
   function finish(r: Round) {
     r.stage = transition(r.stage, 'finish')
@@ -53,9 +55,10 @@ export function Finish({ round, edit, paper, extra, setExtra }: Props) {
           {!!ideas.length && (
             <>
               <p>{copy.actions.changeLater}</p>
-              <div className="play-options" aria-live="polite">
-                {ideas.slice(page, page + 3).map((i) => (
+              <div className="play-options">
+                {ideas.slice(page, page + 3).map((i, index) => (
                   <button
+                    ref={index === 0 ? choices.first : undefined}
                     className="play-path"
                     key={i.idea_id}
                     onClick={() => select('child_pick_any', [i.idea_id])}
@@ -65,11 +68,7 @@ export function Finish({ round, edit, paper, extra, setExtra }: Props) {
                 ))}
               </div>
               <div className="row">
-                {ideas.length > 3 && (
-                  <button onClick={() => setPage(page + 3 >= ideas.length ? 0 : page + 3)}>
-                    {copy.selection.other}
-                  </button>
-                )}
+                {ideas.length > 3 && <button onClick={choices.next}>{copy.selection.other}</button>}
                 <button onClick={() => select('surprise_me_random_child_idea', [pickAny(ideas).idea_id])}>
                   <Shuffle />
                   {copy.selection.surprise}

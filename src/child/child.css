@@ -8,7 +8,7 @@
 }
 .play .play-bar {
   position: sticky;
-  top: 0;
+  top: var(--viewport-top, 0px);
   z-index: 5;
   display: flex;
   align-items: center;
@@ -57,8 +57,9 @@
   font-size: clamp(1.7rem, 5.5vw, 2.6rem);
   scroll-margin-top: 6rem;
 }
-.play .play-title:focus {
-  outline: none;
+.play .play-title:focus-visible {
+  outline: 4px solid #90298a;
+  outline-offset: 5px;
 }
 .play h2,
 .play-card p {
@@ -174,7 +175,8 @@
   vertical-align: middle;
   margin-right: 0.5rem;
 }
-.play-card label {
+.play-card label,
+#play-idea-hint {
   font-weight: 750;
 }
 .play-body > label {
@@ -276,7 +278,7 @@
 .play-speak {
   font-size: 0.94rem;
 }
-.play :is(button, input, textarea, select),
+.play :is(button, input, textarea, select, [tabindex]),
 .play-cue {
   scroll-margin-block: 6rem 1rem;
 }
@@ -293,4 +295,11 @@
   background: #e3eae9;
   border-color: #72898d;
   box-shadow: none;
+}
+
+@media (max-width: 340px) {
+  .play :is(button, input, textarea, select, [tabindex]),
+  .play-cue {
+    scroll-margin-top: 8.5rem;
+  }
 }

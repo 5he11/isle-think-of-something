@@ -8,6 +8,14 @@ After private setup, use **Prompts** to read all three sets of topics. Keep the 
 
 **Writing on paper** within a round links an observation to a saved topic. **Paper** is for an unseen task with no game plan. Standalone paper records use the date range only because they have no game mode or support setting.
 
+## Optional spoken ideas
+
+Typing and Parent Scribe work without a microphone. **Speak on this device** appears only in the typing route on browsers that offer local recognition controls. Selecting it checks for a British English language pack on the device. The game requests no download. If recognition is unavailable or permission is denied, continue typing or choose Parent Scribe.
+
+Read back the words before choosing **Confirm spoken words**. A child can edit them. If a parent corrects a misheard word, select **A parent corrected these words** after the final edit. Further edits clear the tick. **Clear these words** discards the draft. A parent adding an idea of their own should use **Grown-up’s idea** instead.
+
+After confirmation the record includes the recogniser's original text, any marked parent correction and the exact confirmed words. Only the confirmed words count as a child idea and can appear in **Surprise me**. These text records are included in cloud saves and private backups. The game stores no audio. See the [on-device check](../../docs/acceptance.md#optional-speech-on-a-device) before using speech with a child.
+
 ## Reading evidence
 
 Use **Learning Process** to filter similar starting conditions. Measured, training and transfer records have separate sections. The main sample requires a completed, assessed observation without an interruption or invalidation. For starts, a round with no requested clue uses the number of child ideas collected. An automatically displayed strategy question is part of starting support. Fresh-topic attempts and paper observations are reported separately so incomplete evidence can stay unknown.
@@ -17,6 +25,8 @@ Use **Learning Process** to filter similar starting conditions. Measured, traini
 **Adventure Engagement** shows rounds grouped by the reward setting. A random session ID groups rounds in an open tab until Stop, a reload or leaving Parent Mode. No device ID or session length is collected. An island open means an island panel was opened before a topic in that session. A new start requires a return to the harbour, Start a visit and a fresh topic. Resuming, changing previews or reloading alone cannot count. Exits after a reveal include the choice screen itself and the next round. The counts cover confirmed records in the filter. A disconnected exit or a visit with no topic may leave no record. Add explicit observations for voluntary continuation, comfortable stops, interruptions or pressure. The app cannot infer a child's intention or feelings. These counts describe rounds and cannot establish the effect of the island on learning.
 
 **Reports** applies the same filters to a baseline and comparison period. Match familiarity, visible support and adult assistance before comparing. Widen dates when there are too few observations. Print previews exclude original prompts and fragments unless selected. Downloaded and clipboard reports include the full selected records. A spreadsheet-safe CSV protects formula-like cells by adding an apostrophe. JSON preserves the exact source.
+
+If the report flags different starting conditions, choose a single round type, genre, activity and starting support that appear in both periods. A level of 0 means the topic alone and 3 means a full question. Interrupted or unassessed rounds cannot establish a match. If the warning disappears, still check how familiar the topics were and whether a grown-up supplied ideas.
 
 ## Comparing an interrupted save
 

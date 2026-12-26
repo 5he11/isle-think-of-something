@@ -1,4 +1,5 @@
 import { CAUTION, roundSchema, type Round } from '../domain/types'
+import { observed } from './adaptation'
 
 export const oneRound =
   'This is one observational round. Do not infer diagnosis, intelligence, creativity level or improvement from one record. Compare patterns across repeated similar and novel prompts.'
@@ -139,14 +140,52 @@ function csvCell(value: unknown) {
 // Keep Markdown links, HTML and literal fence characters inert when rendering a record.
 function block(value: unknown) {
   const text = typeof value === 'string' ? value : prettyJSON(value)
-  const fence = '~'.repeat((text.match(/~+/g) ?? []).reduce((size, run) => Math.max(size, run.length + 1), 3))
+  const fence = '~'.repeat(
+    (text.match(/~+/g) ?? []).reduce((size, run) => Math.max(size, run.length + 1), 3),
+  )
   return '\n' + fence + '\n' + text + '\n' + fence + '\n'
+}
+
+// Use the same sample as the learning panel. A stopped or unassessed round
+// must never make two different starting conditions look comparable.
+export function comparisonCaution(periods: Period[]) {
+  if (periods.length !== 2) return ''
+  const [a, b] = periods.map(({ rounds }) => rounds.filter(observed))
+  if (!a.length || !b.length)
+    return 'Comparing learning requires completed, assessed rounds in both periods. Check the filters and dates or include more observations.'
+
+  const activity = (r: Round) => [r.training_or_probe, r.genre, r.mode].join('/')
+  const supported = (r: Round) => activity(r) + '/' + r.initial_cue_level
+  const shared = (key: (r: Round) => string) => {
+    const keys = new Set(a.map(key))
+    return new Set(b.map(key).filter((k) => keys.has(k)))
+  }
+  if (!shared(activity).size)
+    return 'The assessed rounds have no combination of round type, genre and activity in common. Choose similar activities before comparing learning.'
+  const matches = shared(supported)
+  const levels = (records: Round[]) =>
+    [...new Set(records.map((r) => r.initial_cue_level))].sort().join(', ')
+  const support =
+    'Starting support in assessed rounds — baseline ' + levels(a) + ', comparison ' + levels(b) + '.'
+  if (!matches.size)
+    return (
+      support +
+      ' No rounds match on starting support for the same round type, genre and activity. Compare like starting conditions before interpreting a change.'
+    )
+  if ([...a, ...b].some((r) => !matches.has(supported(r))))
+    return (
+      support +
+      ' Only some starting conditions appear in both periods. Filter by round type, genre, activity and starting support to compare similar rounds.'
+    )
+  return ''
 }
 
 export function reportCaution(periods: Period[]) {
   const ids = periods.flatMap((p) => p.rounds.map((r) => r.round_id))
   const unique = new Set(ids).size
   const warnings = [CAUTION, limitations]
+  const comparison = comparisonCaution(periods)
+  if (comparison) warnings.push(comparison)
   if (unique === 1) warnings.push(oneRound)
   if (unique < ids.length)
     warnings.push(

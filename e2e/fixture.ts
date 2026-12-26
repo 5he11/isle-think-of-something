@@ -1,5 +1,5 @@
 import { expect, type APIRequestContext } from '@playwright/test'
-import type { Game, Settings, Family } from '../src/domain/types'
+import type { Game, Settings, Family, Round } from '../src/domain/types'
 
 // A disposable profile on the isolated D1 database created by playwright.config.ts.
 // Deleting a profile revokes all adult sessions, so sign in again before setup.
@@ -49,5 +49,6 @@ export async function freshFamily(
     Object.assign(settings, patch)
     await post('parent/settings', { settings }, token)
   }
-  return { post, read, change }
+  const observe = (round: Round) => post('parent/observe', { round }, token)
+  return { post, read, change, observe }
 }

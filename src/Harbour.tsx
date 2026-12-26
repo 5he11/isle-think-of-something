@@ -1,5 +1,5 @@
 import { childCopy as copy, equippedLabel } from './content/copy'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
   ChevronRight,
@@ -41,6 +41,15 @@ export function Harbour({
   choose: (pool: string) => void
 }) {
   const [panel, show] = useState('')
+  const panelHeading = useRef<HTMLHeadingElement>(null)
+  const panelOpener = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (panel) panelHeading.current?.focus()
+  }, [panel])
+  function closePanel() {
+    show('')
+    panelOpener.current?.focus()
+  }
   const island = game?.adventure
   const settings = game?.settings
   const visible = !!(settings?.reward_system_enabled && settings.island_visible && island)
@@ -123,7 +132,9 @@ export function Harbour({
               <button
                 key={name}
                 aria-pressed={panel === name}
-                onClick={() => {
+                aria-controls={panel === name ? 'island-panel' : undefined}
+                onClick={(event) => {
+                  panelOpener.current = event.currentTarget
                   if (name !== panel) onExplore?.()
                   show(panel === name ? '' : name)
                 }}
@@ -134,10 +145,19 @@ export function Harbour({
             ))}
           </nav>
           {panel && (
-            <section className="card stack wharf" aria-label={panel}>
+            <section
+              id="island-panel"
+              className="card stack wharf"
+              aria-label={panel}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closePanel()
+              }}
+            >
               <div className="row">
-                <h2>{panel}</h2>
-                <button onClick={() => show('')}>{copy.actions.close}</button>
+                <h2 ref={panelHeading} tabIndex={-1}>
+                  {panel}
+                </h2>
+                <button onClick={closePanel}>{copy.actions.close}</button>
               </div>
               {panel === copy.harbour.meet && chat.map((line) => <p key={line}>{line}</p>)}
               {panel === copy.harbour.explore &&
@@ -222,7 +242,7 @@ export function Decoration({
           </>
         )}
         {badge && <p>{copy.decoration.badge}</p>}
-        <h2>{choice.name}</h2>
+        {firstShow ? <h2>{choice.name}</h2> : <h1>{choice.name}</h1>}
         <p>{copy.decoration.choose}</p>
         <div className="row choices">
           {choice.options.map((item) => (

@@ -119,6 +119,41 @@ it('C06 mixed report dates, empty samples, support filters and drill-down use th
   expect(filtered.interpretation_caution).toContain(oneRound)
 })
 
+it('C06 prints the same comparison warning and known counts as the filtered download', () => {
+  const { family, reload } = setup()
+  const recent = structuredClone(family.rounds[0])
+  recent.local_date = '2000-02-01'
+  recent.round_id = crypto.randomUUID()
+  recent.initial_cue_level = 0
+  recent.assistance.adult_content_ideas_given = 0
+  family.rounds.push(recent)
+  const { container } = render(<Reports family={family} reload={reload} panel="Reports" open={vi.fn()} />)
+  const preview = (label: string) => {
+    fireEvent.click(screen.getByRole('button', { name: label }))
+    return JSON.parse(container.querySelector('pre')!.textContent!)
+  }
+  const warning = screen.getByText(/No rounds match on starting support/).textContent
+  const printed = preview('Review for printing')
+  const download = preview('JSON')
+  expect(printed.interpretation_caution).toContain(warning)
+  expect(download.interpretation_caution).toBe(printed.interpretation_caution)
+  const measures = printed.periods.map((p: { learning: unknown }) => p.learning)
+  expect(measures).toEqual(
+    download.periods.map((p: { summary: { learning: unknown } }) => p.summary.learning),
+  )
+  const key = recent.training_or_probe
+  expect(measures[0][key].rates['No adult content suggestions']).toMatchObject({
+    n: 0,
+    missing: 1,
+    percent: null,
+  })
+  expect(measures[1][key].rates['No adult content suggestions']).toMatchObject({ n: 1, yes: 1, missing: 0 })
+  fireEvent.change(screen.getByLabelText('Starting support'), { target: { value: '0' } })
+  expect(screen.queryByText(/No rounds match on starting support/)).toBeNull()
+  expect(container.querySelector('pre')).toBeNull()
+  expect(preview('JSON').interpretation_caution).toContain('both periods')
+})
+
 it('fresh paper saves explicit no-plan evidence separately from rounds, preserving unobserved values', async () => {
   const { family, reload, requests } = setup()
   render(<Paper family={family} reload={reload} />)

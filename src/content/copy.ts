@@ -196,6 +196,7 @@ export const childCopy = {
     cancel: 'Cancel listening',
     fallback: 'Try typing or ask a parent to write for you.',
     confirm: 'Confirm spoken words',
+    parentCorrection: 'A parent corrected these words',
   },
   selection: {
     pick: 'Pick this',
@@ -229,7 +230,7 @@ export function clueLabel(genre: string, step: { name: string; question: string 
 // Preserve the actual fragments, including spacing. Only the surrounding
 // authored text belongs to the language check.
 export function speechConfirmation(words: string) {
-  return `I heard “${words}”. A grown-up can correct the words above.`
+  return `I heard “${words}”. You can change the words above or ask a grown-up to help.`
 }
 
 export function bridgeFrame(bridge: { route: string; name: string; known: string }) {

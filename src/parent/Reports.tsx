@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CAUTION, type Round } from '../domain/types'
 import { Check, Exports, Facts, human, Preview, type Props } from './Controls'
-import { analysisRequest, limitations, oneRound, prettyJSON, reportCaution } from './exports'
+import {
+  analysisRequest,
+  comparisonCaution,
+  limitations,
+  oneRound,
+  prettyJSON,
+  reportCaution,
+} from './exports'
 import { groups, learning, engagement, proportion } from './assessment'
 
 const keys = [
@@ -211,6 +218,7 @@ export function Reports({
       })
     : undefined
   const overlap = comparing && (!baseline.end || !recent.start || baseline.end >= recent.start)
+  const caution = comparisonCaution(periods)
   return (
     <>
       <section className="card stack">
@@ -259,6 +267,7 @@ export function Reports({
             .join(', ') || 'All rounds'}
         </p>
         {panel !== 'Rounds' && <p>{limitations}</p>}
+        {comparing && <div role="status">{caution && <p className="notice">{caution}</p>}</div>}
         {overlap && (
           <p role="alert">
             Choose a baseline end before the comparison starts. Open or overlapping dates may include the

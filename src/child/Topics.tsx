@@ -1,3 +1,4 @@
+import { useChoicePage } from './focus'
 import { childCopy as copy } from '../content/copy'
 import {
   BookOpen,
@@ -64,6 +65,7 @@ export function Topics({
 }: Props) {
   const hasPlay = !!game.prompts.length
   const promptPage = preview < topics.length ? preview : 0
+  const choices = useChoicePage(promptPage, topics.length, setPreview)
   return (
     <>
       {stage === 'MODE_SELECT' && (
@@ -139,8 +141,13 @@ export function Topics({
                 </div>
               )}
               <div className="play-options">
-                {topics.slice(promptPage, promptPage + 3).map((topic) => (
-                  <button className="play-path" key={topic.prompt_id} onClick={() => expose(topic)}>
+                {topics.slice(promptPage, promptPage + 3).map((topic, index) => (
+                  <button
+                    ref={index === 0 ? choices.first : undefined}
+                    className="play-path"
+                    key={topic.prompt_id}
+                    onClick={() => expose(topic)}
+                  >
                     <Compass />
                     <strong>{topic.tags[0]}</strong>{' '}
                     <span>
@@ -160,11 +167,7 @@ export function Topics({
                   <Shuffle />
                   {copy.topics.draw}
                 </button>
-                {topics.length > 3 && (
-                  <button onClick={() => setPreview(promptPage + 3 >= topics.length ? 0 : promptPage + 3)}>
-                    {copy.topics.other}
-                  </button>
-                )}
+                {topics.length > 3 && <button onClick={choices.next}>{copy.topics.other}</button>}
               </div>
             </>
           ) : (

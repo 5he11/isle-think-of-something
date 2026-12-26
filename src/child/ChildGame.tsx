@@ -1,5 +1,5 @@
 import { childCopy as copy, speechConfirmation, checkpointStatus } from '../content/copy'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CircleHelp, Lightbulb, Octagon, Plus, SkipForward, X } from 'lucide-react'
 import { categories, operators } from '../content/operators'
 import type { Prompt } from '../content/prompts'
@@ -29,6 +29,7 @@ import {
 import { useSpeech } from './speech'
 import { Topics, paths, genreIcons } from './Topics'
 import { Finish } from './Finish'
+import { useRoundControls } from './focus'
 import './child.css'
 
 const { sources } = copy
@@ -86,11 +87,23 @@ export function ChildGame({
   const [name, setName] = useState(round?.bridge?.name ?? '')
   const [role, setRole] = useState(round?.bridge?.route ?? 'child')
   const [more, setMore] = useState(false)
+  const controls = useRoundControls()
   const heading = useRef<HTMLHeadingElement>(null)
+  const helpButton = useRef<HTMLButtonElement>(null)
+  const hintText = useRef<HTMLParagraphElement>(null)
+  const helpMessage = useRef<HTMLParagraphElement>(null)
+  const focusInstruction = useRef(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const stage = round?.stage ?? stageBefore
   const generating = stage === 'GENERATION' || stage === 'GENERATION_CUE'
-  const speech = useSpeech(generating && !paused, setDraft)
+  // Editing alone cannot tell us who corrected a transcript. A parent's
+  // confirmation applies only to the exact draft they reviewed.
+  const [parentCorrected, setParentCorrected] = useState(false)
+  function changeDraft(words: string) {
+    setParentCorrected(false)
+    setDraft(words)
+  }
+  const speech = useSpeech(generating && !paused, changeDraft)
   const listening = speech.phase === 'listening'
   const canSkip = stage !== 'SKIPPED' && stage !== 'CHILD_COMPLETE'
   const ideas = round ? childIdeas(round) : []
@@ -116,7 +129,33 @@ export function ChildGame({
 
   const label = paths.find((p) => p.mode === mode)?.name
 
-  const stageName = paused ? 'pause' : generating ? 'collect' : stage
+  const helpPanel = paused || !generating
+  const beforeWriting = stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL'
+  const firstHelp = beforeWriting && !paused && firstClue
+  const stageName = paused
+    ? 'pause'
+    : checking
+      ? 'checking'
+      : generating
+        ? 'collect'
+        : stage === 'OPTIONAL_OFFLINE_CHECK' && round?.paper_invited
+          ? 'quiet'
+          : stage
+  const description = paused
+    ? undefined
+    : stage === 'FAMILIARITY_CHECK_OPTIONAL'
+      ? 'play-prompt play-familiarity'
+      : generating || stage === 'CONTEXT_BRIDGE_OPTIONAL'
+        ? 'play-prompt'
+        : !round && (notice || checking)
+          ? 'play-topic-status'
+          : undefined
+  useLayoutEffect(() => {
+    if (!focusInstruction.current) return
+    focusInstruction.current = false
+    const instruction = helpPanel ? helpMessage : hintText
+    instruction.current?.focus()
+  })
   useEffect(() => {
     heading.current?.focus()
     window.scrollTo?.(0, 0)
@@ -225,7 +264,7 @@ export function ChildGame({
     setStageBefore(transition(stage, 'anotherPrompt'))
     setRound(null)
     speech.clear()
-    setDraft('')
+    changeDraft('')
     setExtra('')
     setSource('typing')
     setKnown('')
@@ -272,16 +311,13 @@ export function ChildGame({
     })
   }
   function hint(index: number) {
+    focusInstruction.current = true
     setMore(false)
     edit((r) => {
       if (r.stage === 'GENERATION') r.stage = transition(r.stage, 'clue')
       setCue(r, index, 3, true)
     })
     if (!generating) setHelp(true)
-    else
-      requestAnimationFrame(() =>
-        document.getElementById('play-clue')?.scrollIntoView?.({ block: 'nearest' }),
-      )
   }
   function dismiss(skipped: boolean) {
     edit((r) => {
@@ -289,13 +325,15 @@ export function ChildGame({
       r.stage = transition(r.stage, 'dismissClue')
       if (!skipped && !atBridge(r)) setCue(r, step, r.initial_cue_level, false)
     })
+    field.current?.focus()
   }
   function record() {
     if (!draft.trim()) return
     edit((r) => {
       if (speech.raw) {
         addIdea(r, speech.raw, 'on_device_speech', 'speech_recognition_raw')
-        if (draft !== speech.raw) addIdea(r, draft, 'on_device_speech', 'parent_transcription_correction')
+        if (draft !== speech.raw && parentCorrected)
+          addIdea(r, draft, 'on_device_speech', 'parent_transcription_correction')
         addIdea(r, draft, 'on_device_speech', 'child')
         speech.clear()
       } else
@@ -314,7 +352,7 @@ export function ChildGame({
       if (r.stage === 'GENERATION_CUE') r.stage = transition(r.stage, 'dismissClue')
     })
     if (source === 'reminder' || source === 'content') setSource('typing')
-    setDraft('')
+    changeDraft('')
     field.current?.focus()
   }
   function back() {
@@ -340,28 +378,25 @@ export function ChildGame({
   }
   function helpText() {
     if (paused) return copy.help.paused
-    if (round && (stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL'))
-      return currentClue(round)
+    if (round && beforeWriting) return currentClue(round)
     if (stage === 'SELECTION') return ideas.length ? copy.help.selection : copy.help.empty
     if (stage === 'OPTIONAL_STRETCH') return copy.help.stretch
     if (stage === 'OPTIONAL_OFFLINE_CHECK') return copy.help.paper
     return copy.help.path
   }
-  const assistance = () => {
-    if (paused) {
-      setHelp(!help)
-      return
-    }
-    if (
-      round &&
-      (generating || stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL')
-    )
-      hint(step)
-    else setHelp(!help)
+  function closeHelp() {
+    setHelp(false)
+    helpButton.current?.focus()
+  }
+  function assistance() {
+    if (helpPanel && help) return closeHelp()
+    if (!paused && round && (generating || beforeWriting)) return hint(step)
+    focusInstruction.current = true
+    setHelp(true)
   }
   return (
     <main className="play">
-      <nav aria-label={copy.stage.controls} className="play-bar">
+      <nav ref={controls} aria-label={copy.stage.controls} className="play-bar">
         <button className="play-stop" onClick={() => leave(true)}>
           <Octagon />
           {copy.actions.stop}
@@ -372,7 +407,12 @@ export function ChildGame({
             {copy.actions.skip}
           </button>
         )}
-        <button onClick={assistance}>
+        <button
+          ref={helpButton}
+          onClick={assistance}
+          aria-expanded={helpPanel ? help : undefined}
+          aria-controls={helpPanel && help ? 'play-help' : undefined}
+        >
           <CircleHelp />
           {copy.actions.help}
         </button>
@@ -382,26 +422,33 @@ export function ChildGame({
           </button>
         )}
       </nav>
-      {help && (paused || !generating) && (
-        <aside role="status" className="play-help">
-          {helpText()}
-          {!paused &&
-            firstClue &&
-            (stage === 'FAMILIARITY_CHECK_OPTIONAL' || stage === 'CONTEXT_BRIDGE_OPTIONAL') && (
-              <p>{copy.help.firstClue}</p>
-            )}
-          <button aria-label={copy.help.close} onClick={() => setHelp(false)}>
+      {help && helpPanel && (
+        <aside
+          id="play-help"
+          aria-label={copy.actions.help}
+          className="play-help"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') closeHelp()
+          }}
+        >
+          <p ref={helpMessage} tabIndex={-1} aria-describedby={firstHelp ? 'play-first-help' : undefined}>
+            {helpText()}
+          </p>
+          {firstHelp && <p id="play-first-help">{copy.help.firstClue}</p>}
+          <button aria-label={copy.help.close} onClick={closeHelp}>
             <X />
           </button>
         </aside>
       )}
       <section className={'card play-card' + (generating ? ' play-collect' : '')}>
-        <h1 className="play-title" tabIndex={-1} ref={heading}>
+        <h1 className="play-title" tabIndex={-1} ref={heading} aria-describedby={description}>
           {paused ? copy.stage.paused : (titles[stage] ?? label)}
         </h1>
         <div className="play-body" hidden={paused}>
           {!round && (notice || checking) && (
-            <p role="status">{checking ? copy.topics.checking : notice}</p>
+            <p id="play-topic-status" role="status">
+              {checking ? copy.topics.checking : notice}
+            </p>
           )}
           {!round && !checking && (
             <Topics
@@ -443,13 +490,13 @@ export function ChildGame({
           )}
           {round && canSkip && (
             <>
-              <p className="play-prompt">
-                <GenreIcon aria-label={genres[genre]} />
+              <p className="play-prompt" id="play-prompt">
+                <GenreIcon role="img" aria-label={genres[genre]} />
                 {round.prompt_text}
               </p>
               {stage === 'FAMILIARITY_CHECK_OPTIONAL' && (
                 <>
-                  <h2>{copy.familiarity.question}</h2>
+                  <h2 id="play-familiarity">{copy.familiarity.question}</h2>
                   <div className="row">
                     {copy.familiarity.choices.map(([name, value]) => (
                       <button key={name} onClick={() => answer(value)}>
@@ -539,11 +586,15 @@ export function ChildGame({
                   )}
                   {showingCue && cue && (
                     <div className="play-cue" id="play-clue">
-                      <p aria-live="polite">
+                      <p
+                        ref={hintText}
+                        tabIndex={-1}
+                        aria-describedby={firstClue ? 'play-first-clue' : undefined}
+                      >
                         {cue.cue_level === 1 && <GenreIcon aria-hidden />}
                         {currentClue(round)}
                       </p>
-                      {firstClue && <p>{copy.help.firstClue}</p>}
+                      {firstClue && <p id="play-first-clue">{copy.help.firstClue}</p>}
                       <div className="row">
                         <button onClick={() => hint((step + 1) % operators[genre].steps.length)}>
                           {copy.collect.next}
@@ -588,7 +639,7 @@ export function ChildGame({
                     }}
                   >
                     <div className="row">
-                      <label htmlFor="idea">{copy.collect.enough}</label>
+                      <span id="play-idea-hint">{copy.collect.enough}</span>
                       <select
                         aria-label={copy.collect.source}
                         disabled={!!speech.raw || listening}
@@ -620,9 +671,10 @@ export function ChildGame({
                       id="idea"
                       rows={2}
                       aria-label={copy.collect.idea}
+                      aria-describedby="play-idea-hint"
                       value={draft}
                       ref={field}
-                      onChange={(event) => setDraft(event.target.value)}
+                      onChange={(event) => changeDraft(event.target.value)}
                       spellCheck={false}
                       autoCorrect="off"
                       autoCapitalize="none"
@@ -635,11 +687,22 @@ export function ChildGame({
                           {speech.raw ? (
                             <>
                               <span>{speechConfirmation(speech.raw)}</span>
+                              {draft.trim() && draft !== speech.raw && (
+                                <label className="row">
+                                  <input
+                                    type="checkbox"
+                                    style={{ width: 26 }}
+                                    checked={parentCorrected}
+                                    onChange={(event) => setParentCorrected(event.target.checked)}
+                                  />
+                                  {copy.speech.parentCorrection}
+                                </label>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => {
                                   speech.clear()
-                                  setDraft('')
+                                  changeDraft('')
                                 }}
                               >
                                 {copy.speech.clear}

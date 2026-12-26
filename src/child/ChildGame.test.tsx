@@ -357,17 +357,80 @@ it('no keystroke or transcript sent before confirmation, keeps raw and corrected
   await screen.findByText('Confirm spoken words')
   expect(last().raw_ideas).toEqual([])
   type('lovebird')
+  const attribution = screen.getByRole('checkbox', { name: 'A parent corrected these words' })
+  expect((attribution as HTMLInputElement).checked).toBe(false)
+  fireEvent.click(attribution)
+  expect(last().raw_ideas).toEqual([])
   click('Confirm spoken words')
-  expect(last().raw_ideas.map((i) => i.provenance)).toEqual([
-    'speech_recognition_raw',
-    'parent_transcription_correction',
-    'child',
+  expect(last().raw_ideas).toMatchObject([
+    { provenance: 'speech_recognition_raw', text: 'love bead' },
+    { provenance: 'parent_transcription_correction', text: 'lovebird' },
+    { provenance: 'child', text: 'lovebird' },
   ])
   expect(last().input_mode).toBe('on_device_speech')
   expect(last().raw_idea_count).toBe(1)
   click(done)
   click('Surprise me')
   expect(last().selection.selected_idea_ids).toEqual([last().raw_ideas[2].idea_id])
+})
+it('speech confirmed as heard keeps both copies and mixes with subsequent typing', async () => {
+  const engine = localEngine()
+  const { last } = setup()
+  start()
+  await userEvent.click(screen.getByText('Speak on this device'))
+  const transcript = ' blue  shells '
+  engine.sessions[0].onresult?.({ results: [{ isFinal: true, 0: { transcript } }] })
+  await screen.findByText('Confirm spoken words')
+  expect(screen.queryByRole('checkbox', { name: 'A parent corrected these words' })).toBeNull()
+  click('Confirm spoken words')
+  expect(last().raw_ideas).toMatchObject([
+    { provenance: 'speech_recognition_raw', text: transcript, input_mode: 'on_device_speech' },
+    { provenance: 'child', text: transcript, input_mode: 'on_device_speech' },
+  ])
+  expect(last().raw_idea_count).toBe(1)
+  type('waves')
+  click('Add another idea')
+  expect(last().input_mode).toBe('mixed')
+  expect(last().raw_idea_count).toBe(2)
+  expect(last().raw_ideas[2]).toMatchObject({
+    provenance: 'child',
+    text: 'waves',
+    input_mode: 'child_typing',
+  })
+})
+it('speech edits belong to the child unless a parent correction is marked for that exact text', async () => {
+  const engine = localEngine()
+  const { last } = setup()
+  start()
+  const correction = () =>
+    screen.getByRole('checkbox', { name: 'A parent corrected these words' }) as HTMLInputElement
+  const speak = async (transcript: string) => {
+    await userEvent.click(screen.getByText('Speak on this device'))
+    engine.sessions.at(-1)!.onresult?.({ results: [{ isFinal: true, 0: { transcript } }] })
+    await screen.findByText('Confirm spoken words')
+  }
+  await speak('sea')
+  type('see')
+  fireEvent.click(correction())
+  click('Clear these words')
+  await speak('see horse')
+  type('seahorse')
+  expect(correction().checked).toBe(false)
+  fireEvent.click(correction())
+  expect(correction().checked).toBe(true)
+  type('  sea  horse ')
+  expect(correction().checked).toBe(false)
+  expect(last().raw_ideas).toEqual([])
+  click('Confirm spoken words')
+  expect(last().raw_ideas).toMatchObject([
+    { provenance: 'speech_recognition_raw', text: 'see horse' },
+    { provenance: 'child', text: '  sea  horse ' },
+  ])
+  expect(last().raw_idea_count).toBe(1)
+  expect(last().input_mode).toBe('on_device_speech')
+  click(done)
+  click('Surprise me')
+  expect(last().selection.selected_idea_ids).toEqual([last().raw_ideas[1].idea_id])
 })
 it('speech cancellation, Stop and denial do not retain audio or submit text', async () => {
   const engine = localEngine()

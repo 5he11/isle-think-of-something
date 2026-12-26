@@ -1,4 +1,4 @@
-import operators from "./operators.json";
+import operators from "./operators.json" with { type: "json" };
 export { operators };
 
 export const categories = [

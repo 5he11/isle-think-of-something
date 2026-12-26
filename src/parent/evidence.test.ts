@@ -3,7 +3,7 @@ import { CAUTION, defaultSettings, newRound, updateRound, type Round } from '../
 import { bank } from '../content/prompts'
 import { supportFor } from './adaptation'
 import { learning, engagement, proportion } from './assessment'
-import { copyForChatGPT, exportRecords, sensitivePatterns, oneRound } from './exports'
+import { comparisonCaution, copyForChatGPT, exportRecords, sensitivePatterns, oneRound } from './exports'
 import { checkImport } from './Prompts'
 
 function make() {
@@ -100,6 +100,32 @@ describe('Support and learning evidence', () => {
 })
 
 describe('Parent exports', () => {
+  it('C06 compares starting support within each activity and ignores excluded observations', () => {
+    const first = make()
+    const second = make()
+    const interrupted = make()
+    interrupted.observation.interrupted = true
+    second.initial_cue_level = 0
+    const periods = [
+      { name: 'Baseline', start: '', end: '', rounds: [first] },
+      { name: 'Comparison', start: '', end: '', rounds: [second, interrupted] },
+    ]
+    expect(comparisonCaution(periods.slice(0, 1))).toBe('')
+    const caution = comparisonCaution(periods)
+    expect(caution).toContain('baseline 3, comparison 0')
+    expect(caution).toContain('No rounds match on starting support')
+    for (const format of ['csv', 'md', 'json'] as const)
+      expect(exportRecords(periods, format)).toContain(caution)
+
+    // The same support number in a different activity is not a match.
+    second.mode = 'context_bridge'
+    second.initial_cue_level = 3
+    expect(comparisonCaution(periods)).toContain('no combination')
+    interrupted.observation.interrupted = false
+    expect(comparisonCaution(periods)).toContain('Only some starting conditions')
+    second.mode = first.mode
+    expect(comparisonCaution(periods)).toBe('')
+  })
   it('T48 T49 T65 all formats preserve adventure context, caution and missing fields', () => {
     const r = make()
     r.prompt_text = '=2+2 "quoted"'
