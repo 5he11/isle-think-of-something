@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { expect, it } from 'vitest'
 import { bank } from './prompts'
+import { reviewSheets } from '../parent/Prompts'
 
 const render = () =>
   execFileSync(process.execPath, ['scripts/review-prompts.mjs', '--stdout'], { encoding: 'utf8' })
@@ -11,6 +12,7 @@ const doc = new DOMParser().parseFromString(output, 'text/html')
 it('C06 the private review worksheet preserves each topic and its metadata once in genre and pool order', () => {
   const sheets = [...doc.querySelectorAll<HTMLElement>('.sheet')]
   expect(sheets).toHaveLength(30)
+  expect(reviewSheets).toHaveLength(sheets.length)
   const topics = [...doc.querySelectorAll('.sheet tbody tr')]
   expect(topics).toHaveLength(300)
   const expected = ['story', 'opinion', 'description'].flatMap((genre) =>
@@ -26,6 +28,9 @@ it('C06 the private review worksheet preserves each topic and its metadata once 
   for (const [index, section] of sheets.entries()) {
     const rows = [...section.querySelectorAll('tbody tr')]
     expect(rows).toHaveLength(10)
+    expect(reviewSheets[index].topics.map((p) => p.prompt_id + 'v' + p.prompt_version)).toEqual(
+      rows.map((row) => row.querySelector('th')!.textContent),
+    )
     for (const [i, row] of rows.entries()) {
       const p = expected[index * 10 + i]
       expect(section.dataset.genre).toBe(p.genre)

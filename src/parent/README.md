@@ -1,6 +1,6 @@
 # Parent review
 
-After private setup, use **Prompts** to read all three sets of topics. Keep the reserved set away from the child. Approve the bank only after checking age, wording, emotional safety and near duplicates. To use a smaller collection, leave the built-in bank off and add reviewed family topics.
+After private setup, use **Prompts** to read all three sets of topics in 30 numbered sheets. The sheet numbers match the [printable checklist](../../docs/prompts.md#print-a-private-checklist). Keep the reserved set away from the child. Approve the bank only after checking age, wording, emotional safety and near duplicates. To use a smaller collection, leave the built-in bank off and add reviewed family topics.
 
 **Rounds** opens the saved record on any authorised device. A note and a transcription correction sit alongside the exact original words. Save edits before changing tabs. For adult suggestions and reminders, leave unknown values blank and use zero only if observed. Record a child's own words typed by a scribe separately from ideas supplied by an adult.
 

@@ -4,7 +4,9 @@ The built-in library starts switched off. A parent reviews the wording and decid
 
 ## Where to look
 
-In **Parent Mode → Prompts**, select each genre and expand a topic to see its ID, version, tags and other details. Review the reserved topics privately, away from the child. If a child has already heard a question outside the game, the app cannot know this and its novelty flag may be misleading.
+In **Parent Mode → Prompts**, choose a **Review sheet**. Each of the 30 sheets contains ten topics in the same order as the printed checklist. Use **Previous sheet** or **Next sheet**, or select a number to jump to a particular genre and pool. Each line shows its ID and version. Expand a topic to see its tags and other details. Moving between sheets never saves an approval. Keep a private note of the sheet number so you can return to it later.
+
+Review the reserved topics privately, away from the child. If a child has already heard a question outside the game, the app cannot know this and its novelty flag may be misleading.
 
 | Collection | Training | Measured | Reserved for New Adventure | Total |
 | --- | ---: | ---: | ---: | ---: |

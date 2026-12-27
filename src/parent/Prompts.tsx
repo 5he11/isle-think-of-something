@@ -51,12 +51,70 @@ export function checkImport(rows: unknown, existing: Prompt[]) {
   return { prompts, errors }
 }
 
+// Match the printed review worksheet, including the reserved sheets at the
+// end of each genre. Moving through the sheets never records a decision.
+const genres = { story: 'Story', opinion: 'Opinion', description: 'Description and information' }
+const pools = { training: 'Training', measured: 'Measured', transfer_probe: 'Reserved for New Adventure' }
+export const reviewSheets = Object.entries(genres).flatMap(([genre, title]) =>
+  Object.entries(pools).flatMap(([pool, label]) => {
+    const topics = bank
+      .filter((p) => p.genre === genre && p.training_or_probe === pool)
+      .sort((a, b) => a.prompt_id.localeCompare(b.prompt_id, 'en-GB', { numeric: true }))
+    return Array.from({ length: Math.ceil(topics.length / 10) }, (_, i) => ({
+      label: title + ' · ' + label,
+      topics: topics.slice(i * 10, i * 10 + 10),
+    }))
+  }),
+)
+
+function ReviewSheets() {
+  const [index, select] = useState(0)
+  const sheet = reviewSheets[index]
+  return (
+    <>
+      <label>
+        Review sheet
+        <select value={index} onChange={(e) => select(Number(e.target.value))}>
+          {reviewSheets.map((s, i) => (
+            <option key={i} value={i}>
+              {i + 1} · {s.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="row">
+        <button disabled={index === 0} onClick={() => select(index - 1)}>
+          Previous sheet
+        </button>
+        <button disabled={index === reviewSheets.length - 1} onClick={() => select(index + 1)}>
+          Next sheet
+        </button>
+      </div>
+      <h3 id="sheet-title" aria-live="polite" aria-atomic="true">
+        Sheet {index + 1} of {reviewSheets.length} · {sheet.label}
+      </h3>
+      <div key={index} className="bank" role="region" aria-labelledby="sheet-title">
+        {sheet.topics.map((p) => (
+          <details key={p.prompt_id}>
+            <summary>
+              {p.prompt_text}{' '}
+              <small>
+                · {p.prompt_id} · v{p.prompt_version}
+              </small>
+            </summary>
+            <Facts data={p} />
+          </details>
+        ))}
+      </div>
+    </>
+  )
+}
+
 export function Prompts({ family, reload }: Props) {
   const { settings, prompts } = family
   const [review, setReview] = useState(settings.bank_reviewed)
   const [drafts, edit] = useState('')
   const [consent, set] = useState(false)
-  const [genre, filter] = useState('story')
   const [topic, setTopic] = useState<Prompt | null>(() => draft())
   function updateTopic(update: Partial<Prompt>) {
     if (topic) change({ ...topic, ...update })
@@ -78,28 +136,14 @@ export function Prompts({ family, reload }: Props) {
       <section className="card stack">
         <h2>Built-in topics</h2>
         <p>
-          Read the three sets for age suitability, emotional safety, repeated topics and any knowledge needed.
-          Reserved topics must stay unseen by the child.
+          Check the wording, emotional safety, repeated ideas and knowledge needed for each topic. Keep
+          reserved topics private so they stay new to the child.
         </p>
-        <div className="row">
-          {['story', 'opinion', 'description'].map((g) => (
-            <button key={g} aria-pressed={g === genre} onClick={() => filter(g)}>
-              {g}
-            </button>
-          ))}
-        </div>
-        <div className="bank">
-          {bank
-            .filter((p) => p.genre === genre)
-            .map((p) => (
-              <details key={p.prompt_id}>
-                <summary>
-                  {p.prompt_text} · {p.training_or_probe}
-                </summary>
-                <Facts data={p} />
-              </details>
-            ))}
-        </div>
+        <ReviewSheets />
+        <p>
+          The sheet numbers match the printed checklist. Keep a private note of where you stop. Approval
+          applies to all 30 sheets together.
+        </p>
         <Check
           label="I have reviewed and approve all 300 topics for this child"
           value={review}
@@ -176,7 +220,9 @@ export function Prompts({ family, reload }: Props) {
                     updateTopic({
                       genre,
                       mode_compatibility:
-                        genre === 'story' ? ['idea_basket', 'context_bridge', 'change_lab'] : ['idea_basket'],
+                        genre === 'story'
+                          ? ['idea_basket', 'context_bridge', 'change_lab']
+                          : ['idea_basket'],
                       hypothetical_distance_default:
                         genre === 'story' ? 'third_person_character' : 'not_applicable',
                     })
@@ -206,7 +252,9 @@ export function Prompts({ family, reload }: Props) {
                 <select
                   value={topic.knowledge_requirement}
                   onChange={(e) =>
-                    updateTopic({ knowledge_requirement: e.target.value as Prompt['knowledge_requirement'] })
+                    updateTopic({
+                      knowledge_requirement: e.target.value as Prompt['knowledge_requirement'],
+                    })
                   }
                 >
                   <option value="everyday">Everyday</option>
@@ -284,7 +332,8 @@ export function Prompts({ family, reload }: Props) {
             await api('/api/parent/prompts', {
               prompts: valid.map((p) => ({
                 ...p,
-                review_status: p.review_status === 'disabled' ? 'disabled' : consent ? 'approved' : 'pending',
+                review_status:
+                  p.review_status === 'disabled' ? 'disabled' : consent ? 'approved' : 'pending',
               })),
             })
             await reload()
