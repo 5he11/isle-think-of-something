@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-sI/UC6M/BeFqU9kSTXdzKHTTGgJrXhE3hHUEX7P5pn0='">
+  <title>Isle · Adult local-speech capability check</title>
+  <style>
+    body { font: 1rem/1.6 system-ui,sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #162e3d; background: #f6fbfb; }
+    h1 { line-height: 1.2; } fieldset { border: 1px solid #7696a2; padding: 1rem; }
+    button { margin: .3rem; padding: .65rem .8rem; font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; } :focus-visible { outline: 3px solid #146e87; outline-offset: 3px; }
+    #result { min-height: 1.7em; overflow-wrap: anywhere; } .note { font-size: .95em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Adult-only local speech check</h1>
+    <p>This is a standalone device capability check, not the family game. Use an invented adult phrase alone in a quiet private room, with no child voice or personal details. It has no account, recording, saved history or game data.</p>
+    <ol>
+      <li>Open this saved file in the browser you would use for the game. Check availability. If a matching local model is downloadable, you can explicitly request the browser to install it while connected. No microphone is requested during installation.</li>
+      <li>Disconnect Wi-Fi, Ethernet and mobile data. Confirm below only after the device is offline. Select <strong>Listen offline</strong> and allow a temporary microphone permission if asked.</li>
+      <li>Say <strong>Blue shells beside a green kite</strong>. If words appear, report only whether recognition succeeded, the device/OS/browser version and whether the local model was dictation or command. Do not send a recording or your transcript.</li>
+    </ol>
+    <fieldset>
+      <legend>Local recognition only</legend>
+      <button type="button" id="check">Check availability</button>
+      <button type="button" id="install" disabled>Download browser's offline model</button>
+      <p id="availability" role="status" aria-live="polite">Not checked</p>
+      <p><label><input type="checkbox" id="offline"> I have disconnected all internet connections.</label></p>
+      <button type="button" id="listen" disabled>Listen offline</button>
+      <button type="button" id="cancel" disabled>Cancel check/listening</button>
+      <p id="status" role="status" aria-live="polite">Not listening.</p>
+      <p>Temporary transcript: <output id="result" aria-live="polite" aria-label="Temporary invented transcript"></output></p>
+    </fieldset>
+    <p class="note">A supported local engine may still fail to recognize words. This probe never uses cloud recognition. It does not establish OS/browser retention, privacy, game correction/Stop or the family application's acceptance. Close the file and remove any temporary microphone permission after testing. The model download is an optional browser operation; availability alone is not recognition.</p>
+  </main>
+  <script>
+    (() => {
+      'use strict'
+      const lang = 'en-GB'
+      const byId = id => document.getElementById(id)
+      const check = byId('check'), install = byId('install'), listen = byId('listen')
+      const cancel = byId('cancel'), offline = byId('offline'), availability = byId('availability')
+      const status = byId('status'), result = byId('result')
+      let epoch = 0, current = null, busy = false, pack = null
+      let installing = false
+
+      function localPage() {
+        return window.isSecureContext &&
+          (location.protocol === 'file:' ||
+            (['http:', 'https:'].includes(location.protocol) &&
+              ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)))
+      }
+      function offlineReady() {
+        return localPage() && offline.checked && navigator.onLine === false && !document.hidden
+      }
+      function engine() {
+        const Engine = window.SpeechRecognition ?? window.webkitSpeechRecognition
+        return localPage() && typeof Engine === 'function' &&
+          typeof Engine.available === 'function' &&
+          'processLocally' in Engine.prototype ? Engine : null
+      }
+      function render() {
+        check.disabled = !localPage() || busy
+        install.disabled = busy || !pack?.download || !navigator.onLine ||
+          typeof engine()?.install !== 'function'
+        listen.disabled = busy || !pack?.ready || !offlineReady()
+        cancel.disabled = !busy && !current
+      }
+      function end(message, clear = true) {
+        ++epoch
+        const old = current
+        current = null
+        busy = false
+        // A browser component download may outlive this page. Require a fresh
+        // availability check before allowing another explicit request.
+        if (installing) pack = null
+        installing = false
+        if (old) {
+          old.onresult = old.onerror = old.onend = old.onnomatch = old.onaudiostart = null
+          try { old.abort() } catch { /* The native session may already be closed. */ }
+        }
+        if (clear) result.textContent = ''
+        status.textContent = message
+        render()
+      }
+      const request = quality => ({
+        langs: [lang], processLocally: true, ...(quality ? { quality } : {}),
+      })
+      async function inspect(Engine, session, mine) {
+        const qualities = 'quality' in session ? ['dictation', 'command'] : [undefined]
+        let download = null
+        for (const quality of qualities) {
+          const state = await Engine.available(request(quality))
+          if (mine !== epoch) return null
+          if (state === 'available') return { ready: true, quality, download: null }
+          if (!['unavailable', 'downloadable', 'downloading'].includes(state)) {
+            return { ready: false, download: null }
+          }
+          if (!download && state === 'downloadable') download = request(quality)
+        }
+        return { ready: false, download }
+      }
+      function showPack(found) {
+        pack = found
+        availability.textContent = pack?.ready
+          ? 'Local British English request available (' + (pack.quality ?? 'engine without quality setting') + ').'
+          : pack?.download
+            ? 'A local model is reported downloadable. Availability is not successful recognition.'
+            : 'No supported installed local model was established. Do not use cloud recognition.'
+        render()
+      }
+      async function checkPack() {
+        end('Checking local capability, not listening.')
+        pack = null
+        render()
+        const Engine = engine()
+        if (!Engine) {
+          showPack(null)
+          end('The required secure local recognition API is not available.')
+          return
+        }
+        const mine = ++epoch
+        busy = true
+        render()
+        try {
+          const found = await inspect(Engine, new Engine(), mine)
+          if (mine !== epoch) return
+          showPack(found)
+          end('Local capability check complete. No microphone was requested.')
+        } catch {
+          if (mine !== epoch) return
+          showPack(null)
+          end('Local capability could not be verified.')
+        }
+      }
+      async function downloadPack() {
+        const Engine = engine()
+        const options = pack?.download
+        if (busy || !navigator.onLine || !options || typeof Engine?.install !== 'function') return
+        end('Browser model download requested. No microphone is used.')
+        const mine = ++epoch
+        busy = installing = true
+        render()
+        try {
+          const installed = await Engine.install(options)
+          if (mine !== epoch) return
+          if (installed !== true) {
+            showPack(null)
+            end('The browser did not confirm local model installation.')
+            return
+          }
+          await checkPack()
+        } catch {
+          if (mine !== epoch) return
+          showPack(null)
+          end('The browser could not install a local model.')
+        }
+      }
+      async function startListening() {
+        if (busy || !offlineReady() || !pack?.ready) return
+        const Engine = engine()
+        if (!Engine) return end('Local recognition is unavailable.')
+        end('Rechecking the installed local model while offline.')
+        const mine = ++epoch
+        busy = true
+        render()
+        let session
+        try {
+          session = new Engine()
+          current = session
+          const found = await inspect(Engine, session, mine)
+          if (mine !== epoch || current !== session) return
+          if (!found?.ready || !offlineReady()) throw new Error()
+          session.lang = lang
+          if (found.quality) {
+            session.quality = found.quality
+            if (session.quality !== found.quality) throw new Error()
+          }
+          session.processLocally = true
+          if (session.processLocally !== true || !offlineReady()) throw new Error()
+          function stillListening() {
+            if (mine !== epoch || current !== session) return false
+            if (!offlineReady() || session.processLocally !== true) {
+              end('Offline/local-only conditions changed. Listening ended.')
+              return false
+            }
+            return true
+          }
+          session.onaudiostart = () => {
+            if (stillListening()) status.textContent = 'Audio capture active. Say only the invented phrase.'
+          }
+          session.onresult = event => {
+            if (!stillListening()) return
+            const final = event.results[0]
+            if (!final?.isFinal) return
+            const words = final[0]?.transcript
+            if (!words?.trim()) return end('No final words were recognized.')
+            end('Actual final words returned by the offline local session. Check them privately.', false)
+            result.textContent = words
+          }
+          session.onnomatch = session.onend = () => {
+            if (stillListening()) end('Capture ended without final words. No success is established.')
+          }
+          session.onerror = () => {
+            if (stillListening()) end('Local capture refused or failed. No cloud fallback.')
+          }
+          status.textContent = 'Starting local-only listening. Permission may be requested.'
+          session.start()
+        } catch {
+          if (mine === epoch) end('Local-only recognition could not start. No cloud fallback.')
+        }
+      }
+      check.addEventListener('click', checkPack)
+      install.addEventListener('click', downloadPack)
+      listen.addEventListener('click', startListening)
+      cancel.addEventListener('click', () => end(installing
+        ? 'Probe cancelled. A browser model download already requested may continue separately.'
+        : 'Check/listening cancelled. No words retained.'))
+      offline.addEventListener('change', () => {
+        if (!offline.checked && (current || busy)) end('Offline confirmation withdrawn. Check/listening cancelled.')
+        else render()
+      })
+      window.addEventListener('online', () => {
+        offline.checked = false
+        end('Connection detected. Listening ended and the transcript was cleared.')
+      })
+      window.addEventListener('offline', render)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) end('Page hidden. Check/listening cancelled and transcript cleared.')
+        else render()
+      })
+      window.addEventListener('pagehide', () => end('Page closed. No words retained.'))
+      if (!localPage()) end('Use the saved file or a private secure loopback address only. This page will not listen here.')
+      render()
+    })()
+  </script>
+</body>
+</html>
