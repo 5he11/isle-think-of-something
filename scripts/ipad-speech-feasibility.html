@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WZ3vSW2djeTJ0p4kFxH3UFFXP12+nMuHEU2xOHW23ak=' 'wasm-unsafe-eval'; worker-src blob:">
+  <title>Isle · iPad offline speech feasibility</title>
+  <style>
+    :root { color-scheme: light; font: 1rem/1.55 system-ui, sans-serif; color: #173747; background: #eef6f7; }
+    body { margin: 0; }
+    main { max-width: 38rem; margin: auto; padding: 1.4rem 1rem 2rem; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.15rem); line-height: 1.16; margin: .3rem 0 1rem; }
+    h2 { font-size: 1.22rem; margin: 0 0 .6rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid #bfd0d3; border-radius: .9rem; background: white; }
+    dt { font-weight: 650; margin-top: .6rem; }
+    dd { margin: .1rem 0 .5rem; }
+    button { min-height: 48px; font: inherit; font-weight: 650; padding: .5rem .85rem; margin: .4rem .3rem .4rem 0; border: 1px solid #276575; border-radius: .55rem; background: #21596a; color: white; }
+    button:disabled { color: #29444b; background: #e4eaeb; border-color: #bac7ca; }
+    input { width: 1.2rem; height: 1.2rem; margin-right: .35rem; vertical-align: middle; }
+    label { display: block; padding: .45rem 0; }
+    :focus-visible { outline: 3px solid #1d7991; outline-offset: 3px; }
+    .note { color: #30505c; }
+    #result { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>iPad offline speech feasibility</h1>
+  <p>This separate test checks whether this browser has the technical building blocks for local speech recognition. <strong>It does not recognize speech, use a microphone, request a language pack, or access the family game.</strong></p>
+  <section aria-labelledby="cap-title">
+    <h2 id="cap-title">Browser capabilities</h2>
+    <dl>
+      <dt>Explicit local-only speech API</dt><dd id="native">Checking…</dd>
+      <dt>Audio input and processing interfaces (not used)</dt><dd id="audio">Checking…</dd>
+      <dt>WebAssembly and Worker interfaces</dt><dd id="wasm">Checking…</dd>
+      <dt>Cross-origin isolation and shared memory</dt><dd id="shared">Checking…</dd>
+      <dt>Connection indication</dt><dd id="network">Checking…</dd>
+    </dl>
+  </section>
+  <section aria-labelledby="offline-title">
+    <h2 id="offline-title">Run a short offline calculation</h2>
+    <p>Keep this page open. Turn on Airplane Mode and make sure Wi-Fi and any other internet connection are off. Return here without reloading, confirm below and start the test. It processes a small invented numeric audio-like array in a Worker, not actual audio or speech.</p>
+    <label><input id="offline" type="checkbox"> I have disconnected all internet connections.</label>
+    <button id="run" type="button" disabled>Run synthetic offline check</button>
+    <button id="cancel" type="button" disabled>Cancel / clear</button>
+    <p id="status" role="status" aria-live="polite">Waiting for offline confirmation.</p>
+  </section>
+  <section aria-labelledby="result-title">
+    <h2 id="result-title">Result to report</h2>
+    <p id="result" role="status" aria-live="polite">No result yet.</p>
+    <p class="note">Reconnect after the calculation has finished to report these capability labels and your iPadOS/browser version. The result is only displayed in this tab until cleared or closed; it is never submitted, saved to browser storage, or recorded. The initial public webpage request reaches its host; the calculation itself does not use the network. A passing calculation is not successful speech recognition, model performance, device audio privacy or game acceptance.</p>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict'
+  const id = name => document.getElementById(name)
+  const offline = id('offline'), run = id('run'), cancel = id('cancel')
+  const status = id('status'), result = id('result')
+  const limit = 5000, samples = 16000, checksum = -6303
+  let current = null
+  const workerSource = `
+    'use strict'
+    self.onmessage = async event => {
+      const pcm = new Int16Array(event.data)
+      try {
+        if (pcm.length !== 16000) throw new Error()
+        // Fixed original minimal WebAssembly i32.add module.
+        const wasm = new Uint8Array([0,97,115,109,1,0,0,0,1,7,1,96,2,127,127,1,127,3,2,1,0,7,7,1,3,97,100,100,0,0,10,9,1,7,0,32,0,32,1,106,11])
+        const {instance} = await WebAssembly.instantiate(wasm)
+        let total = 0
+        for (const value of pcm) total = instance.exports.add(total, value)
+        // Valid minimal module with one v128.const instruction detects SIMD
+        // support; no model or speech decoder is present.
+        const simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,22,1,20,0,253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11]))
+        self.postMessage({samples: pcm.length, checksum: total, simd})
+      } catch {
+        self.postMessage({error: true})
+      } finally {
+        pcm.fill(0)
+      }
+    }
+  `
+  function admittedPage() {
+    return window.isSecureContext === true && window.top === window.self &&
+      (location.protocol === 'https:' ||
+        (location.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(location.hostname)))
+  }
+  function nativeLabel() {
+    const Engine = window.SpeechRecognition ?? window.webkitSpeechRecognition
+    return typeof Engine === 'function' && Engine.prototype &&
+      'processLocally' in Engine.prototype && typeof Engine.available === 'function'
+      ? 'Required controls present (not exercised)'
+      : 'Required controls missing'
+  }
+  function audioLabel() {
+    const Context = window.AudioContext ?? window.webkitAudioContext
+    const input = typeof navigator.mediaDevices?.getUserMedia === 'function'
+    const worklet = typeof window.AudioWorkletNode === 'function' &&
+      typeof Context === 'function' && 'audioWorklet' in Context.prototype
+    return (input ? 'Audio input API present' : 'Audio input API missing') + '; ' +
+      (worklet ? 'AudioWorklet present' : 'AudioWorklet missing')
+  }
+  function primitives() {
+    return typeof window.Worker === 'function' && typeof WebAssembly === 'object' &&
+      typeof WebAssembly.instantiate === 'function' && typeof URL.createObjectURL === 'function'
+  }
+  function refresh() {
+    const ok = admittedPage()
+    id('native').textContent = ok ? nativeLabel() : 'Not checked: use a secure top-level page'
+    id('audio').textContent = ok ? audioLabel() : 'Not checked'
+    id('wasm').textContent = ok ? (primitives() ? 'Required interfaces present (not yet run)' : 'Required interfaces missing') : 'Not checked'
+    id('shared').textContent = ok ? (window.crossOriginIsolated === true && typeof window.SharedArrayBuffer === 'function'
+      ? 'Detected (threaded execution not tested)' : 'Not detected; single-thread test only') : 'Not checked'
+    id('network').textContent = navigator.onLine === false ? 'Browser indicates offline' : 'Browser indicates online or unknown'
+    run.disabled = !ready() || !primitives() || current !== null
+    cancel.disabled = current === null && result.textContent === 'No result yet.'
+  }
+  function ready() {
+    return admittedPage() && offline.checked && navigator.onLine === false && !document.hidden
+  }
+  function clear(message) {
+    const old = current
+    current = null
+    if (old) {
+      clearTimeout(old.timer)
+      if (old.worker) {
+        old.worker.onmessage = old.worker.onerror = null
+        old.worker.terminate()
+      }
+      if (old.url) URL.revokeObjectURL(old.url)
+    }
+    result.textContent = 'No result yet.'
+    status.textContent = message
+    refresh()
+  }
+  function report(label, simd = 'Not tested') {
+    result.textContent = [
+      'Explicit local-only speech API: ' + nativeLabel(),
+      'Audio interfaces: ' + audioLabel(),
+      'Single-thread Worker/WASM calculation: ' + label,
+      'WASM SIMD: ' + simd,
+      'Microphone, speech recognition and model: not used'
+    ].join('\n')
+    refresh()
+  }
+  function start() {
+    if (!ready() || !primitives() || current) return
+    clear('Preparing the fixed synthetic calculation…')
+    const job = {deadline: performance.now() + limit, timer: null, worker: null, url: null}
+    current = job
+    const live = () => current === job && ready() && performance.now() < job.deadline
+    function finish(label, simd) {
+      if (current !== job) return
+      const inTime = live()
+      clear(inTime ? 'Calculation finished.' : 'Stopped: offline or time limit was lost.')
+      if (inTime) report(label, simd)
+    }
+    job.timer = setTimeout(() => {
+      if (current === job) clear('Calculation stopped at the time limit. No result accepted.')
+    }, limit)
+    try {
+      job.url = URL.createObjectURL(new Blob([workerSource], {type: 'text/javascript'}))
+      job.worker = new Worker(job.url)
+      job.worker.onmessage = event => {
+        if (!live()) {
+          if (current === job) clear('Stopped: offline or time limit was lost.')
+          return
+        }
+        const data = event.data
+        if (!data || Object.keys(data).sort().join(',') !== 'checksum,samples,simd' ||
+            data.samples !== samples || data.checksum !== checksum || typeof data.simd !== 'boolean') {
+          finish('Unavailable or failed')
+          return
+        }
+        finish('Passed with invented numbers', data.simd ? 'Validated' : 'Not supported')
+      }
+      job.worker.onerror = () => finish('Unavailable or failed')
+      const pcm = new Int16Array(samples)
+      for (let i = 0; i < samples; i++) pcm[i] = i % 257 - 128
+      if (!live()) { pcm.fill(0); clear('Stopped before calculation.'); return }
+      job.worker.postMessage(pcm.buffer, [pcm.buffer])
+      status.textContent = 'Running the short invented-number calculation…'
+      refresh()
+    } catch {
+      finish('Unavailable or failed')
+    }
+  }
+  run.addEventListener('click', start)
+  cancel.addEventListener('click', () => clear('Cleared.'))
+  offline.addEventListener('change', () => {
+    if (!offline.checked && current) clear('Offline confirmation withdrawn before completion.')
+    else refresh()
+  })
+  window.addEventListener('online', () => {
+    offline.checked = false
+    if (current) clear('Reconnected before completion. No result accepted.')
+    else refresh()
+  })
+  window.addEventListener('offline', refresh)
+  function hide() {
+    offline.checked = false
+    if (current) clear('Page left before completion. No result accepted.')
+    else refresh()
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? hide() : refresh())
+  window.addEventListener('pagehide', hide)
+  refresh()
+})()
+</script>
+</body>
+</html>
