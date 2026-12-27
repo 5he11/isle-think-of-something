@@ -329,6 +329,8 @@ export const roundSchema = z
   })
 export type Round = z.infer<typeof roundSchema>
 export type Family = {
+  // Only the live Parent Mode response includes this concurrency check.
+  settings_revision?: string
   profile_id: string
   settings: Settings
   rounds: Round[]

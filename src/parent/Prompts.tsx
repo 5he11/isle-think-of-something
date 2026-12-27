@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { bank, promptSchema, type Prompt } from '../content/prompts'
-import { Action, Check, Facts, type Props } from './Controls'
+import { Action, Check, Facts, useSettingsSave, type Props } from './Controls'
 import { prettyJSON } from './exports'
 
 function nextVersion(version: string) {
@@ -112,6 +112,7 @@ function ReviewSheets() {
 
 export function Prompts({ family, reload }: Props) {
   const { settings, prompts } = family
+  const saveSettings = useSettingsSave({ family, reload })
   const [review, setReview] = useState(settings.bank_reviewed)
   const [drafts, edit] = useState('')
   const [consent, set] = useState(false)
@@ -149,14 +150,7 @@ export function Prompts({ family, reload }: Props) {
           value={review}
           set={setReview}
         />
-        <Action
-          job={async () => {
-            await api('/api/parent/settings', { settings: { ...settings, bank_reviewed: review } })
-            await reload()
-          }}
-        >
-          Save bank review
-        </Action>
+        <Action job={() => saveSettings({ bank_reviewed: review })}>Save bank review</Action>
       </section>
       <section className="card stack">
         <h2>Family topics</h2>

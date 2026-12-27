@@ -11,7 +11,7 @@ import {
   Settings,
   Shell,
 } from 'lucide-react'
-import { Action, Check, Count, Facts, Preview, type Props } from './Controls'
+import { Action, Check, Count, Facts, Preview, useSettingsSave, type Props } from './Controls'
 import { api } from '../api'
 import { CAUTION, type Genre, type Mode, type Level } from '../domain/types'
 import { supportFor } from './adaptation'
@@ -58,7 +58,8 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
         </button>
       </header>
       <small className="no-print">
-        Parent Mode locks after 30 minutes or when family sign-in expires, whichever comes first. Save changes before leaving this page.
+        Parent Mode locks after 30 minutes or when family sign-in expires, whichever comes first. Save
+        changes before leaving this page.
       </small>
       <nav aria-label="Parent tools">
         {tabs.map(([name, Icon]) => (
@@ -112,6 +113,7 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
 
 function Preferences({ family, reload }: Props) {
   const [s, set] = useState(family.settings)
+  const saveSettings = useSettingsSave({ family, reload })
   function toggle(key: keyof typeof s, label: string) {
     return <Check label={label} value={!!s[key]} set={(v) => set({ ...s, [key]: v })} />
   }
@@ -220,13 +222,7 @@ function Preferences({ family, reload }: Props) {
             )
           })}
         </div>
-        <Action
-          disabled={!s.pseudonym.trim()}
-          job={async () => {
-            await api('/api/parent/settings', { settings: s })
-            await reload()
-          }}
-        >
+        <Action disabled={!s.pseudonym.trim()} job={() => saveSettings({ settings: s })}>
           Save all settings
         </Action>
       </section>

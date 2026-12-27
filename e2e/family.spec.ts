@@ -104,6 +104,13 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   await expect(p.getByText('The island has a new flag.')).toBeVisible()
   await expect(p.getByText('A new badge is in your Explorer Book.')).toBeVisible()
   await click(p, 'Leaf')
+  // T22: the same first landing opens one garden alongside the flag.
+  await click(p, 'Explore')
+  const explore = p.getByRole('region', { name: 'Explore', exact: true })
+  const garden = explore.getByText('Idea Garden', { exact: true })
+  await expect(garden).toHaveCount(1)
+  await garden.click()
+  await expect(explore.getByText('A little seed is growing in the garden.', { exact: true })).toBeVisible()
   await click(p, 'Explorer Book')
   await expect(p.getByText('First Landing')).toBeVisible()
   await begin(p)

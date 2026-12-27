@@ -35,7 +35,7 @@ The [generator](../scripts/review-prompts.mjs) reads the three built-in packs an
 
 ## Changes to the review sheets
 
-Version 1.0.1 revises five topics. If you printed the earlier worksheet, replace sheets **17, 20, 24, 28 and 30**. These changes clarify a swimming pool description and a musical clock question, and separate related art, imaginary travel and sea topics across the sets. All five retain their original IDs and pools. They still need an adult review.
+Version 1.0.1 revises five topics. If you printed the earlier worksheet, replace sheets **17, 20, 24, 28 and 30**. These changes clarify a swimming pool description and a musical clock question, and separate related art, imaginary travel and sea topics across the sets. All five retain their original IDs and pools. An adult confirmed review and approval of this edition in Parent Mode for [#15](https://github.com/5he11/isle-think-of-something/issues/15). That decision applies only to the reviewing profile.
 
 ## A practical review
 

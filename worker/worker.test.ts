@@ -44,6 +44,8 @@ async function login() {
 }
 let g: Game
 const family = () => call<Family>('parent/family')
+const updateSettings = async (settings: Family['settings']) =>
+  call('parent/settings', { settings, settings_revision: (await family()).settings_revision })
 const setup = async () => {
   await call('parent/setup', {
     consent: true,
@@ -129,7 +131,12 @@ it('C01 accepts exact passphrases, preserving spaces, case, punctuation and lead
   for (const value of ['012345678901', '0Sea breeze!7', '  Café #17 + ', 'shell'.repeat(25) + 'ABC']) {
     const bindings = { ...env, PARENT_PIN: value }
     const submit = (pin: string) => request('parent/login', { pin }, '', bindings)
-    for (const altered of new Set([value.slice(1), value.toLowerCase(), value.trim(), value.replace(' ', '')])) {
+    for (const altered of new Set([
+      value.slice(1),
+      value.toLowerCase(),
+      value.trim(),
+      value.replace(' ', ''),
+    ])) {
       if (altered !== value) expect((await submit(altered)).status).toBe(403)
     }
     expect((await submit(value)).status).toBe(200)
@@ -158,6 +165,19 @@ it('T13 T14 T22 repeat checkpoint, lost reply, cold load, repair and one reveal'
   const first = await save(r, id)
   expect(await save(r, id)).toEqual(first)
   expect(first.offer).toBeNull()
+  // One milestone unlocks both items. Only the flag has a choice of decoration.
+  const { default: rules } = await import('../src/content/milestones.json')
+  const landed = await family()
+  expect(landed.events.filter((e) => e.event_type === 'milestone_unlocked')).toMatchObject([
+    { event_key: 'first_landing', round_id: r.round_id },
+  ])
+  const unlocked = rules.milestones.filter((m) => landed.adventure.unlocked_milestone_ids.includes(m.id))
+  expect(unlocked).toMatchObject([
+    { id: 'first_landing', unlock: ['harbour_flag', 'garden_seed'], choice_pool: 'flag_symbols_v1' },
+  ])
+  expect(landed.events.filter((e) => e.event_type === 'cosmetic_choice_offered')).toMatchObject([
+    { event_key: 'first_landing', round_id: r.round_id, payload: { pool: 'flag_symbols_v1' } },
+  ])
   expect((await call<Game>('game')).resume?.raw_ideas).toEqual(r.raw_ideas)
   await db
     .prepare("UPDATE profiles SET adventure=json_set(adventure,'$.unique_eligible_visit_count',42)")
@@ -170,6 +190,9 @@ it('T13 T14 T22 repeat checkpoint, lost reply, cold load, repair and one reveal'
   const f = await family()
   expect(f.adventure.unique_eligible_visit_count).toBe(1)
   expect(f.adventure.unlocked_milestone_ids).toEqual(['first_landing'])
+  expect(f.events.filter((e) => e.event_type === 'milestone_unlocked')).toEqual(
+    landed.events.filter((e) => e.event_type === 'milestone_unlocked'),
+  )
   const reveal = () => call('reveal', { pool: result.offer, round_id: r.round_id })
   expect(await reveal()).toEqual({ ok: true })
   expect(await reveal()).toEqual({ ok: false })
@@ -220,20 +243,16 @@ it('T28 T29 reward settings change only the island', async () => {
   const r = visit('skip')
   await save(r)
   const settings = (await family()).settings
-  await call('parent/settings', {
-    settings: { ...settings, reward_system_enabled: false },
-  })
+  await updateSettings({ ...settings, reward_system_enabled: false })
   const disabled = visit()
   disabled.stage = 'CHILD_COMPLETE'
   expect((await save(disabled)).offer).toBeNull()
   expect((await call<Game>('game')).adventure).toBeNull()
-  await call('parent/settings', { settings })
+  await updateSettings(settings)
   expect((await call<Game>('game')).adventure?.unlocked_milestone_ids).toEqual(['first_landing'])
   expect((await family()).rounds[0].raw_ideas).toEqual(disabled.raw_ideas)
   for (const record_hidden of [false, true]) {
-    await call('parent/settings', {
-      settings: { ...settings, island_visible: false, record_hidden },
-    })
+    await updateSettings({ ...settings, island_visible: false, record_hidden })
     expect((await save(visit('stop'))).offer).toBeNull()
     expect((await family()).adventure.unique_eligible_visit_count).toBe(record_hidden ? 2 : 1)
   }
@@ -260,6 +279,19 @@ it.each(['keep', 'remove', 'rewind'])(
 it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and restore twice', async () => {
   const r = visit()
   await save(r)
+  const round = (await family()).rounds[0]
+  round.observation.assessed = true
+  round.observation.notes = 'Synthetic observation'
+  await call('parent/observe', { round })
+  await call('parent/paper', {
+    date: r.local_date,
+    prompt: 'A postcard from a tree',
+    writing: round.optional_offline_writing,
+    notes: 'Synthetic paper note',
+  })
+  await call('parent/prompts', {
+    prompts: [{ ...g.prompts[0], prompt_id: 'family_delete_test', author_source: 'parent' }],
+  })
   await call('decorate', { pool: 'flag_symbols_v1', item: 'leaf' })
   await call('parent/export', {
     round_ids: [r.round_id],
@@ -274,8 +306,31 @@ it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and resto
   const backup = await call<Family>('parent/backup')
   const old = { ...backup, version: '1.0.0' }
   delete old.paper
+  const removed = visit('skip')
+  await save(removed)
+  await call('parent/delete', { round_id: removed.round_id, mode: 'keep', confirm: true })
+  const probe = g.prompts.find((p) => p.training_or_probe === 'transfer_probe')!
+  await call('probe', { round: newRound(g, probe, 'idea_basket'), cancel: false })
+  // Check the underlying rows, including data embedded in the profile and round JSON.
+  const counts = db.prepare(`SELECT
+    (SELECT count(*) FROM profiles) AS profiles,
+    (SELECT count(*) FROM profiles WHERE json_array_length(adventure,'$.unlocked_milestone_ids')>0) AS islands,
+    (SELECT count(*) FROM rounds) AS rounds,
+    (SELECT count(*) FROM rounds WHERE json_extract(record,'$.observation.notes') IS NOT NULL) AS observations,
+    (SELECT count(*) FROM paper) AS paper,
+    (SELECT count(*) FROM prompts) AS prompts,
+    (SELECT count(*) FROM reward_events) AS rewards,
+    (SELECT count(*) FROM checkpoints) AS checkpoints,
+    (SELECT count(*) FROM exposure) AS exposure,
+    (SELECT count(*) FROM probe_reservations) AS reservations,
+    (SELECT count(*) FROM deleted) AS deleted,
+    (SELECT count(*) FROM adult_sessions) AS sessions`)
+  const beforeDelete = (await counts.first<Record<string, number>>())!
+  for (const [name, count] of Object.entries(beforeDelete)) expect(count, name).toBeGreaterThan(0)
   await call('parent/delete-all', { confirm: true })
   expect(await call('game')).toBeNull()
+  expect(await counts.first()).toEqual(Object.fromEntries(Object.keys(beforeDelete).map((k) => [k, 0])))
+  expect((await request('parent/family')).status).toBe(403)
   await login()
   await call('parent/restore', { backup: old, confirm: false })
   expect(await call('game')).toBeNull()
@@ -380,14 +435,12 @@ it('C05 failed storage keeps the confirmed record and the backup readable', asyn
 })
 it('P1#43 withdrawal on another device preserves confirmed times but never adds new measures', async () => {
   const settings = (await family()).settings
-  await call('parent/settings', {
-    settings: { ...settings, timing_enabled: true },
-  })
+  await updateSettings({ ...settings, timing_enabled: true })
   g = await call<Game>('game')
   const r = visit()
   const before = r.timing.round_started_at
   await save(r)
-  await call('parent/settings', { settings })
+  await updateSettings(settings)
   r.revision++
   r.timing.round_finished_at = new Date().toISOString()
   r.stage = 'CHILD_COMPLETE'
@@ -703,7 +756,7 @@ it('#30 #41 Keeps independent paper notes and grouped ideas intact through delet
 
 it('#43 Preserves explicit consent and invalidated latencies separately through backup and restore', async () => {
   const settings = { ...(await family()).settings, timing_enabled: true }
-  await call('parent/settings', { settings })
+  await updateSettings(settings)
   g = await call<Game>('game')
   const r = visit()
   r.timing.first_idea_latency_valid = true
@@ -891,4 +944,52 @@ it('C05 #44 a simultaneous family change cannot erase new records after snapshot
     expect((await bucket.list()).objects).toHaveLength(0)
     expect((await family()).rounds[0].round_id).toBe(concurrent.round_id)
   })
+})
+
+it('C02 a settings edit does not need a new revision for each child save or change topic approval', async () => {
+  const { settings, settings_revision } = await family()
+  expect(settings_revision).toBeTruthy()
+  await save(visit())
+  expect((await family()).settings_revision).toBe(settings_revision)
+  expect(await call('game')).not.toHaveProperty('settings_revision')
+  expect(await call('parent/backup')).not.toHaveProperty('settings_revision')
+  const path = 'parent/settings'
+  expect((await request(path, { settings })).status).toBe(409)
+  expect(
+    (await request(path, { settings_revision, settings: { ...settings, bank_reviewed: false } })).status,
+  ).toBe(409)
+
+  const { settings_revision: current } = await call<{ settings_revision: string }>(path, {
+    settings_revision,
+    bank_reviewed: false,
+  })
+  expect(current).not.toBe(settings_revision)
+  expect((await call<Game>('game')).prompts).toHaveLength(0)
+  expect((await request(path, { settings_revision, bank_reviewed: true })).status).toBe(409)
+  expect((await request(path, { settings_revision, settings })).status).toBe(409)
+  expect((await family()).settings).toEqual({ ...settings, bank_reviewed: false })
+  const next = await call<{ settings_revision: string }>(path, {
+    settings_revision: current,
+    bank_reviewed: true,
+  })
+  expect((await family()).settings_revision).toBe(next.settings_revision)
+  expect((await family()).settings).toEqual(settings)
+})
+
+it('C02 concurrent settings changes use one consistent profile and one successful write', async () => {
+  const { settings, settings_revision } = await family()
+  const requests = [
+    { settings_revision, settings: { ...settings, pseudonym: 'Sea' } },
+    { settings_revision, bank_reviewed: false },
+  ]
+  const results = await Promise.all(requests.map((edit) => request('parent/settings', edit)))
+  expect(results.map((r) => r.status).sort()).toEqual([200, 409])
+  expect((await family()).settings).toEqual(
+    results[0].ok ? requests[0].settings : { ...settings, bank_reviewed: false },
+  )
+  await call('parent/delete-all', { confirm: true })
+  await login()
+  await setup()
+  expect((await family()).settings).toEqual(settings)
+  expect((await request('parent/settings', requests[0])).status).toBe(409)
 })

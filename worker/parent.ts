@@ -3,7 +3,18 @@ import { roundSchema, settingsSchema, updateRound } from '../src/domain/types'
 import { initialAdventure, rebuild, resetChoices } from '../src/adventure'
 import { family } from './family'
 import { Store, type Profile, conflict, paperSchema, json } from './repository'
-import { Failure, requireThat } from './access'
+import { digest, Failure, requireThat } from './access'
+
+// Match the actual settings the parent saw, even when a child has saved
+// another round since then. Store.run also guards the read-to-write interval.
+function settingsRevision(p: Profile) {
+  return digest(json([p.id, p.settings]))
+}
+const revision = z.string().optional()
+const editSettings = z.union([
+  z.strictObject({ settings_revision: revision, settings: settingsSchema }),
+  z.strictObject({ settings_revision: revision, bank_reviewed: z.boolean() }),
+])
 
 async function observe(store: Store, p: Profile, input: unknown) {
   const { round: r } = z.object({ round: roundSchema }).parse(input)
@@ -95,16 +106,31 @@ export async function management(
           .nonnegative()
           .parse(params.get('page') ?? 0),
       )),
+      settings_revision: await settingsRevision(p),
       r2: !!bucket,
     }
   requireThat(verb === 'POST', 404, 'Unknown API route.')
   switch (path) {
     case 'settings': {
-      const { settings } = z.object({ settings: settingsSchema }).parse(body)
-      p.settings = settings
-      p.adventure.reward_system_enabled = settings.reward_system_enabled
+      const edit = editSettings.parse(body)
+      requireThat(
+        edit.settings_revision === (await settingsRevision(p)),
+        409,
+        'Settings changed on another device or this tab is out of date. Your changes were not saved. Keep this tab open to compare, then reopen Parent Mode in a fresh tab.',
+      )
+      if ('bank_reviewed' in edit) {
+        p.settings.bank_reviewed = edit.bank_reviewed
+      } else {
+        requireThat(
+          p.settings.bank_reviewed === edit.settings.bank_reviewed,
+          409,
+          'Review the built-in topics in Prompts before changing their approval.',
+        )
+        p.settings = edit.settings
+        p.adventure.reward_system_enabled = edit.settings.reward_system_enabled
+      }
       await store.run(p, [store.update(p)])
-      break
+      return { ok: true, settings_revision: await settingsRevision(p) }
     }
     case 'observe':
       await observe(store, p, body)

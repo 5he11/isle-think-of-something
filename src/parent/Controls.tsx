@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Family, Round } from '../domain/types'
+import type { Family, Round, Settings } from '../domain/types'
 import { api } from '../api'
 import {
   valueText,
@@ -11,6 +11,20 @@ import {
 } from './exports'
 
 export type Props = { family: Family; reload: () => Promise<void> }
+// Keep the draft's original revision through unrelated family refreshes.
+// Only a successful settings write can advance it while this form is open.
+export function useSettingsSave({ family, reload }: Props) {
+  const [revision, setRevision] = useState(family.settings_revision)
+  return async (edit: { settings: Settings } | { bank_reviewed: boolean }) => {
+    const saved = await api<{ settings_revision: string }>('/api/parent/settings', {
+      settings_revision: revision,
+      ...edit,
+    })
+    setRevision(saved.settings_revision)
+    await reload()
+  }
+}
+
 export const human = (s: string) =>
   s
     .replaceAll('_', ' ')
@@ -203,7 +217,9 @@ export function Preview({
   return (
     <section className="preview no-print stack">
       <h3>Review before {print ? 'printing' : file ? 'download' : 'copying'}</h3>
-      <p>Check the original wording, names and notes. Keep the output private. Nothing is sent to ChatGPT.</p>
+      <p>
+        Check the original wording, names and notes. Keep the output private. Nothing is sent to ChatGPT.
+      </p>
       {!!warnings.length && (
         <div role="alert">
           Possible {warnings.join(', ')}. The scan runs here and may miss details.
@@ -249,8 +265,8 @@ export function Exports({
     <section className="no-print stack">
       <h3>Export saved records</h3>
       <p>
-        Using the pseudonym {pseudonym}. File and clipboard actions create a private copy. Only you can share
-        it.
+        Using the pseudonym {pseudonym}. File and clipboard actions create a private copy. Only you can
+        share it.
       </p>
       <div className="row">
         {(['json', 'md', 'csv'] as const).map((format) => (

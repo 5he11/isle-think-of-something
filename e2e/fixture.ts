@@ -51,7 +51,8 @@ export async function freshFamily(
   }
   const change = async (patch: Partial<Settings>) => {
     Object.assign(settings, patch)
-    await post('parent/settings', { settings }, token)
+    const { settings_revision } = await read()
+    await post('parent/settings', { settings, settings_revision }, token)
   }
   const observe = (round: Round) => post('parent/observe', { round }, token)
   return { post, read, change, observe }

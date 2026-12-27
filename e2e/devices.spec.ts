@@ -137,3 +137,63 @@ test('C02 tablet and laptop share a saved island and history while a stale note 
     await Promise.all([tablet.close(), laptop.close()])
   }
 })
+
+test('C02 stale Settings and Prompts cannot undo a timing or topic withdrawal', async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, { timing_enabled: true, bank_reviewed: true })
+  const initial = (await family.read()).settings
+  const tablet = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 820, height: 1180 } })
+  const laptop = await browser.newPage({ baseURL, hasTouch: false, viewport: { width: 1366, height: 820 } })
+  const timing = (p: Page) => p.getByLabel(/Record passive timing/)
+  const approval = (p: Page) => p.getByLabel(/reviewed and approve all 300/)
+  const pseudonym = tablet.getByLabel('Export pseudonym')
+  async function open(p: Page, tab: 'Settings' | 'Prompts') {
+    if (p.url() === 'about:blank') await p.goto('/')
+    else await p.reload()
+    await click(p, 'Parent Mode')
+    await p.getByLabel('Parent PIN', { exact: true }).fill(testPin)
+    await click(p, 'Unlock')
+    await click(p, tab)
+  }
+  async function save(p: Page, button: string, status: 200 | 409) {
+    const response = p.waitForResponse('**/api/parent/settings')
+    await click(p, button)
+    expect((await response).status()).toBe(status)
+    if (status === 409)
+      await expect(p.getByRole('alert').filter({ hasText: 'changed on another device' })).toBeVisible()
+    else await expect(p.getByText('Saved.', { exact: true })).toBeVisible()
+  }
+  try {
+    await open(tablet, 'Settings')
+    await expect(timing(tablet)).toBeChecked()
+    await pseudonym.fill('Sail')
+    await open(laptop, 'Settings')
+    await timing(laptop).uncheck()
+    await save(laptop, 'Save all settings', 200)
+    await save(tablet, 'Save all settings', 409)
+    await expect(pseudonym).toHaveValue('Sail')
+    expect((await family.read()).settings).toEqual({ ...initial, timing_enabled: false })
+
+    await open(tablet, 'Settings')
+    await expect(timing(tablet)).not.toBeChecked()
+    await expect(pseudonym).toHaveValue(initial.pseudonym)
+    await pseudonym.fill('Sail')
+    await save(tablet, 'Save all settings', 200)
+    const revised = { ...initial, timing_enabled: false, pseudonym: 'Sail' }
+    expect((await family.read()).settings).toEqual(revised)
+
+    await click(tablet, 'Prompts')
+    await expect(approval(tablet)).toBeChecked()
+    await open(laptop, 'Prompts')
+    await approval(laptop).uncheck()
+    await save(laptop, 'Save bank review', 200)
+    await expect(approval(tablet)).toBeChecked()
+    await save(tablet, 'Save bank review', 409)
+    expect((await family.read()).settings).toEqual({ ...revised, bank_reviewed: false })
+  } finally {
+    await Promise.all([tablet.close(), laptop.close()])
+  }
+})

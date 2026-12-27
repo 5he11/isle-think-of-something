@@ -10,8 +10,48 @@ import { freshFamily } from './fixture'
 const axe = fileURLToPath(import.meta.resolve('axe-core/axe.min.js'))
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
+// The time in this synthetic idea belongs to the child, including when it
+// becomes part of the accessible name of a selection button.
+const childIdea = 'a striped sail at 12:30'
+const timingDisclosures = [
+  /\b(?:timer|stopwatch|count[ -]?down|deadline|elapsed|time (?:left|remaining|limit|spent|taken|is up)|time’s up|time's up|remaining time|finish by)\b/i,
+  /\b\d{1,3}:\d\d(?::\d\d)?\b/,
+  /\b\d+(?:[.,]\d+)?\s*(?:milliseconds?|ms|s|secs?|seconds?|m|mins?|minutes?|h|hours?)\b/i,
+  /\b(?:seconds?|minutes?|hours?) (?:left|remaining|to go)\b/i,
+]
+
+// Inspect both the rendered page and Chromium's computed accessibility tree.
+// Plain text alone misses a named timer or a description on an icon.
+async function timerCheck(page: Page) {
+  const session = await page.context().newCDPSession(page)
+  return async (step: string) => {
+    const [{ nodes }, visible] = await Promise.all([
+      session.send('Accessibility.getFullAXTree'),
+      page.locator('body').innerText(),
+    ])
+    const exposed = nodes.filter((node) => !node.ignored && node.role?.value !== 'InlineTextBox')
+    expect
+      .soft(
+        exposed.some((node) => node.role?.value === 'timer'),
+        step,
+      )
+      .toBe(false)
+    const labels = exposed.flatMap((node) => [
+      node.name?.value,
+      node.description?.value,
+      node.value?.value,
+      node.properties?.find((prop) => prop.name === 'valuetext')?.value.value,
+    ])
+    const leaked = [visible, ...labels]
+      .filter((label): label is string => typeof label === 'string')
+      .map((label) => label.toLowerCase().replace(/\s+/g, ' ').replaceAll(childIdea, ''))
+      .filter((label) => timingDisclosures.some((pattern) => pattern.test(label)))
+    expect.soft(leaked, step).toEqual([])
+  }
+}
+
 // Axe is a test-only dependency. No script or external resource is added to the deployed Worker.
-async function inspect(page: Page, step: string) {
+async function inspectLayout(page: Page, step: string) {
   const findings = await page.evaluate(async () => {
     await document.fonts.ready
     const scanner = window as unknown as {
@@ -38,8 +78,17 @@ test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape vie
   baseURL,
 }) => {
   test.setTimeout(180000)
-  await freshFamily(request, baseURL, { paper_enabled: true, reduced_motion: true })
+  const family = await freshFamily(request, baseURL, {
+    paper_enabled: true,
+    reduced_motion: true,
+    timing_enabled: true,
+  })
   await page.addInitScript({ path: axe })
+  const checkTimers = await timerCheck(page)
+  const inspect = async (step: string) => {
+    await inspectLayout(page, step)
+    await checkTimers(step)
+  }
   const click = (name: string | RegExp) => button(page, name).click()
   for (const [width, height] of [
     [320, 740],
@@ -50,14 +99,14 @@ test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape vie
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await expect(button(page, 'Start a visit')).toBeVisible()
-    await inspect(page, 'Harbour ' + width)
+    await inspect('Harbour ' + width)
     await click('Explore')
-    await inspect(page, 'Explore ' + width)
+    await inspect('Explore ' + width)
     await click('Explore')
     await click('Explorer Book')
-    await inspect(page, 'Book ' + width)
+    await inspect('Book ' + width)
     for (const mode of ['Idea Basket', 'Story Portal', 'Change Lab']) {
-      const check = (screen: string) => inspect(page, mode + ' / ' + width + ' / ' + screen)
+      const check = (screen: string) => inspect(mode + ' / ' + width + ' / ' + screen)
       await click('Start a visit')
       await check('mode')
       await click(new RegExp('^' + mode))
@@ -78,7 +127,7 @@ test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape vie
       await click('Need a clue')
       await check('clue')
       const words = page.getByLabel('Idea', { exact: true })
-      await words.fill('a striped sail')
+      await words.fill(childIdea)
       await click('Add idea')
       await click("I'm done for now")
       await check('choose')
@@ -105,15 +154,18 @@ test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape vie
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '34px'
   })
-  await inspect(page, 'Harbour at double text size')
+  await inspect('Harbour at double text size')
   await click('Start a visit')
-  await inspect(page, 'Modes at double text size')
+  await inspect('Modes at double text size')
   await click('Stop')
-  await inspect(page, 'Stopped at double text size')
+  await inspect('Stopped at double text size')
+  // Prove that the absence of a display wasn't caused by recording being off.
+  const { rounds } = await family.read()
+  expect(rounds.some((r) => r.timing.enabled && r.timing.first_idea_latency_ms !== null)).toBe(true)
 })
 
-test('T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ request, baseURL }) => {
-  await freshFamily(request, baseURL, { paper_enabled: true, reduced_motion: true })
+test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ request, baseURL }) => {
+  await freshFamily(request, baseURL, { paper_enabled: true, reduced_motion: true, timing_enabled: true })
   const root = await mkdtemp(join(tmpdir(), 'isle-zoom-'))
   try {
     // Chromium stores page zoom as a power of 1.2. Use a throwaway profile
@@ -135,12 +187,14 @@ test('T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ requ
       const p = await context.newPage()
       const click = (name: string | RegExp) => button(p, name).click({ timeout: 7500 })
       const stop = button(p, 'Stop')
+      const checkTimers = await timerCheck(p)
       const check = async (stage: string) => {
         await p.evaluate(async () => {
           await document.fonts.ready
           window.scrollTo(0, document.documentElement.scrollHeight)
         })
         await expect(stop, stage).toBeInViewport({ ratio: 1 })
+        await checkTimers(stage)
         expect(
           await stop.evaluate((b) => {
             const r = b.getBoundingClientRect()
@@ -174,7 +228,7 @@ test('T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ requ
         const idea = p.getByRole('textbox', { name: 'Idea', exact: true })
         await expect(idea).toBeFocused()
         await expect(idea).toBeInViewport()
-        await idea.fill('a striped sail')
+        await idea.fill(childIdea)
         await click('Add idea')
         await click("I'm done for now")
         await check(mode + ' choice')
