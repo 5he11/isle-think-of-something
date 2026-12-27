@@ -20,7 +20,7 @@ Typing and Parent Scribe work without a microphone. **Speak on this device** app
 
 Moving to another tab, pausing, skipping or stopping cancels listening. A pause keeps words already on screen for review. Read back the words before choosing **Confirm spoken words**. A child can edit them. If a parent corrects a misheard word, select **A parent corrected these words** after the final edit. Further edits clear the tick. **Clear these words** discards the draft. A parent adding an idea of their own should use **Grown-up’s idea** instead.
 
-After confirmation the record includes the recogniser's original text, any marked parent correction and the exact confirmed words. Only the confirmed words count as a child idea and can appear in **Surprise me**. These text records are included in cloud saves and private backups. The game stores no audio. See the [on-device check](../../docs/acceptance.md#optional-speech-on-a-device) before using speech with a child.
+After confirmation the record includes the recogniser's original text, any marked parent correction and the exact confirmed words. Only the confirmed words count as a child idea and can appear in **Surprise me**. These text records are included in cloud saves and private backups. The game stores no audio; that is not evidence of the OS/browser speech service’s retention. Actual local recognition/privacy remains unverified until the optional [on-device check](../../docs/acceptance.md#optional-speech-on-a-device) is corroborated on a supporting device with invented adult words in isolated QA. Until then, use typing or Parent Scribe, never cloud recognition.
 
 ## Reading evidence
 

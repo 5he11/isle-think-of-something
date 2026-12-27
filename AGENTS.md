@@ -1,6 +1,6 @@
 # Developing Isle Think of Something!
 
-Start with [the roadmap](https://github.com/5he11/isle-think-of-something/issues/1), [the 50 child-safety rules](docs/SAFETY.md), [the evidence index](docs/acceptance.md), [the storage guide](docs/storage.md) and [the private deployment guide](docs/deploy.md). Preserve the child's autonomy and exact confirmed words. No third-party gameplay transmissions, runtime AI, compulsory completion or reward based on learning performance. Use invented records, disposable profiles and loopback-only test databases. Never commit real family records, backups, screenshots, audio, addresses, login codes, PINs or other credentials.
+Start with [the roadmap](https://github.com/5he11/isle-think-of-something/issues/1), [the 50 child-safety rules](docs/SAFETY.md), [the evidence index](docs/acceptance.md), [the storage guide](docs/storage.md) and [the private deployment guide](docs/deploy.md). Preserve the child's autonomy and exact confirmed words. No third-party gameplay transmissions, runtime AI, compulsory completion or reward based on learning performance. Use invented records and disposable profiles. Automated test databases stay loopback-only; actual physical-device tests with invented data may use a separate verified protected QA deployment only under a specific owner-authorised scope, as described in the [private QA boundary](docs/private-qa-plan.md). Existing family PROD is never TEST. Never commit real family records, backups, screenshots, audio, addresses, login codes, PINs or other credentials.
 
 ## Review and delivery
 

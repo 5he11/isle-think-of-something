@@ -2,6 +2,8 @@
 
 The owner selected a separate disposable private QA island for all remaining synthetic real-device checks, because Practice may permanently advance real island progression. Use this short adult-only script **only on the verified, explicitly supplied QA hostname** (or an independently verified authorised private loopback path) and exact reviewed application revision. Never run these visits on the real family site. See [the QA and release boundary](private-qa-plan.md).
 
+**Completed run (28 December):** the owner confirmed testing with no issues and explicitly accepted the non-optional checklist A/B/D. The scoped T50 physical accessibility and C02 handoff are owner-reported accepted; no OS/browser versions or all-platform matrix were supplied. Optional C was conditional and no actual local recognition or corroborated audio-privacy result was specifically reported. E remains separately deferred. The temporary QA environment has been removed; do not try its former link or repeat the accepted steps. The numbered steps below are the retained script for materially new tests on a separately authorised, verified private QA environment, not a pending request to the owner.
+
 ## Before testing (adult only)
 
 - Open only the distinct QA address supplied privately after the isolation and sign-out verification. The same exact QA hostname on both devices, a freshly prepared test-only island and QA-only settings/PIN distinguish this from the real family deployment. If uncertain, stop without creating a visit or opening any family record. Do not reuse the live parent PIN, enter any actual child details or share credentials. The adult uses the separately restricted QA sign-in, and only the verified test profile. If setup is still needed, use an invented name/pseudonym and approved-for-test topics only; no live backup/import.
@@ -35,7 +37,7 @@ On the available laptop/desktop complete a short **Story Portal, Practice** visi
 
 Try a brief **Change Lab, Practice** visit on the touch device and confirm the invented idea `[your B2 marker] — tiny paper boat`. **Expected:** accessible names, readable contrast/targets, calm language, Help/Skip when applicable and reachable Stop, including keyboard or clue states. Stop and wait for confirmation. Use the device's reduced-motion preference if already enabled or temporarily selected by the adult; do not alter family app settings. Mark any unavailable interaction untested.
 
-These initial two devices do not establish every platform listed in [#36](https://github.com/5he11/isle-think-of-something/issues/36). The remaining Windows/macOS/Chromebook/iPad/Android/phone and browser-specific gaps must be reported as untested rather than inferred from simulation. An adult can reuse this short checklist on additional available physical devices without repeating unrelated acceptance.
+These initial two devices do not establish every platform listed in [#36](https://github.com/5he11/isle-think-of-something/issues/36). The remaining Windows/macOS/Chromebook/iPad/Android/phone and browser-specific gaps must be reported as untested rather than inferred from simulation. The wider matrix was not established by the owner report; it is not inferred as a pass. An adult can reuse this short checklist for a materially new device need on separately authorised QA without repeating unrelated acceptance.
 
 ## C. Optional local speech · #45
 

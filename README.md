@@ -49,7 +49,7 @@ Follow the [private deployment guide](docs/deploy.md) before entering family inf
 
 Use **Lock and exit** before handing the device to a child. Wait for save confirmation before closing or switching devices. If a save is interrupted, stay in the same tab and use **Retry save**. The child can still stop immediately. A parent can renew Access in another tab and retry. For a conflict, go to the harbour and enter Parent Mode. Expand the topic under **Unsaved changes on this device** to compare the saved and pending versions. Use **Review local copy** to save a private file before discarding any pending changes. The app never automatically merges two versions.
 
-Read the [parent guide](src/parent/README.md) and [storage and recovery notes](docs/storage.md). Put only synthetic fixtures in tests, issues, screenshots and commits.
+Read the [parent guide](src/parent/README.md) and [storage and recovery notes](docs/storage.md). Put only synthetic fixtures in tests, issues, screenshots and commits. Invented physical-device checks belong in a specifically authorised separate protected [QA environment](docs/private-qa-plan.md), never the family island. The [current acceptance status](docs/acceptance.md#owner-confirmed-physical-qa-and-disposal) distinguishes owner-reported device acceptance, remaining checks and a separately authorised family release.
 
 ## Review and completion
 
