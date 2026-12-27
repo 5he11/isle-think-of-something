@@ -38,6 +38,10 @@ A full backup excludes credentials, adult authentication sessions and PIN attemp
 
 File validation records which version of the family record the preview would replace. Choosing another file cancels the previous review. If another save arrives between preview and confirmation, the Worker refuses replacement. Check the new records and run **Validate and review** again if you still want to restore. Confirming a restore does not change the file format. After **Lock and exit**, an older active round can continue from its restored revision in the same tab. The game preserves any pending requests and their original retry IDs.
 
+A file or snapshot restore starts a new save generation, even when it restores the same profile ID and round revision. D1 writes from a previously loaded copy are refused rather than applied to the restored record. Retrying a checkpoint reads its receipt and the associated round and island from the same generation. This marker is not a credential and is not included in a backup; no database or backup file migration is needed.
+
+If another device restores while a visit is offline, leave the original tab open. In Parent Mode use **Review local copy** to preserve the unconfirmed words privately before discarding anything. Compare with the restored island and re-enter only what you still want. Reload older clients after pending work has been recovered; they cannot save into a replacement they have not loaded. This protection does not make optional R2 cleanup and D1 deletion a single transaction (see below).
+
 ### Restoring across releases
 
 A backup records the exact prompt text and version on each round and includes all versions of private family topics. The optional `bank_versions` field records which built-in collection was installed. Files without that field use the original collection as their reference. If the installed collection has changed, review it again in Parent Mode before starting new built-in topics. Restoring keeps previously seen IDs, including retired topics and topics from deleted rounds. An edit cannot make a familiar topic unseen.

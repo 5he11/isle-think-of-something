@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { freshFamily, testPin } from './fixture'
 import type { Round } from '../src/domain/types'
 
@@ -340,15 +340,9 @@ for (const exit of ['Stop', 'Skip'] as const) {
   })
 }
 
-test('C04 optional on-device speech stores only reviewed text and makes no audio request', async ({
-  page,
-  request,
-  baseURL,
-}) => {
-  const family = await freshFamily(request, baseURL, {})
-  // Give this isolated browser context a text-only fake local recogniser. Never access a microphone.
-  await page.addInitScript(() => {
-    let attempts = 0
+// Use invented text only. A null response leaves the session listening until cancelled.
+async function simulateSpeech(page: Page, replies: (string | null | { error: 'not-allowed' })[]) {
+  await page.addInitScript((replies) => {
     class LocalOnly {
       static async available(options: { langs: string[]; processLocally: boolean; quality?: string }) {
         const { langs, processLocally, quality } = options
@@ -366,17 +360,29 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
         this.local = value
       }
       onresult?: (event: unknown) => void
+      onerror?: (event: unknown) => void
       start() {
         if (!this.local || this.lang !== 'en-GB' || this.quality !== 'dictation')
           throw new Error('On-device English dictation required')
-        // Leave the first attempt listening so the keyboard can cancel it.
-        if (++attempts === 1) return
-        this.onresult?.({ results: [{ isFinal: true, 0: { transcript: 'lighthouse pear' } }] })
+        const reply = replies.shift()
+        if (reply == null) return
+        if (typeof reply !== 'string') return this.onerror?.(reply)
+        this.onresult?.({ results: [{ isFinal: true, 0: { transcript: reply } }] })
       }
       abort() {}
     }
-    Object.defineProperty(window, 'SpeechRecognition', { value: LocalOnly, configurable: true })
-  })
+    for (const key of ['SpeechRecognition', 'webkitSpeechRecognition'])
+      Object.defineProperty(window, key, { value: LocalOnly, configurable: true })
+  }, replies)
+}
+
+test('C04 optional on-device speech stores only reviewed text and makes no audio request', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  await simulateSpeech(page, [null, 'lighthouse pear'])
   const uploads: string[] = [],
     outside: string[] = []
   page.on('request', (req) => {
@@ -426,6 +432,126 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
   expect(r.raw_idea_count).toBe(1)
   expect(outside).toEqual([])
   expect([...new Set(uploads)]).toEqual(['application/json'])
+})
+
+test('C03 C04 offline speech keeps only confirmed words across Stop, retry and a private backup', async ({
+  page,
+  context,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  await simulateSpeech(page, ['blue waves', 'see horse', 'white sale', 'missed boat'])
+  await page.goto('/')
+  await start(page, /^Idea Basket/, /^Story /)
+  await saved(page)
+  const idea = page.getByLabel('Idea', { exact: true })
+  const correction = page.getByRole('checkbox', { name: 'A parent corrected these words' })
+  const speak = async (words: string) => {
+    await click(page, 'Speak on this device')
+    await expect(idea).toHaveValue(words)
+  }
+  const writes: string[] = []
+  const unexpected: string[] = []
+  function inspectCheckpoint(req: Request) {
+    const url = new URL(req.url())
+    if (
+      url.origin === baseURL &&
+      url.pathname === '/api/checkpoint' &&
+      req.method() === 'POST' &&
+      req.headers()['content-type'] === 'application/json'
+    )
+      writes.push(req.postData() ?? '')
+    else if (url.origin !== baseURL || req.method() !== 'GET') unexpected.push(req.resourceType())
+  }
+  page.on('request', inspectCheckpoint)
+  await context.setOffline(true)
+  try {
+    await speak('blue waves')
+    expect(writes).toHaveLength(0)
+    await click(page, 'Confirm spoken words')
+    await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
+    await speak('see horse')
+    await idea.fill('sea horse')
+    await correction.check()
+    await idea.fill('  sea  horse ')
+    await expect(correction).not.toBeChecked()
+    await click(page, 'Confirm spoken words')
+    await speak('white sale')
+    await idea.fill('white sail')
+    await correction.check()
+    await click(page, 'Confirm spoken words')
+    await idea.fill('a red buoy')
+    await click(page, 'Add another idea')
+    await speak('missed boat')
+    await idea.fill('mist boat')
+    await correction.check()
+    await click(page, 'Stop')
+    await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+    expect((await family.read()).rounds[0].raw_ideas).toEqual([])
+  } finally {
+    await context.setOffline(false)
+  }
+  await saved(page)
+  page.off('request', inspectCheckpoint)
+  expect(unexpected).toEqual([])
+  expect(writes.join('')).toContain('white sail')
+  expect(writes.join('')).not.toMatch(/missed boat|mist boat/)
+  expect(
+    await page.evaluate(async () => [
+      localStorage.length,
+      sessionStorage.length,
+      (await caches.keys()).length,
+      (await indexedDB.databases()).length,
+    ]),
+  ).toEqual([0, 0, 0, 0])
+  const round = (await family.read()).rounds[0]
+  expect(round).toMatchObject({ stage: 'STOPPED', input_mode: 'mixed', raw_idea_count: 4 })
+  expect(round.raw_ideas.map((i) => [i.provenance, i.text])).toEqual([
+    ['speech_recognition_raw', 'blue waves'],
+    ['child', 'blue waves'],
+    ['speech_recognition_raw', 'see horse'],
+    ['child', '  sea  horse '],
+    ['speech_recognition_raw', 'white sale'],
+    ['parent_transcription_correction', 'white sail'],
+    ['child', 'white sail'],
+    ['child', 'a red buoy'],
+  ])
+  await click(page, 'Back to the island')
+  await click(page, 'Parent Mode')
+  await page.getByLabel('Parent PIN').fill(testPin)
+  await click(page, 'Unlock')
+  await click(page, 'Family data')
+  await click(page, 'Prepare backup')
+  const preview = await page.locator('.preview pre').innerText()
+  expect(preview).not.toMatch(/missed boat|mist boat|data:audio/i)
+  expect(JSON.parse(preview).rounds).toEqual([round])
+})
+
+test('C04 speech permission denial leaves typing and Parent scribe available', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  await simulateSpeech(page, [{ error: 'not-allowed' }])
+  await page.goto('/')
+  await start(page, /^Idea Basket/, /^Story /)
+  await click(page, 'Speak on this device')
+  await expect(page.getByText('Try typing or ask a parent to write for you.')).toBeVisible()
+  const idea = page.getByLabel('Idea', { exact: true })
+  await expect(idea).toBeFocused()
+  await idea.fill('a copper fish')
+  await click(page, 'Add idea')
+  await page.getByLabel('Who is typing?').selectOption('scribe')
+  await idea.fill('a paper canoe')
+  await click(page, 'Confirm exact words')
+  await click(page, 'Stop')
+  await saved(page)
+  expect((await family.read()).rounds[0].raw_ideas.map((i) => [i.text, i.input_mode])).toEqual([
+    ['a copper fish', 'child_typing'],
+    ['a paper canoe', 'parent_scribe_verbatim'],
+  ])
 })
 
 test('T50 Keyboard-only play can reach the harbour after a first visit and defer the flag', async ({

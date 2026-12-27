@@ -91,6 +91,63 @@ test('T06 T50 touch Stop works over open Help and while editing in short landsca
   expect(rounds[0].raw_ideas.map((i) => i.text)).toEqual(['a paper boat'])
 })
 
+test('T06 T50 typing after a keyboard pan keeps the draft and Stop in view', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, { reduced_motion: true })
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  const draft = page.getByRole('textbox', { name: 'Idea', exact: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  for (const name of ['Start a visit', /^Change Lab/, 'Draw a topic', 'Some', 'Skip character'])
+    await button(name).tap()
+  await draft.tap()
+  await page.keyboard.insertText('a paper')
+  await button('Help').tap()
+  await button('Back to ideas').tap()
+  await expect(draft).toBeFocused()
+  await expect(draft).toHaveValue('a paper')
+
+  await page.setViewportSize({ width: 844, height: 390 })
+  await draft.tap()
+  // Model a keyboard covering the layout, followed by a separate browser pan.
+  // Only the visible bounds are simulated. Let the real layout and hit tests run.
+  await page.evaluate(async () => {
+    const viewport = window.visualViewport!
+    Object.defineProperty(viewport, 'height', { value: 200, configurable: true })
+    viewport.dispatchEvent(new Event('resize'))
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    Object.defineProperty(viewport, 'offsetTop', { value: 190, configurable: true })
+    viewport.dispatchEvent(new Event('scroll'))
+  })
+  await page.keyboard.insertText(' kite')
+  await expect(draft).toBeFocused()
+  await expect(draft).toHaveValue('a paper kite')
+  await expect
+    .poll(() =>
+      draft.evaluate((field) => {
+        const bar = document.querySelector('main nav')!.getBoundingClientRect()
+        const box = field.getBoundingClientRect()
+        const viewport = window.visualViewport!
+        return (
+          bar.top >= viewport.offsetTop &&
+          box.top >= bar.bottom &&
+          box.bottom <= viewport.offsetTop + viewport.height
+        )
+      }),
+    )
+    .toBe(true)
+  await centre(draft)
+  const { x, y } = await centre(button('Stop'))
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  await expect(page.getByText('Your ideas are saved.')).toBeVisible()
+  expect((await family.read()).rounds).toMatchObject([{ stage: 'STOPPED', raw_ideas: [] }])
+})
+
 test('T50 rapid touch entry keeps focus and exact words across a delayed checkpoint', async ({
   page,
   request,

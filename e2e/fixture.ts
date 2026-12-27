@@ -22,7 +22,9 @@ export async function freshFamily(
   }
   const login = async () => String((await post('parent/login', { pin: testPin })).token)
   const loadGame = async (): Promise<Game | null> => (await request.get('/api/game')).json()
-  if (await loadGame()) await post('parent/delete-all', { confirm: true }, await login())
+  const previous = await loadGame()
+  if (previous)
+    await post('parent/delete-all', { confirm: true, restore_id: previous.restore_id }, await login())
   const token = await login()
   const settings: Settings = {
     display_name: '',

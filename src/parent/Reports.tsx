@@ -338,6 +338,7 @@ export function Reports({
       {(comparing || panel === 'Rounds') && (
         <section className="card no-print stack">
           <Exports
+            restore_id={family.restore_id}
             key={JSON.stringify({ filters, baseline, recent, raw })}
             periods={periods}
             pseudonym={pseudonym}

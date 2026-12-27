@@ -38,10 +38,11 @@ test('C05 T41–49: round downloads and repeated restore of a decorated island',
     expect(res.ok()).toBe(true)
     return (await res.json()).token as string
   }
-  if (await (await request.get('/api/game')).json()) {
+  const previous = await (await request.get('/api/game')).json()
+  if (previous) {
     const res = await request.post('/api/parent/delete-all', {
       headers: { origin: baseURL, 'X-Parent': await signIn() },
-      data: { confirm: true },
+      data: { confirm: true, restore_id: previous.restore_id },
     })
     expect(res.ok()).toBe(true)
   }

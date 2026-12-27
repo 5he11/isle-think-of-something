@@ -44,7 +44,12 @@ export function useRoundControls() {
         const box = field.getBoundingClientRect()
         if (box.top < top || box.bottom > bottom) {
           const delta = box.top < top || box.height > bottom - top ? box.top - top : box.bottom - bottom
+          const target = window.scrollY + delta
           window.scrollBy(0, delta)
+          // At the document edge a zoomed browser can still pan its visual
+          // viewport, even when the layout viewport cannot scroll any more.
+          if (viewport && viewport.height < window.innerHeight && Math.abs(window.scrollY - target) > 1)
+            field.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         }
       })
     }
@@ -52,13 +57,20 @@ export function useRoundControls() {
       position()
       reveal()
     }
+    // A keyboard can pan the viewport after its last resize. Check the field
+    // when typing resumes, leaving the player free to scroll between edits.
+    const onInput = () => {
+      if (viewport && viewport.height < window.innerHeight) reveal()
+    }
     position()
     main.addEventListener('focusin', reveal)
+    main.addEventListener('input', onInput)
     viewport?.addEventListener('scroll', position)
     viewport?.addEventListener('resize', resize)
     return () => {
       cancelAnimationFrame(frame)
       main.removeEventListener('focusin', reveal)
+      main.removeEventListener('input', onInput)
       viewport?.removeEventListener('scroll', position)
       viewport?.removeEventListener('resize', resize)
     }

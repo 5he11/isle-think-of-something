@@ -324,7 +324,7 @@ it.each(['keep', 'remove', 'rewind'])(
     await expect(save(visit('skip', 'transfer_probe'))).rejects.toThrow(/409/)
     const backup = await call('parent/backup')
     await restoreFile(backup)
-    expect(await family()).toEqual(data)
+    expect(await family()).toEqual({ ...data, restore_id: expect.any(String) })
   },
 )
 it('C02 C05 file restore cannot erase a note saved after the preview without a fresh review', async () => {
@@ -412,7 +412,7 @@ it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and resto
       confirm: true,
     }),
   ).rejects.toThrow(/400/)
-  expect(await family()).toEqual(expected)
+  expect(await family()).toEqual({ ...expected, restore_id: expect.any(String) })
 })
 type StoredCopy = { backup: Family; reference: { snapshot_id: string; etag: string; review: string } }
 async function snapshotRequest(days = 7) {
@@ -459,10 +459,11 @@ it('C05 no subscription required, optional private R2 saves, retention and delet
       ...bucket,
       list: () => Promise.reject(new Error('Simulated network failure')),
     } as R2Bucket
-    expect((await request('parent/delete-all', { confirm: true })).status).toBe(503)
+    const deletion = { confirm: true, restore_id: (await family()).restore_id }
+    expect((await request('parent/delete-all', deletion)).status).toBe(503)
     expect((await family()).rounds).toHaveLength(1)
     env.BACKUPS = bucket
-    await call('parent/delete-all', { confirm: true })
+    await call('parent/delete-all', deletion)
     expect((await bucket.list()).objects).toHaveLength(0)
   } finally {
     delete env.BACKUPS
@@ -836,7 +837,11 @@ it('#30 C05 keeps separate paper attempts and legacy records across restore and 
   expect(backup.paper).toEqual(rows)
   await restoreFile(backup)
   const restored = await profileVersion()
-  await call('parent/paper', { ...paper, observation_id: observation_id.toUpperCase() })
+  await call('parent/paper', {
+    ...paper,
+    restore_id: (await family()).restore_id,
+    observation_id: observation_id.toUpperCase(),
+  })
   for (const repeated of [paper, { ...paper, observation_id: observation_id.toUpperCase(), notes: null }]) {
     for (const confirm of [false, true]) {
       const response = await request('parent/restore', {
@@ -1074,11 +1079,13 @@ it('C05 #44 recover a deliberately deleted round only after a fresh review and r
     expect(await call('parent/restore', { backup: ref, confirm: false })).toMatchObject({ rounds: 1 })
     expect((await family()).rounds).toHaveLength(0)
     await call('parent/restore', { backup: ref, confirm: true })
-    expect(await family()).toEqual(original)
+    const recovered = await family()
+    expect(recovered).toEqual({ ...original, restore_id: expect.any(String) })
+    expect((await request('parent/observe', { round: original.rounds[0] })).status).toBe(409)
     const next = await review()
     await call('parent/delete-snapshot', { id, confirm: true })
     expect((await request('parent/restore', { backup: next, confirm: true })).status).toBe(404)
-    expect(await family()).toEqual(original)
+    expect(await family()).toEqual(recovered)
   })
 })
 it('C05 #44 retention is enforced on reads, changed or malformed files never replace live data', async () => {
@@ -1254,4 +1261,124 @@ it('#45 resume keeps speech transcripts private and appends new words to the com
     '  a sail  ',
     'three pears',
   ])
+})
+
+it('C02 C03 C05 T41 T43 each restore invalidates old copies even at an identical revision', async () => {
+  const request_id = crypto.randomUUID()
+  await save(visit(), request_id)
+  const backup = await call<Family>('parent/backup')
+  const round = backup.rounds[0]
+  const edit = { ...round, parent_observation: 'Unsaved tablet note' }
+  const deletion = { round_id: round.round_id, mode: 'rewind', revision: round.revision, confirm: true }
+  const attempts = [
+    ['parent/observe', { round: edit }],
+    ['parent/delete', deletion],
+    ['parent/delete-all', { confirm: true }],
+    [
+      'parent/settings',
+      { settings: backup.settings, settings_revision: (await family()).settings_revision },
+    ],
+    ['checkpoint', { round, request_id }],
+    ['checkpoint', { round: visit(), request_id: crypto.randomUUID() }],
+    ['decorate', { pool: 'flag_symbols_v1', item: 'leaf' }],
+  ] as const
+  let previous: string | undefined
+  for (let i = 0; i < 2; i++) {
+    await restoreFile(backup)
+    const { restore_id } = await family()
+    expect(restore_id).toEqual(expect.any(String))
+    expect(restore_id).not.toBe(previous)
+    const game = await call<Game>('game')
+    expect(game.restore_id).toBe(restore_id)
+    expect(game.resume?.revision).toBe(round.revision)
+    for (const [path, data] of attempts) {
+      expect((await request(path, { ...data, restore_id: previous })).status, path).toBe(409)
+    }
+    expect(await call('parent/backup')).toEqual(backup)
+    // A fresh session can continue, retry, edit and delete without changing
+    // the restore identifier or exporting it in a file.
+    const job = { restore_id, round: game.resume, request_id: crypto.randomUUID() }
+    const first = await call('checkpoint', job)
+    expect(await call('checkpoint', job)).toEqual(first)
+    const current = await family()
+    expect(current.rounds[0].revision).toBe(round.revision + 1)
+    expect(current.restore_id).toBe(restore_id)
+    await call('parent/observe', {
+      restore_id,
+      round: { ...current.rounds[0], parent_observation: 'Fresh' },
+    })
+    const updated = await call<Family>('parent/backup')
+    expect(updated).not.toHaveProperty('restore_id')
+    expect(updated.rounds[0].parent_observation).toBe('Fresh')
+    await call('parent/delete', { ...deletion, restore_id, revision: updated.rounds[0].revision })
+    expect((await family()).rounds).toHaveLength(0)
+    previous = restore_id
+  }
+})
+
+it('C02 C05 a restore between the observation read and batch commit rejects the entire stale write', async () => {
+  await save(visit())
+  const backup = await call<Family>('parent/backup')
+  const run = Store.prototype.run
+  const guard = vi.spyOn(Store.prototype, 'run')
+  guard.mockImplementationOnce(async function (this: Store, p, ops) {
+    await restoreFile(backup)
+    return run.call(this, p, ops)
+  })
+  try {
+    const round = { ...backup.rounds[0], parent_observation: 'Concurrent edit' }
+    expect((await request('parent/observe', { round })).status).toBe(409)
+    expect(await call('parent/backup')).toEqual(backup)
+    expect((await family()).restore_id).toEqual(expect.any(String))
+  } finally {
+    guard.mockRestore()
+  }
+})
+
+it('C02 C03 C05 a checkpoint replay can acknowledge only its own restore generation', async () => {
+  const round = visit()
+  await save(round)
+  const backup = await call<Family>('parent/backup')
+  const id = crypto.randomUUID()
+  const pending = structuredClone(backup.rounds[0])
+  pending.actions.push('idea_added')
+  pending.raw_ideas.push({
+    idea_id: crypto.randomUUID(),
+    created_order: 2,
+    provenance: 'child',
+    text: 'old paper sail',
+  })
+  await save(pending, id)
+  const store = new Store(db)
+  const original = (await store.profile())!
+  const receipt = await store.receipt(original, round.round_id, id)
+  expect(receipt?.revision).toBe(pending.revision + 1)
+
+  // A restore wins just as an offline tab retries a lost acknowledgement.
+  // Receipt IDs are omitted from backups; the older copy has no second idea.
+  const read = Store.prototype.receipt
+  const pause = vi.spyOn(Store.prototype, 'receipt').mockImplementationOnce(async function (
+    this: Store,
+    ...args
+  ) {
+    await restoreFile(backup)
+    return read.apply(this, args)
+  })
+  try {
+    expect((await request('checkpoint', { round: pending, request_id: id })).status).toBe(409)
+    expect(await call('parent/backup')).toEqual(backup)
+  } finally {
+    pause.mockRestore()
+  }
+
+  // Even if the replacement processes the very same id, its receipt does
+  // not belong to the previously captured profile.
+  const current = (await store.profile())!
+  const { restore_id } = await family()
+  const currentJob = { round: backup.rounds[0], request_id: id, restore_id }
+  const ack = await call('checkpoint', currentJob)
+  await expect(store.receipt(original, round.round_id, id)).rejects.toMatchObject({ status: 409 })
+  expect((await store.receipt(current, round.round_id, id))?.revision).toBe(receipt?.revision)
+  expect(await call('checkpoint', currentJob)).toEqual(ack)
+  expect((await family()).rounds[0].raw_ideas).toEqual(backup.rounds[0].raw_ideas)
 })

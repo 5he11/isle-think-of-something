@@ -17,6 +17,7 @@ export function useSettingsSave({ family, reload }: Props) {
   const [revision, setRevision] = useState(family.settings_revision)
   return async (edit: { settings: Settings } | { bank_reviewed: boolean }) => {
     const saved = await api<{ settings_revision: string }>('/api/parent/settings', {
+      restore_id: family.restore_id,
       settings_revision: revision,
       ...edit,
     })
@@ -226,6 +227,7 @@ export function Action({
 type Output = { content: string; file?: string; round_ids?: string[]; print?: boolean }
 type Submission = Round['chatgpt_submission']
 type PreviewProps = {
+  restore_id?: string
   output: Output
   close: () => void
   reload: Props['reload']
@@ -240,7 +242,7 @@ export function Preview(props: PreviewProps) {
   }
   return <ReviewOutput key={review.version} {...props} />
 }
-function ReviewOutput({ output, close, reload }: PreviewProps) {
+function ReviewOutput({ output, close, reload, restore_id }: PreviewProps) {
   const { content, file, round_ids = [], print } = output
   const [accepted, accept] = useState(false)
   const warnings = sensitivePatterns(content)
@@ -276,7 +278,7 @@ function ReviewOutput({ output, close, reload }: PreviewProps) {
     }
     if (round_ids.length) {
       try {
-        await api('/api/parent/export', { round_ids, submission })
+        await api('/api/parent/export', { restore_id, round_ids, submission })
         await reload()
       } catch {
         throw new Error('Output created, but the export history could not be confirmed. Reload to check.')
@@ -313,12 +315,14 @@ function ReviewOutput({ output, close, reload }: PreviewProps) {
 }
 
 export function Exports({
+  restore_id,
   periods,
   reload,
   pseudonym,
   round,
   printText,
 }: {
+  restore_id?: string
   periods: Period[]
   reload: Props['reload']
   pseudonym: string
@@ -365,7 +369,9 @@ export function Exports({
           </>
         )}
       </div>
-      {output && <Preview output={output} close={() => set(null)} reload={reload} />}
+      {output && (
+        <Preview restore_id={restore_id} output={output} close={() => set(null)} reload={reload} />
+      )}
       {round && (
         <details>
           <summary>Sharing history</summary>
@@ -374,6 +380,7 @@ export function Exports({
             success="Submission recorded."
             job={async () => {
               await api('/api/parent/export', {
+                restore_id,
                 round_ids,
                 submission: {
                   status: 'parent_marked_submitted',

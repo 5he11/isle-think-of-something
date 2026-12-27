@@ -42,7 +42,10 @@ test('Private setup, first flag, lost connection, tablet handover and third visi
   const login = async () => String((await (await post('login', { pin })).json()).token)
   // Each engine runs against the same isolated, newly migrated test server.
   const game = await (await request.get('/api/game')).json()
-  if (game) expect((await post('delete-all', { confirm: true }, await login())).ok()).toBeTruthy()
+  if (game)
+    expect(
+      (await post('delete-all', { confirm: true, restore_id: game.restore_id }, await login())).ok(),
+    ).toBeTruthy()
   const bad = await request.get('/api/unknown')
   expect(bad.status()).toBe(404)
   expect((await bad.json()).error).toBeTruthy()
@@ -230,10 +233,11 @@ test('C04 C05 T41–45: portable backup, cancellation, delete-all, file restore 
     const res = await request.post('/api/parent/login', { headers: { origin: baseURL }, data: { pin } })
     return (await res.json()).token as string
   }
-  if (await (await request.get('/api/game')).json()) {
+  const previous = await (await request.get('/api/game')).json()
+  if (previous) {
     const res = await request.post('/api/parent/delete-all', {
       headers: { origin: baseURL, 'X-Parent': await signIn() },
-      data: { confirm: true },
+      data: { confirm: true, restore_id: previous.restore_id },
     })
     expect(res.ok()).toBe(true)
   }

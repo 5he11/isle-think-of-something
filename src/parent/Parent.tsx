@@ -40,6 +40,8 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
   const [tab, choose] = useState<string>('Rounds')
   const [id, select] = useState('')
   const [confirmed, setConfirmed] = useState('')
+  const copy = family.restore_id ?? family.profile_id
+  const reviewKey = (revision: number) => [copy, id, revision].join(':')
   const round = family.rounds.find((r) => r.round_id === id)
   const tools = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -103,25 +105,25 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
       )}
       {tab === 'Rounds' && round ? (
         <Review
-          key={id + round.revision}
+          key={reviewKey(round.revision)}
           {...props}
           round={round}
           back={() => select('')}
-          saved={confirmed === id + round.revision}
-          onSaved={() => setConfirmed(id + (round.revision + 1))}
+          saved={confirmed === reviewKey(round.revision)}
+          onSaved={() => setConfirmed(reviewKey(round.revision + 1))}
         />
       ) : tab === 'Settings' ? (
-        <Preferences {...props} />
+        <Preferences key={copy} {...props} />
       ) : tab === 'Family data' ? (
         <Data {...props} exit={exit} />
       ) : tab === 'Prompts' ? (
         <Suspense fallback={<p role="status">Opening topics…</p>}>
-          <Prompts {...props} />
+          <Prompts key={copy} {...props} />
         </Suspense>
       ) : tab === 'Paper' ? (
-        <Paper {...props} />
+        <Paper key={copy} {...props} />
       ) : (
-        <Reports key={tab} {...props} panel={tab} open={open} />
+        <Reports key={tab + copy} {...props} panel={tab} open={open} />
       )}
     </main>
   )
@@ -297,7 +299,7 @@ function Island({ family, reload }: Props) {
         <Action
           danger
           job={async () => {
-            await api('/api/parent/reset-cosmetics', {})
+            await api('/api/parent/reset-cosmetics', { restore_id: family.restore_id })
             await reload()
           }}
         >
@@ -311,12 +313,17 @@ function Island({ family, reload }: Props) {
 type RestoreReview = { rounds: number; events: number; review: string | null }
 
 function Data({ family, reload, exit }: Props & { exit: () => void }) {
-  const [backup, setBackup] = useState('')
+  const [backup, setBackup] = useState<{ copy: string; content: string }>()
   const [file, select] = useState<File>()
   const [restore, set] = useState<RestoreReview & { backup: unknown }>()
   const selection = useRef(0)
   const [confirm, check] = useState(false)
-  const [remove, agree] = useState(false)
+  // Keep the chosen file available for another review, but never carry
+  // consent to delete one profile into its restored replacement.
+  const copy = family.restore_id ?? family.profile_id
+  const [deletion, setDeletion] = useState<string>()
+  const remove = deletion === copy
+  const agree = (checked: boolean) => setDeletion(checked ? copy : undefined)
   async function validate(backup: unknown) {
     const current = ++selection.current
     set(undefined)
@@ -337,23 +344,23 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
         </p>
         <Action
           job={async () => {
-            setBackup('')
-            setBackup(prettyJSON(await api('/api/parent/backup')))
+            setBackup(undefined)
+            setBackup({ copy, content: prettyJSON(await api('/api/parent/backup')) })
           }}
           success=""
         >
           Prepare backup
         </Action>
-        {backup && (
+        {backup?.copy === copy && (
           <Preview
-            output={{ content: backup, file: 'isle-backup.json' }}
-            close={() => setBackup('')}
+            output={{ content: backup.content, file: 'isle-backup.json' }}
+            close={() => setBackup(undefined)}
             reload={reload}
           />
         )}
       </section>
       {(family as Props['family'] & { r2?: boolean }).r2 && (
-        <Snapshots reload={reload} validate={validate} />
+        <Snapshots key={copy} reload={reload} validate={validate} />
       )}
       <section className="card stack">
         <h2>Restore a family backup</h2>
@@ -407,7 +414,7 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
                   confirm: true,
                 })
                 selection.current++
-                setBackup('')
+                setBackup(undefined)
                 set(undefined)
                 await reload()
               }}
@@ -430,7 +437,7 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
             <Action
               danger
               job={async () => {
-                await api('/api/parent/delete-all', { confirm: true })
+                await api('/api/parent/delete-all', { confirm: true, restore_id: family.restore_id })
                 exit()
               }}
             >
