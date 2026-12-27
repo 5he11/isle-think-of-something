@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { chromiumExecutable } from './chromium'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, expect, test, type Page } from '@playwright/test'
@@ -177,7 +177,7 @@ test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ 
       JSON.stringify({ partition: { default_zoom_level: { x: zoom } } }),
     )
     const context = await chromium.launchPersistentContext(root, {
-      executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
+      executablePath: chromiumExecutable(),
       baseURL,
       headless: true,
       viewport: null,
@@ -208,7 +208,12 @@ test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ 
       }
       await p.goto('/')
       await expect(button(p, 'Start a visit')).toBeVisible()
-      expect(await p.evaluate(() => [innerWidth, devicePixelRatio])).toEqual([640, 2])
+      // The profile doubles page zoom on a 1x display. Edge reserves part of
+      // the outer window for its own UI, so the content can be narrower.
+      const metrics = await p.evaluate(() => ({ outerWidth, innerWidth, devicePixelRatio }))
+      expect(metrics.outerWidth).toBe(1280)
+      expect(metrics.devicePixelRatio).toBe(2)
+      expect(metrics.innerWidth).toBeLessThanOrEqual(metrics.outerWidth / 2)
       await check('Harbour')
       for (const mode of ['Idea Basket', 'Story Portal', 'Change Lab']) {
         await click('Start a visit')

@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-import { existsSync } from 'node:fs'
+import { chromiumExecutable } from './e2e/chromium'
 import { testPin } from './e2e/fixture'
 const state = '.wrangler/e2e-' + crypto.randomUUID()
 const baseURL = 'http://127.0.0.1:4216'
@@ -14,7 +14,7 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         launchOptions: {
-          executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
+          executablePath: chromiumExecutable(),
         },
         viewport: { width: 1024, height: 768 },
         hasTouch: true,

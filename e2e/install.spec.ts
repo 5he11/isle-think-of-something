@@ -1,6 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { chromiumExecutable } from './chromium'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -27,7 +27,7 @@ test('C04 Chromium installs and launches the game in a disposable standalone win
     await chmod(home, 0o500)
     const system = '/usr/lib/chromium/chromium'
     const context = await chromium.launchPersistentContext(join(root, 'profile'), {
-      executablePath: existsSync(system) ? system : chromium.executablePath(),
+      executablePath: chromiumExecutable(system) ?? chromium.executablePath(),
       headless: true,
       viewport: null,
       env: {

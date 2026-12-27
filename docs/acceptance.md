@@ -14,7 +14,18 @@ The [harbour](harbour.png) was captured before setup with no family record. For 
 
 The [child language review](copy.md) checks wording on rendered screens, with unconfirmed ideas kept in memory. The [in-game sheets](../src/parent/Prompts.tsx) match all 300 IDs and versions in the [worksheet test](../src/content/review.test.ts). Navigating into the reserved collection leaves approval unchanged. A [printable review worksheet](prompts.md#print-a-private-checklist) covers the full bank in 30 sets of ten and records no decisions. The [speech tests](../src/speech.test.ts) cover cancelled checks and missing local functionality. The browser test uses a simulated local engine, checks the device setting and verifies that the page makes no audio uploads.
 
-The cloud table distinguishes the local suite, the private deployment and the remaining device checks. Separately, an adult confirmed reviewing and approving all 300 built-in topics in Parent Mode for [#15](https://github.com/5he11/isle-think-of-something/issues/15). New profiles still start with the bank disabled. Physical devices, real Access renewal, assistive technology, real speech hardware and a production workload remain outside the automated results.
+The cloud table distinguishes the local suite, the private deployment and the remaining device checks. Separately, an adult confirmed reviewing and approving all 300 built-in topics in Parent Mode for [#15](https://github.com/5he11/isle-think-of-something/issues/15). New profiles still start with the bank disabled. The automated suite excludes real Access renewal, physical devices, human usability checks and production workloads.
+
+### Chrome and Edge on Linux
+
+Two more Linux browsers ran the same 21 scenarios as the Chromium project. These runs used a local Worker, disposable profiles and synthetic records.
+
+| Browser | Scenarios passed | Accessibility inspections passed | Page width at 200% zoom |
+| --- | --- | --- | --- |
+| Chrome for Testing 159.0.8154.112 | 21 of 21 | 147 of 147 | 640 CSS pixels |
+| Microsoft Edge 159.0.4402.72 | 21 of 21 | 147 of 147 | 636 CSS pixels |
+
+Both browsers completed keyboard-only play, mixed-character parent sign-in, consent and interruption checks, installation with a protected manifest and two restores. The accessibility inspections form part of one scenario in each run. The results apply to these Linux builds. See [#36](https://github.com/5he11/isle-think-of-something/issues/36) for the remaining device list.
 
 ## Parent sign-in and installation
 
@@ -46,11 +57,27 @@ For T04, the same test enables passive timing on a synthetic profile and verifie
 
 ## Zoom, touch and screen readers
 
-The [browser zoom check][accessibility] sets a disposable Chromium profile to 200% page zoom. With a 1280-pixel window at normal screen density, the page reports 640 CSS pixels across. In all three activities, it checks horizontal reflow and hit-tests Stop after scrolling to the bottom of the topic, clue, choice and quiet writing screens. It follows the focus back to the draft and activates Stop.
+The [browser zoom check][accessibility] sets a disposable Chromium profile to 200% page zoom. On a 1× display, a 1280-pixel window gave 640 CSS pixels of page width in Chromium and Chrome and 636 in Edge. An earlier assertion assumed exactly 640. The test now checks the outer width, doubled pixel ratio and available content width before testing the page. In all three activities, it checks horizontal reflow and hit-tests Stop after scrolling to the bottom of the topic, clue, choice and quiet writing screens. It follows the focus back to the draft and activates Stop.
 
 The [touch scenario][touch] uses emulated touch at 768 × 1024, 640 × 320 and 640 × 216. It taps Stop over Help, then checks the reachability of the idea field and Stop with room reserved for a keyboard. Only the confirmed words are saved. The test does not open an operating system keyboard. It checks a visible tick on the selected perspective, including under Chromium forced colours. A second test expands save help after a failed checkpoint, scrolls to the bottom at 640 × 216 and taps Stop in place. The [keyboard test][keyboard] reverses through the harbour panel in short landscape and checks that the sticky navigation leaves the focused controls uncovered.
 
 An isolated Linux desktop test used Orca 48.1, Chromium 156, a virtual display and synthetic local D1 data. With sound disabled, we inspected Orca's generated announcements. Orca initially read the same question twice in a single announcement when Help or a clue received focus. The [updated headings](../src/child/ChildGame.tsx) and [focus tests][focus] address this. We navigated Idea Basket, Story Portal and Change Lab by keyboard. Orca gave each question once within the focused announcement. Under rapid navigation Orca sometimes skipped an intermediate message or repeated the previous one. With time between actions we checked the new question, unchanged draft, Stop and return button. Orca also called some focused headings clickable. They require no action. This test cannot establish actual audio timing, interruptions or usability on a family's device.
+
+### Listening to Orca on Linux
+
+A second test captured 62 seconds of speech from Orca 48.1 in Chromium 156 using Speech Dispatcher and eSpeak NG on a virtual audio output. We used Tab, Shift+Tab and Enter in Idea Basket with a sample story, opened Help, stopped before adding an idea and returned to the island. We listened to the recording and matched these announcements to the speech events.
+
+| Start in seconds | What we heard |
+| --- | --- |
+| 4.65 | The story topic and familiarity question |
+| 18.20 | Help as a collapsed button |
+| 25.37 | “Who is in the story?” once in the focused clue |
+| 40.56 | Stop button |
+| 44.97 | Stopped heading |
+| 47.19 | “Your ideas are saved.” |
+| 51.07 | Back to the island button |
+
+Rapid reverse navigation cut short Pause and some screen reader mode announcements. Orca described focused headings as clickable even though they had no action. Check wording, order and pace with the intended screen reader and device. The recording contained only synthetic test data.
 
 To repeat, run the game against disposable local D1, enable a screen reader in a separate test profile and use Tab, Shift+Tab and Enter. Draw a Story topic, open and close Help, select familiarity and use the observer route where offered. Type a short draft, request a clue, move to the next clue and return to the draft. Confirm it, keep all ideas, finish without stretching, select quiet time and Stop. Check the topic and question, announcement of each new clue once, draft text, Stop, saved status and the return button. Never turn on screen-reader logging with personal data or credentials.
 
@@ -69,6 +96,12 @@ npm run e2e
 ```
 
 The example variables are local fixtures. Playwright overrides the test Worker’s PIN with its own synthetic value. No real secret is needed. Use a fresh checkout if a private `.dev.vars` already exists. Installing browser system dependencies may require administrator access. The [Playwright configuration](../playwright.config.ts) starts a local Worker with the built assets, applies the migrations in an isolated database and uses one worker. Leave port 4216 free. The projects cover a touch tablet in Chromium, desktop Firefox and a narrow touch viewport in WebKit with reduced motion. To run one browser after building, use `npm run e2e -- --project=webkit`.
+
+To run the Chromium project with a specific Linux build of Chrome or Edge, point the [browser helper](../e2e/chromium.ts) to the executable. Use the binary directly because the installation check isolates the home directory and search path. Run one build at a time. This also selects the browser for the separate zoom and installation profiles.
+
+```sh
+ISLE_CHROMIUM_EXECUTABLE=/absolute/path/to/browser npm run e2e -- --project=chromium
+```
 
 To investigate a specific rule, run a linked file directly, for example `npx vitest run src/adventure/adventure.test.ts`, or filter by a test name with `npm test -- -t T17`. Browser scenario names describe the flow and need not carry a T number. The [safety rules](SAFETY.md), [language review](copy.md), [prompt review](prompts.md) and [storage notes](storage.md) describe the intent and the checks that need a human.
 
@@ -198,6 +231,8 @@ The [speech hook][speech] and [activity][child] tests check that hiding a tab ca
 A separate Linux Chromium 156 test ran the built game against a disposable local Worker. The test fixture loaded a language pack in a temporary profile outside the game. It used an isolated PulseAudio virtual input with a synthetic phrase and no physical microphone. The browser context was offline during recognition, with external hostname resolution blocked. The game requested `en-GB` and `processLocally: true`. Chromium reported availability, but its speech service identified the pack as `en-US` and reported server recognition disabled.
 
 With permission denied, both typing and Parent Scribe worked and saved their respective input methods after reconnection. Cancelling during capture ended the audio session. A second attempt produced speech start and end events but no transcript. The game offered retry, left the idea box empty and saved no fragment after Stop. The page made only same-origin requests and sent JSON. This additional check verified the fallback. Successful recognition, correction with real speech and platform-level retention remain unverified.
+
+In a separate browser check outside the game, a locally generated British English voice read an invented sentence into a virtual input. Chromium 156 and Chrome for Testing 159 both detected speech offline with server recognition disabled. Neither returned words. Chrome reported local command recognition available for `en-GB`, with dictation and conversation unavailable. The pack identified itself as `en-US`. These checks used temporary profiles and no physical microphone.
 
 [Issue #45](https://github.com/5he11/isle-think-of-something/issues/45) needs an adult test with invented words on a device with local British English recognition. The [simulated browser test][secondary] inspects the page's requests. It cannot establish what a browser's speech service does on real hardware.
 
