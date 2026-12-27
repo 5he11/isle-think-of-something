@@ -69,7 +69,7 @@ Help a primary-school player around age eight enter a topic, retrieve ideas in t
 
 ## Maintaining these rules
 
-The groups below cover the numbered rules. Use the [test index](acceptance.md) to find the source tests and outstanding device checks. Before enabling the game with family records, check the actual words, controls and authorised sign-in in addition to the automated results.
+The groups below cover the numbered rules. Use the [test index](acceptance.md) to find the source tests and outstanding device checks. Before enabling the game with family records, verify the actual words, controls and authorised sign-in in addition to automated results; any invented-data physical checks belong in separate specifically authorised [private QA](private-qa-plan.md), not the family site.
 
 | Rules | Check after a change | Local evidence |
 | --- | --- | --- |
@@ -81,6 +81,6 @@ The groups below cover the numbered rules. Use the [test index](acceptance.md) t
 | 27–36 | Revisit after a long gap, at each threshold and after the final chapter. Inspect choices for scarcity, chance and pressure. | T23–T27, T55, T60, T64 |
 | 37–41 | Check a partial round, an interrupted save, an optional paper activity, a deferred decoration and every quiet exit. | T06–T08, T18, T23, T54–T56 |
 | 42–44 | Collect before choosing, mix sources, use a character and confirm a scribe’s words. Compare the saved fragments byte for byte. | T01–T03, T30–T32, T34, T36–T37 |
-| 45–46 | Check the Worker identity gate, adult permissions, approved origins, caches, logs, backup, export and deletion. Repeat on the protected site. | T41–T49, C01–C05 |
+| 45–46 | Check the Worker identity gate, adult permissions, approved origins, caches, logs, backup, export and deletion in isolated synthetic tests. Verify signed-out refusal on a separately authorised protected deployment; never exercise invented records or destructive tests on the family site or repeat accepted live checks. | T41–T49, C01–C05 |
 | 47–49 | Vary island state without changing instructional evidence. Inspect support descriptions, missing outcomes and cautions on exports. | T17, T31, T40, T48–T49, T61–T65, C06 |
 | 50 | Stop during network loss, active motion, a clue or a reveal. Check the screen again when the pending response arrives. | T05–T08, T51, T56, C03 |
