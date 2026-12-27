@@ -41,10 +41,15 @@ export function App() {
   const [status, setStatus] = useState('')
   const [failure, warn] = useState('')
   const [decoration, choose] = useState('')
-  const poolRef = useRef('')
-  poolRef.current = decoration
+  const decorationVisit = useRef(0)
+  function openDecoration(pool: string) {
+    decorationVisit.current++
+    choose(pool)
+    navigate('decorate')
+  }
   const [problem, report] = useState('')
   const pinField = useRef<HTMLInputElement>(null)
+  const renewalLink = useRef<HTMLAnchorElement>(null)
   const [pinError, setPinError] = useState(false)
   const [renewSignIn, setRenewSignIn] = useState(false)
   const [pending, setPending] = useState(false)
@@ -155,8 +160,7 @@ export function App() {
                   round.round_id === completed.current?.round_id
                 ) {
                   if (session.current) session.current.afterReveal = true
-                  choose(receipt.offer!)
-                  navigate('decorate')
+                  openDecoration(receipt.offer!)
                 }
               })
               .catch(() => {
@@ -205,9 +209,13 @@ export function App() {
   }, [queue])
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (page === 'gate' && renewalLink.current) return
     document.querySelector<HTMLElement>('main h1')?.setAttribute('tabindex', '-1')
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [page])
+  useEffect(() => {
+    if (page === 'gate' && renewSignIn) renewalLink.current?.focus()
+  }, [page, renewSignIn])
   function home() {
     setBadge(false)
     completed.current = null
@@ -243,8 +251,9 @@ export function App() {
     void load()
   }
   async function reload() {
+    const attempt = request.current
     const f = await loadFamily()
-    if (pageRef.current === 'parent') setFamily(f)
+    if (request.current === attempt && pageRef.current === 'parent') setFamily(f)
   }
   async function unlock(pin: string) {
     // Cancel can be followed by another visit to the same form before either
@@ -255,8 +264,10 @@ export function App() {
     report('')
     setPinError(false)
     setRenewSignIn(false)
+    let accepted = false
     try {
       const until = await login(pin)
+      accepted = true
       if (!current()) {
         lock()
         return
@@ -275,10 +286,10 @@ export function App() {
     } catch (e) {
       lock()
       if (!current()) return
-      const wrongPin = e instanceof ApiError && e.status === 403
+      const refused = e instanceof ApiError && e.status === 403
       setRenewSignIn(e instanceof ApiError && e.status === 401)
-      setPinError(wrongPin)
-      if (wrongPin) pinField.current?.focus()
+      setPinError(refused && !accepted)
+      if (refused) pinField.current?.focus()
       report(e instanceof ApiError ? e.message : 'Check your family connection.')
     } finally {
       setPending(false)
@@ -356,21 +367,24 @@ export function App() {
   )
   return (
     <div className={game?.settings.reduced_motion ? 'still' : ''}>
-      {page === 'loading' && (
-        <main className="centre card stack centred">
-          <h1>{childCopy.interface.opening}</h1>
-          <Stop stop={stop} />
-        </main>
-      )}
-      {page === 'offline' && (
-        <main className="centre card stack">
-          <h1>{childCopy.interface.connection}</h1>
-          <Stop stop={stop} />
-          <p>{childCopy.interface.grownUp}</p>
-          <a href="/" target="_blank" rel="noreferrer">
-            {childCopy.interface.signIn}
-          </a>
-          <button onClick={() => void load()}>{childCopy.interface.retry}</button>
+      {(page === 'loading' || page === 'offline') && (
+        <main className="centre stack connection">
+          <div className="row top">
+            <Stop stop={stop} />
+          </div>
+          <section className="card stack">
+            <h1>{page === 'loading' ? childCopy.interface.opening : childCopy.interface.connection}</h1>
+            {page === 'offline' && (
+              <>
+                <p>{childCopy.interface.grownUp}</p>
+                <a href="/" target="_blank" rel="noreferrer">
+                  {childCopy.interface.signIn}
+                </a>
+                <button onClick={() => void load()}>{childCopy.interface.retry}</button>
+              </>
+            )}
+          </section>
+          {saveNotice}
         </main>
       )}
       {page === 'home' && (
@@ -383,10 +397,7 @@ export function App() {
             session.current.opened = true
           }}
           stop={stop}
-          choose={(pool) => {
-            choose(pool)
-            navigate('decorate')
-          }}
+          choose={openDecoration}
           start={(resume) => {
             session.current ??= freshSession()
             session.current.returned = !resume && session.current.started
@@ -405,7 +416,7 @@ export function App() {
             Enter the PIN or passphrase you set for this game. The email code only opens the family site.
           </p>
           {renewSignIn && (
-            <a href="/" target="_blank" rel="noreferrer">
+            <a ref={renewalLink} href="/" target="_blank" rel="noreferrer">
               Open family sign-in separately
             </a>
           )}
@@ -618,13 +629,17 @@ export function App() {
             home()
           }}
           apply={async (item) => {
+            const visit = decorationVisit.current
             const state = await api<AdventureState>('/api/decorate', { pool: decoration, item })
-            setGame((g) => (g ? { ...g, adventure: state } : g))
-            if (pageRef.current === 'decorate' && poolRef.current === decoration) home()
+            // Stop and Skip can both lead back to the same pool. A late reply
+            // must not close the new menu or overwrite a newer island snapshot.
+            if (decorationVisit.current !== visit) return
+            setGame((g) => (g && g.adventure === game?.adventure ? { ...g, adventure: state } : g))
+            if (pageRef.current === 'decorate') home()
           }}
         />
       )}
-      {!['play', 'home', 'finish', 'decorate'].includes(page) && saveNotice}
+      {['gate', 'setup', 'parent', 'stopped'].includes(page) && saveNotice}
     </div>
   )
 }

@@ -42,6 +42,10 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
   const [confirmed, setConfirmed] = useState('')
   const round = family.rounds.find((r) => r.round_id === id)
   const tools = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    // On first unlock this module may finish loading after the page focus effect.
+    if (document.activeElement === document.body) tools.current?.querySelector('h1')?.focus()
+  }, [])
   const lastReview = useRef<string | undefined>(undefined)
   const reviewing = tab === 'Rounds' ? round?.round_id : undefined
   useLayoutEffect(() => {
@@ -63,7 +67,7 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
   return (
     <main className="parent stack" ref={tools}>
       <header className="row">
-        <h1>Parent Mode</h1>
+        <h1 tabIndex={-1}>Parent Mode</h1>
         <button onClick={exit}>
           <Lock size={17} />
           Lock and exit

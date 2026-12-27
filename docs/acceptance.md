@@ -4,15 +4,17 @@ This is the evidence index for [release issue #40](https://github.com/5he11/isle
 
 ## Verification results
 
-The observation recovery update passed local D1 migrations, TypeScript, Vite and 201 Vitest tests in 18 files with Node.js 24.22.3. The [compiled Worker](#signed-sessions-in-the-compiled-worker) passed 31 local requests. All 78 browser cases in 13 files passed on Linux, including [observation retries, private previews and sign-in](#observations-private-previews-and-sign-in).
+The [Stop and session update](#stop-enlarged-text-and-delayed-replies) passed local D1 migrations, TypeScript, Vite and 207 Vitest tests in 20 files with Node.js 24.22.3. The [compiled Worker](#signed-sessions-in-the-compiled-worker) passed 31 local requests. All 90 Playwright cases in 16 files passed on Linux.
 
 | Browser | Cases passed |
 | --- | ---: |
-| Chromium 156.0.8078.79 | 28 of 28 |
-| Firefox 162.0.1 | 25 of 25 |
-| WebKit 27.2 | 25 of 25 |
+| Chromium 156.0.8078.79 | 32 of 32 |
+| Firefox 162.0.1 | 29 of 29 |
+| WebKit 27.2 | 29 of 29 |
 
-The browser runs used isolated local Workers, separate D1 databases and synthetic records. The Chromium slow-save test initially failed to find the filled note by label. Its accessibility tree showed the disabled text box and the note. Selecting the text box by role and accessible name resolved the lookup. Both observation tests then passed on all three engines. Each case counts once. No test was pointed at the private family database.
+The two groups of 42 and 48 cases used isolated local Workers, separate D1 databases and synthetic records. Each case counts once. Extra checks with Chrome and Edge, the isolated clipboard and spreadsheet software are separate. No test used the private family database.
+
+The previous [observation recovery update](#observations-private-previews-and-sign-in) passed 201 Vitest tests and 78 Playwright cases. The Chromium slow-save test initially failed to find the filled note by label. Its accessibility tree showed the disabled text box and the note. Selecting the text box by role and accessible name resolved the lookup. Both observation tests then passed on all three engines.
 
 The T01–T65 rows match the 27 implementation owners listed in #40. Each of those issues includes the assigned IDs and links to test evidence. All 71 rows, including C01–C06, link to at least one test source referencing the ID. The remaining physical and live checks are listed below.
 
@@ -29,6 +31,43 @@ The [harbour](harbour.png) was captured before setup with no family record. For 
 The [child language review](copy.md) checks wording on rendered screens, with unconfirmed ideas kept in memory. The [in-game sheets](../src/parent/Prompts.tsx) match all 300 IDs and versions in the [worksheet test](../src/content/review.test.ts). Navigating into the reserved collection leaves approval unchanged. A [printable review worksheet](prompts.md#print-a-private-checklist) covers the full bank in 30 sets of ten and records no decisions. The [speech tests](../src/speech.test.ts) cover cancelled checks and missing local functionality. The browser test uses a simulated local engine, checks the device setting and verifies that the page makes no audio uploads.
 
 The cloud table distinguishes the local suite, the private deployment and the remaining device checks. Separately, an adult confirmed reviewing and approving all 300 built-in topics in Parent Mode for [#15](https://github.com/5he11/isle-think-of-something/issues/15). New profiles still start with the bank disabled. The automated suite excludes real Access renewal, physical devices, human usability checks and production workloads.
+
+### Stop, enlarged text and delayed replies
+
+The two connection cases, the enlarged text case and the parent sign-in focus case also passed in Chrome for Testing 159.0.8154.112 and Microsoft Edge 159.0.4402.72 on Linux. These eight additional runs used a disposable Worker on loopback.
+
+The [connection tests][connection] reproduce two cases where Stop scrolled out of reach. The first uses Tab to reach Retry at double text size. The second expands save help and scrolls to the end while the harbour is loading and after the connection fails. Both tap Stop at its screen coordinates without first scrolling it into view. Retrying saves one stopped visit with the original idea.
+
+The [large text test][text-size] checks the harbour, topic choices and idea form at 320 CSS pixels wide with the root font doubled from 17 to 34 pixels. At 320 × 460, 390 × 500 and 720 × 424 it uses Tab and Shift+Tab between the input source, idea and Add idea. It repeats at 568 × 214 with 22-pixel text. The field and button must fit below the sticky controls, receive input at their centre and leave Stop on screen. A separate Chromium check covered 13 screens from the harbour through quiet writing and the stopped screen at five sizes. It reproduced horizontal overflow in the harbour, topics, idea form and clue before the fix. All five sizes then fit on every screen checked.
+
+The [interrupted visit test][secondary] checks the warning about losing unsaved work. Chromium also requests a real tab close while offline, dismisses its native warning and checks the stopped visit is still present. After the retry succeeds the tab closes without a prompt. A browser can suppress close warnings, especially on mobile. Keep the original tab open until the save is confirmed.
+
+The [decoration test][late-choice] holds a reply after the simulated island has saved a leaf. A player stops and reopens the same choices. The late reply cannot close that menu or replace a newer sun on screen.
+
+The [session tests][session] delay a family refresh across a lock and a new unlock. The older request cannot replace the current history or fetch another page with the new credential. Only a refused login marks a PIN invalid. A separate [keyboard scenario][session-focus] checks focus on the renewal link, the Parent Mode heading after a slow first load, and Lock and exit.
+
+After [building](#reproduce-the-automated-checks), run the focused cases with the following commands.
+
+```sh
+npm test -- src/decoration-race.test.tsx src/parent/Session.test.tsx
+npm run e2e -- connection.spec.ts text-size.spec.ts parent-session.spec.ts secondary.spec.ts
+```
+
+### Private export checks
+
+For T47 a separate Chromium 156 run on Linux used the browser clipboard on an isolated Xvfb display. The [backup test][backup] in the regular suite keeps a simulated clipboard so it is safe to run on a shared computer.
+
+To repeat the native check, use a disposable local island and a fresh virtual display. Put a marker on that display's clipboard. Open a synthetic stopped round in Parent Mode, choose **Copy for ChatGPT** and cancel. Reopen the preview. Clear the browser context permissions and grant an empty list on the loopback origin. Check that the browser reports clipboard writing as denied. A read grant alone did not establish denial in the first trial.
+
+Cancelling and a failed copy left the marker unchanged and made no export request. After granting clipboard read and write, retrying copied the exact preview, including accents and quotation marks. The local Worker recorded one clipboard export and no parent-marked submission. There were no off-origin page requests. The virtual display was closed after the test.
+
+A separate LibreOfficeDev 26.8 alpha check imported [the game's CSV output](../src/parent/exports.ts) for nine synthetic rounds. With UTF-8, a comma separator, double quotes and quoted fields treated as text, all 540 cells including the header matched the CSV. The 54 columns retained leading zeros, spaces, line breaks, accents, quotations, nested records and seven protective apostrophes. The first default import timed out. A fresh profile completed the default import. Calc converted date and count fields to dates and numbers, and changed a parent note from `000123` to `123`. Neither import produced formulas. Both checks ran on Linux with disposable profiles. Other spreadsheet applications need their own checks.
+
+To repeat the explicit import with a synthetic file in a disposable environment, use the following command. Compare the workbook values with the parsed CSV fields and inspect the sheet for formulas.
+
+```sh
+soffice --headless --infilter='CSV:44,34,76,1,,0,true,false' --convert-to xlsx isle-records.csv
+```
 
 ### Observations, private previews and sign-in
 
@@ -182,7 +221,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 | T03 | Surprise me draws only from confirmed child ideas | [#19](https://github.com/5he11/isle-think-of-something/issues/19) | [ChildGame.test.tsx][child] |
 | T04 | No timer or deadline appears during play | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [ChildGame.test.tsx][child], [copy.test.ts][copy], [accessibility.spec.ts][accessibility] |
 | T05 | An hour of idle time cannot advance play | [#5](https://github.com/5he11/isle-think-of-something/issues/5) | [rules.test.ts][rules], [ChildGame.test.tsx][child] |
-| T06 | Stop takes priority, including during pauses and pending saves | [#12](https://github.com/5he11/isle-think-of-something/issues/12) | [rules.test.ts][rules], [ChildGame.test.tsx][child], [family.spec.ts][family], [Harbour.test.tsx][harbour], [secondary.spec.ts][secondary], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility] |
+| T06 | Stop takes priority, including during pauses and pending saves | [#12](https://github.com/5he11/isle-think-of-something/issues/12) | [rules.test.ts][rules], [ChildGame.test.tsx][child], [family.spec.ts][family], [Harbour.test.tsx][harbour], [secondary.spec.ts][secondary], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility], [connection.spec.ts][connection], [decoration-race.test.tsx][late-choice] |
 | T07 | The stopped screen offers no encouragement to continue | [#12](https://github.com/5he11/isle-think-of-something/issues/12) | [Harbour.test.tsx][harbour], [family.spec.ts][family] |
 | T08 | Skip allows a free choice and preserves eligibility | [#12](https://github.com/5he11/isle-think-of-something/issues/12) | [ChildGame.test.tsx][child], [adventure.test.ts][island] |
 | T09 | Requesting help leaves milestone eligibility unchanged | [#6](https://github.com/5he11/isle-think-of-something/issues/6) | [adventure.test.ts][island] |
@@ -200,7 +239,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 | T21 | Badge rules reject independence or avoiding help | [#23](https://github.com/5he11/isle-think-of-something/issues/23) | [adventure.test.ts][island] |
 | T22 | First Landing unlocks one flag and garden seed after a safe first visit | [#13](https://github.com/5he11/isle-think-of-something/issues/13) | [worker.test.ts][worker], [family.spec.ts][family] |
 | T23 | The child can defer a decoration | [#22](https://github.com/5he11/isle-think-of-something/issues/22) | [Harbour.test.tsx][harbour], [family.spec.ts][family] |
-| T24 | Options stay available and can be changed | [#22](https://github.com/5he11/isle-think-of-something/issues/22) | [adventure.test.ts][island] |
+| T24 | Options stay available and can be changed | [#22](https://github.com/5he11/isle-think-of-something/issues/22) | [adventure.test.ts][island], [decoration-race.test.tsx][late-choice] |
 | T25 | Thresholds and unlocks use no random loot | [#21](https://github.com/5he11/isle-think-of-something/issues/21) | [adventure.test.ts][island] |
 | T26 | Progress has no streak condition | [#21](https://github.com/5he11/isle-think-of-something/issues/21) | [adventure.test.ts][island] |
 | T27 | Long gaps preserve the world | [#21](https://github.com/5he11/isle-think-of-something/issues/21) | [adventure.test.ts][island] |
@@ -226,7 +265,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 | T47 | Copy, cancellation, clipboard failure and parent-marked submission differ | [#27](https://github.com/5he11/isle-think-of-something/issues/27) | [Parent.test.tsx][parent], [worker.test.ts][worker], [backup.spec.ts][backup] |
 | T48 | Round exports include the full adventure context | [#26](https://github.com/5he11/isle-think-of-something/issues/26) | [evidence.test.ts][evidence], [backup.spec.ts][backup] |
 | T49 | The participation caution accompanies portable records | [#26](https://github.com/5he11/isle-think-of-something/issues/26) | [evidence.test.ts][evidence], [Parent.test.tsx][parent], [backup.spec.ts][backup] |
-| T50 | Child controls have accessible names and support keyboard interaction | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [ChildGame.test.tsx][child], [secondary.spec.ts][secondary], [focus.test.tsx][focus], [focus.spec.ts][keyboard], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility], [Harbour.test.tsx][harbour], [parent-access.spec.ts][parent-access] |
+| T50 | Child controls have accessible names and support keyboard interaction | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [ChildGame.test.tsx][child], [secondary.spec.ts][secondary], [focus.test.tsx][focus], [focus.spec.ts][keyboard], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility], [Harbour.test.tsx][harbour], [parent-access.spec.ts][parent-access], [connection.spec.ts][connection], [text-size.spec.ts][text-size], [parent-session.spec.ts][session-focus] |
 | T51 | Reduced motion suppresses movement | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [Harbour.test.tsx][harbour], [secondary.spec.ts][secondary] |
 | T52 | No more than three idea candidates at once | [#19](https://github.com/5he11/isle-think-of-something/issues/19) | [ChildGame.test.tsx][child] |
 | T53 | No more than three decoration options at once | [#22](https://github.com/5he11/isle-think-of-something/issues/22) | [adventure.test.ts][island], [Harbour.test.tsx][harbour] |
@@ -286,6 +325,8 @@ The [release checklist](https://github.com/5he11/isle-think-of-something/issues/
 
 ## Checks that still need people
 
+Use the [device checklist](device-checks.md) to record outcomes and separate protected-site checks from exercises that write invented data.
+
 - **T04, T06, T50, T51 and T54.** Test all three activities and the island with keyboard only, touch and a screen reader. Inspect visible focus, spoken names, reading order, contrast, target size, 200% zoom, portrait and landscape. Try Stop while the on-screen keyboard is open, a clue is visible, a save is pending, paper mode is quiet and a decoration is offered. Repeat with reduced motion enabled in the app and in the operating system. Use the device list in [#36](https://github.com/5he11/isle-think-of-something/issues/36) to record gaps.
 - **T07, T18, T33, T55, T56 and T61.** Read the actual combinations of prompt, clue, accessible label, dynamic feedback and save state aloud. Check failed saves, hidden rewards and all exits. The automated scans use a fixed vocabulary. They cannot assess tone, implied pressure, near duplicates or suitability for a particular child.
 - **T41–T49 and T65.** In a disposable profile, exercise each deletion and cancellation path. Restore a known backup twice, compare exact text and IDs, inspect a CSV in the intended spreadsheet software and test blocked and permitted clipboard access. Check warnings and cautions in event downloads, full backups and comparison reports as well as individual records. Confirm clipboard permissions and file handling in the installed app.
@@ -321,3 +362,8 @@ Two further offline tests in Chrome for Testing 159.0.8154.112 used generated We
 4. In Parent Mode inspect the saved round. Confirm one child entry per confirmed phrase, an original transcript for each phrase, a correction only when marked, and mixed input for the round. Check for audio in network requests, storage and the backup. Review the platform's local processing settings and microphone indicator. Stop using the optional route if processing or retention cannot be verified.
 
 Record the device, system, browser, local language availability and observed result. Keep recordings, credentials and family data out of test evidence.
+[connection]: ../e2e/connection.spec.ts
+[late-choice]: ../src/decoration-race.test.tsx
+[text-size]: ../e2e/text-size.spec.ts
+[session]: ../src/parent/Session.test.tsx
+[session-focus]: ../e2e/parent-session.spec.ts

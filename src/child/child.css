@@ -1,4 +1,6 @@
 .play {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
   width: min(58rem, 100%);
   margin-inline: auto;
   padding: 0 clamp(0.5rem, 3vw, 2rem) 2rem;
@@ -110,6 +112,7 @@
   width: 100%;
 }
 .play .play-path {
+  min-width: 0;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -180,6 +183,7 @@
 .play-cue {
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
 }
 .play-form .row:first-child {
@@ -201,6 +205,7 @@
 }
 .play-body > label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5em;
   width: 100%;
 }
@@ -212,7 +217,9 @@
   font-size: 1.18rem;
 }
 .play-card select {
+  min-width: 0;
   max-width: 100%;
+  padding-inline: min(0.6rem, 10px);
   font-size: 1rem;
   min-height: 46px;
 }
@@ -242,19 +249,8 @@
   .play {
     font-size: 1rem;
   }
-  .play .play-bar {
-    gap: 0.3rem;
-    padding: 0.4rem;
-  }
-  .play .play-bar button {
-    padding: 0.4rem 0.65rem;
-    font-size: 1rem;
-  }
-  .play .play-bar button svg {
-    display: none;
-  }
   .play-options {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.7rem;
   }
   .play .play-path {
@@ -273,6 +269,32 @@
   }
   .play .play-card {
     gap: 0.9rem;
+  }
+}
+/* Base the compact controls on the room for text, including enlarged type. */
+@container (max-width: 37rem) {
+  .play .play-bar {
+    gap: min(0.3rem, 6px);
+    padding: min(0.4rem, 8px);
+  }
+  .play .play-bar button {
+    padding: min(0.4rem, 6px) min(0.65rem, 9px);
+    font-size: 1rem;
+  }
+  .play .play-bar button svg {
+    display: none;
+  }
+}
+@container (max-width: 18rem) {
+  .play .play-path:has(> svg) {
+    display: flex;
+    text-align: center;
+  }
+  .play .play-card {
+    padding-inline: 15px;
+  }
+  .play .play-path {
+    padding-inline: 12px;
   }
 }
 .play-body:not([hidden]) {

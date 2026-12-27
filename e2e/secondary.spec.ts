@@ -198,6 +198,7 @@ test('C01 C03 C05 recover from an expired sign-in, a quota response and an offli
   context,
   request,
   baseURL,
+  browserName,
 }) => {
   const family = await freshFamily(request, baseURL, {})
   await page.goto('/')
@@ -238,12 +239,41 @@ test('C01 C03 C05 recover from an expired sign-in, a quota response and an offli
     await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
     await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
     await expect(page.locator('main')).not.toContainText(/badge|flag|Your ideas are saved/)
+    const warning = page.getByRole('alert')
+    await expect(warning).toContainText('Keep this tab open.')
+    await warning.getByText('Save help for a grown-up').click()
+    await expect(warning.getByText(/Reloading or closing can lose unsaved changes/)).toBeVisible()
+    if (browserName === 'chromium') {
+      // The click above gives the page user activation for a native close warning.
+      const [dialog] = await Promise.all([
+        page.waitForEvent('dialog', { timeout: 7500 }),
+        page.close({ runBeforeUnload: true }),
+      ])
+      await dialog.dismiss()
+      expect(dialog.type()).toBe('beforeunload')
+      await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+      await expect(warning).toBeVisible()
+    }
     expect((await family.read()).rounds[0].raw_ideas).toEqual([])
   } finally {
     await context.setOffline(false)
   }
   await saved(page)
   await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  if (browserName === 'chromium') {
+    // Playwright may automatically accept a beforeunload dialog without a listener.
+    const dialogs: string[] = []
+    page.on('dialog', async (dialog) => {
+      dialogs.push(dialog.type())
+      await dialog.accept()
+    })
+    await Promise.all([
+      page.waitForEvent('close', { timeout: 7500 }),
+      page.close({ runBeforeUnload: true }),
+    ])
+    expect(dialogs).toEqual([])
+  }
   const f = await family.read()
   expect(f.rounds).toHaveLength(1)
   expect(f.rounds[0].raw_ideas.map((i) => i.text)).toEqual([words])

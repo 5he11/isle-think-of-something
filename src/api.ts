@@ -1,7 +1,8 @@
 import { roundSchema, type Family, type Round } from './domain/types'
 import type { AdventureState } from './adventure'
 
-let session = ''
+// Each unlock owns its requests. Keep the credential out of the React tree.
+let session: { token: string } | undefined
 
 // Signal the open parent view without exposing the session in a DOM event.
 const revoked = new Set<(renew: boolean) => void>()
@@ -22,12 +23,12 @@ export class ApiError extends Error {
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   if (!path.startsWith('/api/')) throw new Error('Invalid address')
   const post = body !== undefined
-  const parent = path.startsWith('/api/parent/') && path !== '/api/parent/login' ? session : ''
+  const parent = path.startsWith('/api/parent/') && path !== '/api/parent/login' ? session : undefined
   const res = await fetch(path, {
     method: post ? 'POST' : 'GET',
     headers: {
       ...(post ? { 'Content-Type': 'application/json' } : {}),
-      ...(parent ? { 'X-Parent': parent } : {}),
+      ...(parent ? { 'X-Parent': parent.token } : {}),
     },
     body: post ? JSON.stringify(body) : undefined,
     cache: 'no-store',
@@ -46,6 +47,10 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   if (!json) throw new ApiError(signIn ? 401 : res.status, 'Check your connection and family sign-in.')
   const data = (await res.json()) as { error?: string }
   if (!res.ok) throw new ApiError(res.status, data.error || 'Unable to save. Please retry.')
+  // A successful response can also arrive after sign-out. Never let it
+  // update the next parent's view or start another request on their behalf.
+  if (parent && parent !== session && path !== '/api/parent/logout')
+    throw new ApiError(403, 'This Parent Mode session has ended.')
   return data as T
 }
 export async function login(pin: string) {
@@ -58,18 +63,23 @@ export async function login(pin: string) {
   const deadline = start + validForMs
   if (!Number.isFinite(deadline) || deadline <= Date.now() || validForMs > 1800000)
     throw new ApiError(401, 'Please renew family sign-in.')
-  session = token
+  session = { token }
   return deadline
 }
 export function lock() {
   if (session) void api('/api/parent/logout', {}).catch(() => {})
-  session = ''
+  session = undefined
 }
 export async function loadFamily() {
-  const first = await api<Family & { more: boolean; snapshot: string }>('/api/parent/family?page=0')
+  const owner = session
+  const read = (page: number) => {
+    if (!owner || owner !== session) throw new ApiError(403, 'This Parent Mode session has ended.')
+    return api<Family & { more: boolean; snapshot: string }>('/api/parent/family?page=' + page)
+  }
+  const first = await read(0)
   let more = first.more
   for (let i = 1; more; i++) {
-    const next = await api<Family & { more: boolean; snapshot: string }>('/api/parent/family?page=' + i)
+    const next = await read(i)
     if (next.profile_id !== first.profile_id || next.snapshot !== first.snapshot)
       throw new Error('Profile changed. Please reopen Parent Mode.')
     first.rounds.push(...next.rounds)

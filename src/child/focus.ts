@@ -23,16 +23,44 @@ export function useRoundControls() {
   const controls = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const viewport = window.visualViewport
-    if (!viewport) return
+    const bar = controls.current
+    const main = bar?.closest('main')
+    if (!bar || !main) return
     const position = () => {
-      controls.current?.style.setProperty('--viewport-top', Math.max(0, viewport.offsetTop) + 'px')
+      bar.style.setProperty('--viewport-top', Math.max(0, viewport?.offsetTop ?? 0) + 'px')
+    }
+    // Browsers can leave a partially visible field under the sticky bar when
+    // tabbing backwards. Measure after native focus scrolling and wrapping.
+    let frame = 0
+    const reveal = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement
+        if (!field?.matches(':focus-visible') || !main.contains(field) || bar.contains(field)) return
+        const bounds = bar.getBoundingClientRect()
+        if (!bounds.height) return
+        const top = bounds.bottom + 10
+        const bottom = (viewport ? viewport.offsetTop + viewport.height : window.innerHeight) - 10
+        const box = field.getBoundingClientRect()
+        if (box.top < top || box.bottom > bottom) {
+          const delta = box.top < top || box.height > bottom - top ? box.top - top : box.bottom - bottom
+          window.scrollBy(0, delta)
+        }
+      })
+    }
+    const resize = () => {
+      position()
+      reveal()
     }
     position()
-    viewport.addEventListener('scroll', position)
-    viewport.addEventListener('resize', position)
+    main.addEventListener('focusin', reveal)
+    viewport?.addEventListener('scroll', position)
+    viewport?.addEventListener('resize', resize)
     return () => {
-      viewport.removeEventListener('scroll', position)
-      viewport.removeEventListener('resize', position)
+      cancelAnimationFrame(frame)
+      main.removeEventListener('focusin', reveal)
+      viewport?.removeEventListener('scroll', position)
+      viewport?.removeEventListener('resize', resize)
     }
   }, [])
   return controls
