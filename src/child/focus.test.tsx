@@ -56,7 +56,9 @@ it('T50 paging, choosing a prompt and closing Help keep focus on the relevant te
   expect(screen.getByRole('heading', { level: 1, description: /How much do you know/ })).toBe(heading())
   expect(screen.getByRole('img', { name: 'Story' })).toBeTruthy()
   await user.click(button('Help'))
-  expect(document.activeElement?.textContent).toContain('Who is in the story?')
+  expect(document.activeElement).toBe(
+    screen.getByRole('heading', { level: 2, name: /Who is in the story\?/ }),
+  )
   expect(button('Help').getAttribute('aria-expanded')).toBe('true')
   await user.tab()
   expect(document.activeElement).toBe(button('Close help'))
@@ -82,11 +84,15 @@ it('T50 clue navigation returns to the unchanged draft and the exit bar follows 
   viewport.dispatchEvent(new Event('scroll'))
   expect(bar.style.getPropertyValue('--viewport-top')).toBe('0px')
   await user.click(button('Help'))
-  expect(document.activeElement?.textContent).toContain('Who is in the story?')
+  expect(document.activeElement).toBe(
+    screen.getByRole('heading', { level: 2, name: /Who is in the story\?/ }),
+  )
   await user.tab()
   expect(document.activeElement).toBe(button('Next clue'))
   await user.keyboard('{Enter}')
-  expect(document.activeElement?.textContent).toContain('What do they want to do?')
+  expect(document.activeElement).toBe(
+    screen.getByRole('heading', { level: 2, name: /What do they want to do\?/ }),
+  )
   await user.tab()
   await user.tab()
   expect(document.activeElement).toBe(button('Back to ideas'))

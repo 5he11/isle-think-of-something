@@ -145,6 +145,10 @@
   justify-content: center;
   gap: 1rem;
 }
+.play-help h2,
+.play-cue h2 {
+  font: inherit;
+}
 .play-prompt {
   display: flex;
   gap: 0.6rem;

@@ -1,5 +1,9 @@
 import { fileURLToPath } from 'node:url'
-import { expect, test, type Page } from '@playwright/test'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium, expect, test, type Page } from '@playwright/test'
 import type { AxeResults } from 'axe-core'
 import { freshFamily } from './fixture'
 
@@ -106,4 +110,87 @@ test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape vie
   await inspect(page, 'Modes at double text size')
   await click('Stop')
   await inspect(page, 'Stopped at double text size')
+})
+
+test('T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ request, baseURL }) => {
+  await freshFamily(request, baseURL, { paper_enabled: true, reduced_motion: true })
+  const root = await mkdtemp(join(tmpdir(), 'isle-zoom-'))
+  try {
+    // Chromium stores page zoom as a power of 1.2. Use a throwaway profile
+    // and an unscaled screen to distinguish browser zoom from higher DPI.
+    const zoom = Math.log(2) / Math.log(1.2)
+    await mkdir(join(root, 'Default'))
+    await writeFile(
+      join(root, 'Default', 'Preferences'),
+      JSON.stringify({ partition: { default_zoom_level: { x: zoom } } }),
+    )
+    const context = await chromium.launchPersistentContext(root, {
+      executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
+      baseURL,
+      headless: true,
+      viewport: null,
+      args: ['--window-size=1280,840', '--force-device-scale-factor=1'],
+    })
+    try {
+      const p = await context.newPage()
+      const click = (name: string | RegExp) => button(p, name).click({ timeout: 7500 })
+      const stop = button(p, 'Stop')
+      const check = async (stage: string) => {
+        await p.evaluate(async () => {
+          await document.fonts.ready
+          window.scrollTo(0, document.documentElement.scrollHeight)
+        })
+        await expect(stop, stage).toBeInViewport({ ratio: 1 })
+        expect(
+          await stop.evaluate((b) => {
+            const r = b.getBoundingClientRect()
+            return {
+              width: document.documentElement.scrollWidth <= innerWidth + 1,
+              reachable: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+            }
+          }),
+          stage,
+        ).toEqual({ width: true, reachable: true })
+      }
+      await p.goto('/')
+      await expect(button(p, 'Start a visit')).toBeVisible()
+      expect(await p.evaluate(() => [innerWidth, devicePixelRatio])).toEqual([640, 2])
+      await check('Harbour')
+      for (const mode of ['Idea Basket', 'Story Portal', 'Change Lab']) {
+        await click('Start a visit')
+        await check('Mode selection')
+        await click(new RegExp('^' + mode))
+        if (mode === 'Idea Basket') await click(/^Story /)
+        await click('Draw a topic')
+        await check(mode + ' topic')
+        await click('Some')
+        if (mode !== 'Idea Basket') {
+          await click('An observer')
+          await click('Use this character')
+        }
+        await click('Need a clue')
+        await check(mode + ' clue')
+        await click('Back to ideas')
+        const idea = p.getByRole('textbox', { name: 'Idea', exact: true })
+        await expect(idea).toBeFocused()
+        await expect(idea).toBeInViewport()
+        await idea.fill('a striped sail')
+        await click('Add idea')
+        await click("I'm done for now")
+        await check(mode + ' choice')
+        await click('Surprise me')
+        await click('Finish without stretching')
+        await click('Yes, quiet time')
+        await check(mode + ' quiet writing')
+        await click('Stop')
+        await expect(p.getByRole('heading', { name: 'Stopped.' })).toBeFocused()
+        await expect(p.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
+        await click('Back to the island')
+      }
+    } finally {
+      await context.close()
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
 })

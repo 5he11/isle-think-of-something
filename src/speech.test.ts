@@ -64,3 +64,63 @@ it('An earlier local pack check cannot cancel a later session or revive speech a
   expect(receive).not.toHaveBeenCalled()
   expect(result.current.phase).toBe('idle')
 })
+
+it('An engine that ignores the local-only setting never starts recognition', async () => {
+  const start = vi.fn()
+  const abort = vi.fn()
+  class IgnoresLocal {
+    static available = vi.fn(async () => 'available')
+    get processLocally() {
+      return false
+    }
+    set processLocally(_flag: boolean) {}
+    start = start
+    abort = abort
+  }
+  vi.stubGlobal('SpeechRecognition', IgnoresLocal)
+  const receive = vi.fn()
+  const { result } = renderHook(() => useSpeech(true, receive))
+  await act(async () => result.current.listen())
+  expect(IgnoresLocal.available).toHaveBeenCalledWith({ langs: ['en-GB'], processLocally: true })
+  expect(start).not.toHaveBeenCalled()
+  expect(abort).toHaveBeenCalledOnce()
+  expect(result.current.phase).toBe('unavailable')
+  expect(receive).not.toHaveBeenCalled()
+})
+
+it('A successful speech check after Pause or Stop cannot open a microphone', async () => {
+  let finish!: (status: string) => void
+  const available = new Promise<string>((resolve) => {
+    finish = resolve
+  })
+  const start = vi.fn()
+  const abort = vi.fn()
+  class Waiting {
+    static available = vi.fn(() => available)
+    get processLocally() {
+      return true
+    }
+    set processLocally(_flag: boolean) {}
+    start = start
+    abort = abort
+  }
+  vi.stubGlobal('SpeechRecognition', Waiting)
+  const receive = vi.fn()
+  const { result, rerender } = renderHook((active) => useSpeech(active, receive), { initialProps: true })
+  let pending!: Promise<void>
+  act(() => {
+    pending = result.current.listen()
+  })
+  rerender(false)
+  await act(async () => {
+    finish('available')
+    await pending
+    await result.current.listen()
+  })
+  rerender(true)
+  expect(Waiting.available).toHaveBeenCalledOnce()
+  expect(start).not.toHaveBeenCalled()
+  expect(abort).toHaveBeenCalledOnce()
+  expect(result.current.phase).toBe('idle')
+  expect(receive).not.toHaveBeenCalled()
+})

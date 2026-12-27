@@ -1,0 +1,139 @@
+import { expect, test, type Page } from '@playwright/test'
+import type { Family, Game, Round } from '../src/domain/types'
+import { freshFamily, testPin } from './fixture'
+
+const idea = '  A paper bird on a green sail  '
+const firstNote = 'Synthetic note from the tablet'
+const revisedNote = 'Synthetic laptop update\nThe idea came before the reminder.'
+const staleNote = 'Unsaved tablet edit'
+const click = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' }).click()
+const observation = (page: Page) => page.getByRole('textbox', { name: 'Parent observation', exact: true })
+
+async function start(page: Page, probe = false) {
+  await click(page, 'Start a visit')
+  if (probe) await click(page, 'New Adventure')
+  await click(page, /^Idea Basket/)
+  await click(page, /^Story /)
+  await click(page, 'Draw a topic')
+  await click(page, 'Lots')
+}
+
+async function loadIsland(page: Page, reload = false) {
+  const loaded = page.waitForResponse('**/api/game')
+  if (reload) await page.reload()
+  else await page.goto('/')
+  const response = await loaded
+  expect(response.status()).toBe(200)
+  const game: Game = await response.json()
+  for (const privateText of [firstNote, revisedNote, staleNote, idea]) {
+    expect(JSON.stringify(game)).not.toContain(JSON.stringify(privateText))
+  }
+  await click(page, 'Explorer Book')
+  await expect(page.getByText('First Landing', { exact: true })).toBeVisible()
+  return game
+}
+
+async function review(page: Page, round: Round) {
+  await click(page, 'Parent Mode')
+  await page.getByLabel('Parent PIN', { exact: true }).fill(testPin)
+  const loaded = page.waitForResponse((r) => r.url().includes('/api/parent/family?'))
+  await click(page, 'Unlock')
+  const family: Family = await (await loaded).json()
+  const history = page.locator('.history button')
+  await expect(history).toHaveCount(2)
+  await history.filter({ hasText: round.prompt_text }).click()
+  await expect(page.getByRole('heading', { name: round.prompt_text, exact: true })).toBeVisible()
+  expect(await page.locator('ol .exact').first().textContent()).toBe(idea)
+  return family
+}
+
+async function saveNote(page: Page, text: string, status = 200) {
+  await observation(page).fill(text)
+  const response = page.waitForResponse('**/api/parent/observe')
+  await click(page, 'Save observations')
+  const result = await response
+  expect(result.status()).toBe(status)
+  if (status === 200) await expect(page.getByText('Observations saved.', { exact: true })).toBeVisible()
+  return result.request().postDataJSON().round as Round
+}
+
+test('C02 tablet and laptop share a saved island and history while a stale note cannot overwrite a newer edit', async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, { transfer_enabled: true })
+  // Browser.newPage creates its own context, so the two devices share no adult session or storage.
+  const tablet = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 820, height: 1180 } })
+  const laptop = await browser.newPage({ baseURL, hasTouch: false, viewport: { width: 1366, height: 820 } })
+  try {
+    await tablet.goto('/')
+    await start(tablet)
+    await tablet.getByLabel('Idea', { exact: true }).fill(idea)
+    await click(tablet, 'Add idea')
+    await click(tablet, "I'm done for now")
+    await click(tablet, 'Keep them all')
+    await click(tablet, 'Finish without stretching')
+    await click(tablet, 'Leaf')
+    // Record exposure to an unseen prompt even though the child skips it.
+    await start(tablet, true)
+    await click(tablet, 'Skip')
+    await expect(tablet.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
+    await click(tablet, 'Back to the harbour')
+
+    const initial = await family.read()
+    const [skipped, round] = initial.rounds
+    expect(skipped).toMatchObject({ stage: 'SKIPPED', training_or_probe: 'transfer_probe' })
+    expect(round).toMatchObject({ stage: 'CHILD_COMPLETE', training_or_probe: 'training' })
+    expect(initial.adventure.cosmetic_equipped.harbour_flag).toBe('leaf')
+    await review(tablet, round)
+    await saveNote(tablet, firstNote)
+    await expect(observation(tablet)).toHaveValue(firstNote)
+
+    const island = await loadIsland(laptop)
+    expect(island.profile_id).toBe(initial.profile_id)
+    expect(island.adventure?.cosmetic_equipped.harbour_flag).toBe('leaf')
+    expect(island.seen.slice().sort()).toEqual([round.prompt_id, skipped.prompt_id].sort())
+    const before = await review(laptop, round)
+    await expect(observation(laptop)).toHaveValue(firstNote)
+    await laptop.getByLabel('Adult content ideas given').fill('0')
+    await laptop.getByLabel('I assessed this observation').check()
+    const edit = await saveNote(laptop, revisedNote)
+    expect(edit.revision).toBe(before.rounds[1].revision)
+    const confirmed = await family.read()
+    expect(confirmed.rounds[1]).toMatchObject({
+      revision: edit.revision + 1,
+      parent_observation: revisedNote,
+      observation: { assessed: true },
+      assistance: { adult_content_ideas_given: 0 },
+      raw_ideas: round.raw_ideas,
+    })
+    expect(confirmed.rounds[0]).toEqual(skipped)
+    expect(confirmed.adventure).toEqual(initial.adventure)
+    expect(confirmed.events).toEqual(initial.events)
+
+    await expect(observation(tablet)).toHaveValue(firstNote)
+    const stale = await saveNote(tablet, staleNote, 409)
+    expect(stale.revision).toBe(edit.revision)
+    await expect(tablet.getByRole('alert')).toContainText('changed on another device')
+    await expect(observation(tablet)).toHaveValue(staleNote)
+    await expect(tablet.getByText('Observations saved.', { exact: true })).toHaveCount(0)
+    expect(await family.read()).toEqual(confirmed)
+
+    // Explicitly abandon the rejected draft. A full reload must lock Parent Mode on each device.
+    for (const device of [tablet, laptop]) {
+      const reloaded = await loadIsland(device, true)
+      expect(reloaded.adventure).toEqual(island.adventure)
+      expect(reloaded.seen.slice().sort()).toEqual(island.seen.slice().sort())
+      const history = await review(device, round)
+      expect(history.rounds).toEqual(confirmed.rounds)
+      expect(history.events).toEqual(confirmed.events)
+      await expect(observation(device)).toHaveValue(revisedNote)
+      await expect(device.getByLabel('Adult content ideas given')).toHaveValue('0')
+      await expect(device.getByLabel('I assessed this observation')).toBeChecked()
+    }
+  } finally {
+    await Promise.all([tablet.close(), laptop.close()])
+  }
+})

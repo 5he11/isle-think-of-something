@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { approvedPrompts, pressureWords } from '../content/prompts'
 import { categories, operators } from '../content/operators'
@@ -308,6 +308,7 @@ function localEngine(available = 'available') {
   const abort = vi.fn()
   class Engine {
     static available = vi.fn(async () => available)
+    static install = vi.fn()
     lang = ''
     get processLocally() {
       return this.local
@@ -319,7 +320,9 @@ function localEngine(available = 'available') {
     start = start
     abort = abort
     onresult: ((event: unknown) => void) | null = null
-    onerror: (() => void) | null = null
+    onerror: ((event: { error: string }) => void) | null = null
+    onend: (() => void) | null = null
+    onnomatch: (() => void) | null = null
     constructor() {
       sessions.push(this)
     }
@@ -334,13 +337,116 @@ it('no speech route on unsupported platforms', () => {
   start()
   expect(screen.queryByText('Speak on this device')).toBeNull()
 })
-it('no speech session when local language is missing, including if a download is possible', async () => {
-  const engine = localEngine('downloadable')
-  setup()
+it.each(['downloadable', 'downloading', 'unavailable'])(
+  'no speech session or download when local language is %s',
+  async (status) => {
+    const engine = localEngine(status)
+    setup()
+    start()
+    click('Speak on this device')
+    await screen.findByText(/Try typing/)
+    expect(engine.Engine.available).toHaveBeenCalledWith({ langs: ['en-GB'], processLocally: true })
+    expect(engine.Engine.install).not.toHaveBeenCalled()
+    expect(engine.start).not.toHaveBeenCalled()
+  },
+)
+it.each(['not-allowed', 'service-not-allowed', 'audio-capture', 'network'])(
+  'speech error %s leaves both typing and Parent Scribe available',
+  async (error) => {
+    const engine = localEngine()
+    const { last } = setup()
+    start()
+    await userEvent.click(screen.getByText('Speak on this device'))
+    const session = engine.sessions[0]
+    const end = session.onend
+    act(() => {
+      session.onerror?.({ error })
+      end?.()
+    })
+    expect(screen.getByText(/Try typing/)).toBeTruthy()
+    expect(screen.queryByText('Speak on this device')).toBeNull()
+    expect(last().raw_ideas).toEqual([])
+    type('boats')
+    click('Add idea')
+    type('scribe', 'Who is typing?')
+    type('boats with sails')
+    click('Confirm exact words')
+    expect(last().raw_ideas).toMatchObject([
+      { text: 'boats', provenance: 'child', input_mode: 'child_typing' },
+      { text: 'boats with sails', provenance: 'child', input_mode: 'parent_scribe_verbatim' },
+    ])
+    expect(engine.start).toHaveBeenCalledOnce()
+    expect(engine.abort).toHaveBeenCalledOnce()
+  },
+)
+it.each(['availability', 'start'])('a rejected speech %s check falls back safely', async (failure) => {
+  const engine = localEngine()
+  const blocked = new DOMException('Blocked', 'NotAllowedError')
+  if (failure === 'availability') engine.Engine.available.mockRejectedValueOnce(blocked)
+  else
+    engine.start.mockImplementationOnce(() => {
+      throw blocked
+    })
+  const { last } = setup()
   start()
   click('Speak on this device')
   await screen.findByText(/Try typing/)
-  expect(engine.start).not.toHaveBeenCalled()
+  expect(engine.start).toHaveBeenCalledTimes(failure === 'start' ? 1 : 0)
+  expect(engine.abort).toHaveBeenCalledOnce()
+  expect(engine.Engine.install).not.toHaveBeenCalled()
+  expect(last().raw_ideas).toEqual([])
+  expect((screen.getByLabelText('Idea') as HTMLTextAreaElement).readOnly).toBe(false)
+})
+it.each(['blank', 'no-speech', 'no-match', 'interim only', 'no result'])(
+  'missed speech (%s) allows an explicit retry without storing a fragment',
+  async (outcome) => {
+    const engine = localEngine()
+    const { last } = setup()
+    start()
+    const speak = () => userEvent.click(screen.getByText('Speak on this device'))
+    await speak()
+    const session = engine.sessions[0]
+    const end = session.onend
+    act(() => {
+      if (outcome === 'blank') session.onresult?.({ results: [{ isFinal: true, 0: { transcript: '  ' } }] })
+      if (outcome === 'no-speech') session.onerror?.({ error: 'no-speech' })
+      if (outcome === 'no-match') session.onnomatch?.()
+      if (outcome === 'interim only')
+        session.onresult?.({ results: [{ isFinal: false, 0: { transcript: 'unfinished' } }] })
+      end?.()
+    })
+    expect(screen.getByText(/didn’t catch that/)).toBeTruthy()
+    expect(screen.queryByText('Confirm spoken words')).toBeNull()
+    expect(last().raw_ideas).toEqual([])
+    expect(engine.start).toHaveBeenCalledOnce()
+    await speak()
+    expect(engine.Engine.available).toHaveBeenCalledTimes(2)
+    expect(engine.sessions[1].processLocally).toBe(true)
+    act(() => {
+      end?.()
+      engine.sessions[1].onresult?.({ results: [{ isFinal: true, 0: { transcript: 'boat' } }] })
+    })
+    expect(screen.queryByText(/didn’t catch that/)).toBeNull()
+    expect(last().raw_ideas).toEqual([])
+    click('Confirm spoken words')
+    expect(last().raw_idea_count).toBe(1)
+    expect(last().raw_ideas.map((idea) => idea.text)).toEqual(['boat', 'boat'])
+  },
+)
+it('typing after missed speech clears the message and saves only the typed idea', async () => {
+  const engine = localEngine()
+  const { last } = setup()
+  start()
+  await userEvent.click(screen.getByText('Speak on this device'))
+  act(() => engine.sessions[0].onend?.())
+  expect(screen.getByText(/didn’t catch that/)).toBeTruthy()
+  type('still  water')
+  expect(screen.queryByText(/didn’t catch that/)).toBeNull()
+  click('Add idea')
+  expect(last().raw_ideas).toMatchObject([
+    { text: 'still  water', provenance: 'child', input_mode: 'child_typing' },
+  ])
+  expect(engine.start).toHaveBeenCalledOnce()
 })
 it('no keystroke or transcript sent before confirmation, keeps raw and corrected speech distinct', async () => {
   const engine = localEngine()
@@ -438,10 +544,14 @@ it('speech cancellation, Stop and denial do not retain audio or submit text', as
   start()
   const speak = () => userEvent.click(screen.getByText('Speak on this device'))
   await speak()
+  const late = engine.sessions[0].onresult
   click('Cancel listening')
   expect(engine.abort).toHaveBeenCalledOnce()
   await speak()
-  engine.sessions[1].onerror?.()
+  act(() => late?.({ results: [{ isFinal: true, 0: { transcript: 'discarded' } }] }))
+  expect(screen.getByText('Cancel listening')).toBeTruthy()
+  expect(screen.queryByText('Confirm spoken words')).toBeNull()
+  engine.sessions[1].onerror?.({ error: 'not-allowed' })
   await screen.findByText(/Try typing/)
   expect(last().raw_ideas).toEqual([])
   unmount()

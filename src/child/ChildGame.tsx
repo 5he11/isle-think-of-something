@@ -90,8 +90,8 @@ export function ChildGame({
   const controls = useRoundControls()
   const heading = useRef<HTMLHeadingElement>(null)
   const helpButton = useRef<HTMLButtonElement>(null)
-  const hintText = useRef<HTMLParagraphElement>(null)
-  const helpMessage = useRef<HTMLParagraphElement>(null)
+  const hintText = useRef<HTMLHeadingElement>(null)
+  const helpMessage = useRef<HTMLHeadingElement>(null)
   const focusInstruction = useRef(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const stage = round?.stage ?? stageBefore
@@ -431,9 +431,9 @@ export function ChildGame({
             if (event.key === 'Escape') closeHelp()
           }}
         >
-          <p ref={helpMessage} tabIndex={-1} aria-describedby={firstHelp ? 'play-first-help' : undefined}>
+          <h2 ref={helpMessage} tabIndex={-1} aria-describedby={firstHelp ? 'play-first-help' : undefined}>
             {helpText()}
-          </p>
+          </h2>
           {firstHelp && <p id="play-first-help">{copy.help.firstClue}</p>}
           <button aria-label={copy.help.close} onClick={closeHelp}>
             <X />
@@ -586,14 +586,14 @@ export function ChildGame({
                   )}
                   {showingCue && cue && (
                     <div className="play-cue" id="play-clue">
-                      <p
+                      <h2
                         ref={hintText}
                         tabIndex={-1}
                         aria-describedby={firstClue ? 'play-first-clue' : undefined}
                       >
                         {cue.cue_level === 1 && <GenreIcon aria-hidden />}
                         {currentClue(round)}
-                      </p>
+                      </h2>
                       {firstClue && <p id="play-first-clue">{copy.help.firstClue}</p>}
                       <div className="row">
                         <button onClick={() => hint((step + 1) % operators[genre].steps.length)}>
@@ -655,7 +655,7 @@ export function ChildGame({
                       {speech.available &&
                         source === 'typing' &&
                         !speech.raw &&
-                        speech.phase === 'idle' && (
+                        (speech.phase === 'idle' || speech.phase === 'missed') && (
                           <button
                             className="play-speak"
                             type="button"
@@ -674,49 +674,52 @@ export function ChildGame({
                       aria-describedby="play-idea-hint"
                       value={draft}
                       ref={field}
-                      onChange={(event) => changeDraft(event.target.value)}
+                      onChange={(event) => {
+                        if (speech.phase === 'missed') speech.clear()
+                        changeDraft(event.target.value)
+                      }}
                       spellCheck={false}
                       autoCorrect="off"
                       autoCapitalize="none"
                       autoComplete="off"
                     />
-                    {speech.available &&
-                      source === 'typing' &&
-                      (speech.raw || listening || speech.phase === 'unavailable') && (
-                        <div className="row" role="status">
-                          {speech.raw ? (
-                            <>
-                              <span>{speechConfirmation(speech.raw)}</span>
-                              {draft.trim() && draft !== speech.raw && (
-                                <label className="row">
-                                  <input
-                                    type="checkbox"
-                                    style={{ width: 26 }}
-                                    checked={parentCorrected}
-                                    onChange={(event) => setParentCorrected(event.target.checked)}
-                                  />
-                                  {copy.speech.parentCorrection}
-                                </label>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  speech.clear()
-                                  changeDraft('')
-                                }}
-                              >
-                                {copy.speech.clear}
-                              </button>
-                            </>
-                          ) : listening ? (
-                            <button type="button" onClick={speech.clear}>
-                              {copy.speech.cancel}
+                    {speech.available && source === 'typing' && (speech.raw || speech.phase !== 'idle') && (
+                      <div className="row" role="status">
+                        {speech.raw ? (
+                          <>
+                            <span>{speechConfirmation(speech.raw)}</span>
+                            {draft.trim() && draft !== speech.raw && (
+                              <label className="row">
+                                <input
+                                  type="checkbox"
+                                  style={{ width: 26 }}
+                                  checked={parentCorrected}
+                                  onChange={(event) => setParentCorrected(event.target.checked)}
+                                />
+                                {copy.speech.parentCorrection}
+                              </label>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                speech.clear()
+                                changeDraft('')
+                              }}
+                            >
+                              {copy.speech.clear}
                             </button>
-                          ) : speech.phase === 'unavailable' ? (
-                            <span>{copy.speech.fallback}</span>
-                          ) : null}
-                        </div>
-                      )}
+                          </>
+                        ) : listening ? (
+                          <button type="button" onClick={speech.clear}>
+                            {copy.speech.cancel}
+                          </button>
+                        ) : (
+                          <span>
+                            {speech.phase === 'missed' ? copy.speech.missed : copy.speech.fallback}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <div className="row">
                       <button type="submit" className="primary" disabled={!draft.trim()}>
                         <Plus />

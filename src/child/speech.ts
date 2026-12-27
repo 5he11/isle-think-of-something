@@ -6,7 +6,8 @@ interface LocalSession {
   processLocally: boolean
   lang: string
   onend: (() => void) | null
-  onerror: (() => void) | null
+  onnomatch: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
   onresult:
     ((event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null
   start(): void
@@ -22,20 +23,22 @@ function engine(): LocalEngine | undefined {
     webkitSpeechRecognition?: LocalEngine
   }
   const recogniser = browser.SpeechRecognition ?? browser.webkitSpeechRecognition
-  return recogniser?.available && recogniser.prototype && 'processLocally' in recogniser.prototype
+  return typeof recogniser?.available === 'function' &&
+    recogniser.prototype &&
+    'processLocally' in recogniser.prototype
     ? recogniser
     : undefined
 }
 
 export function useSpeech(active: boolean, receive: (text: string) => void) {
-  const [phase, setPhase] = useState<'idle' | 'listening' | 'unavailable'>('idle')
+  const [phase, setPhase] = useState<'idle' | 'listening' | 'missed' | 'unavailable'>('idle')
   const [raw, setRaw] = useState('')
   const current = useRef<LocalSession | null>(null)
   function release() {
     const session = current.current
     current.current = null
     if (session) {
-      session.onend = session.onerror = session.onresult = null
+      session.onend = session.onnomatch = session.onerror = session.onresult = null
       try {
         session.abort()
       } catch {
@@ -56,8 +59,9 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
     return release
   }, [active])
   async function listen() {
+    if (!active || current.current || raw) return
     const Engine = engine()
-    if (!Engine?.available || !('processLocally' in Engine.prototype) || current.current) {
+    if (!Engine?.available) {
       setPhase('unavailable')
       return
     }
@@ -70,28 +74,28 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
       const ready = await Engine.available({ langs: [lang], processLocally: true })
       if (current.current !== session) return
       if (ready !== 'available') throw new Error()
+      session.lang = lang
       session.processLocally = true
       if (session.processLocally !== true) throw new Error()
-      session.lang = lang
+      // Silence and missed words allow another explicit attempt. A blocked
+      // recogniser or microphone should leave the other input routes open.
+      function finish(next: 'missed' | 'unavailable') {
+        if (current.current !== session) return
+        release()
+        setPhase(next)
+      }
       session.onresult = (event) => {
         const result = event.results[0]
         if (current.current !== session || !result?.isFinal) return
-        const transcript = result[0].transcript
+        const transcript = result[0]?.transcript
+        if (!transcript?.trim()) return finish('missed')
         release()
         setPhase('idle')
-        if (transcript.trim()) {
-          setRaw(transcript)
-          receive(transcript)
-        }
+        setRaw(transcript)
+        receive(transcript)
       }
-      session.onerror = () => {
-        if (current.current !== session) return
-        release()
-        setPhase('unavailable')
-      }
-      session.onend = () => {
-        if (current.current === session) clear()
-      }
+      session.onerror = (event) => finish(event?.error === 'no-speech' ? 'missed' : 'unavailable')
+      session.onnomatch = session.onend = () => finish('missed')
       session.start()
     } catch {
       // A late capability check for a cancelled session cannot stop a new one.

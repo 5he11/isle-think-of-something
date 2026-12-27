@@ -194,6 +194,7 @@ export const childCopy = {
     speak: 'Speak on this device',
     clear: 'Clear these words',
     cancel: 'Cancel listening',
+    missed: 'I didn’t catch that. You can speak again or type.',
     fallback: 'Try typing or ask a parent to write for you.',
     confirm: 'Confirm spoken words',
     parentCorrection: 'A parent corrected these words',
