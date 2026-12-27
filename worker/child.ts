@@ -209,14 +209,9 @@ function result(p: Profile, r: Round, revision: number) {
   )
   return { revision, adventure: visible(p), offer, badge }
 }
-async function acknowledgement(store: Store, profile: string, roundId: string, requestId: string) {
-  const revision = await store
-    .query('SELECT revision FROM checkpoints WHERE id=? AND round_id=?', requestId, roundId)
-    .first<number>('revision')
-  if (revision == null) return null
-  const [current, saved] = await Promise.all([store.profile(), store.round(profile, roundId)])
-  conflict(current?.id === profile && saved)
-  return result(current, saved, revision)
+async function acknowledgement(store: Store, expected: Profile, roundId: string, requestId: string) {
+  const saved = await store.receipt(expected, roundId, requestId)
+  return saved && result(saved.profile, saved.round, saved.revision)
 }
 async function validateTopic(store: Store, p: Profile, r: Round) {
   const builtin = p.settings.bank_reviewed
@@ -249,14 +244,17 @@ export async function reserve(store: Store, p: Profile, data: unknown) {
     r.profile_id === p.id && r.training_or_probe === 'transfer_probe' && !r.actions.length && !r.revision,
   )
   if (cancel) {
-    await store
-      .query(
-        'DELETE FROM probe_reservations WHERE profile=? AND prompt=? AND round_id=?',
-        p.id,
-        r.prompt_id,
-        r.round_id,
-      )
-      .run()
+    const owner = await reservation(store, p, r.prompt_id)
+    if (owner === r.round_id)
+      await store.run(p, [
+        store.query(
+          'DELETE FROM probe_reservations WHERE profile=? AND prompt=? AND round_id=?',
+          p.id,
+          r.prompt_id,
+          r.round_id,
+        ),
+      ])
+    else await store.same(p)
     return { ok: true }
   }
   await validateTopic(store, p, r)
@@ -264,8 +262,10 @@ export async function reserve(store: Store, p: Profile, data: unknown) {
     !(await store.query('SELECT 1 FROM exposure WHERE profile=? AND prompt=?', p.id, r.prompt_id).first()),
   )
   const owner = await reservation(store, p, r.prompt_id)
-  if (owner) conflict(owner === r.round_id)
-  else
+  if (owner) {
+    conflict(owner === r.round_id)
+    await store.same(p)
+  } else
     await store.run(p, [
       store.query('INSERT INTO probe_reservations VALUES(?,?,?)', p.id, r.prompt_id, r.round_id),
     ])
@@ -276,7 +276,7 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
   requireThat(p.id === r.profile_id, 409, 'Profile changed. Please check the saved copy.')
   const old = await store.round(p.id, r.round_id)
   if (old) {
-    const replay = await acknowledgement(store, p.id, r.round_id, request_id)
+    const replay = await acknowledgement(store, p, r.round_id, request_id)
     if (replay) return replay
   }
   conflict((old?.revision ?? 0) === r.revision)
@@ -310,7 +310,7 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
       .query('SELECT 1 FROM exposure WHERE profile=? AND prompt=?', p.id, r.prompt_id)
       .first())
     if (r.training_or_probe === 'transfer_probe' && r.prompt_seen_before) {
-      const replay = await acknowledgement(store, p.id, r.round_id, request_id)
+      const replay = await acknowledgement(store, p, r.round_id, request_id)
       if (replay) return replay
       conflict(false)
     }
@@ -373,7 +373,7 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
   } catch (error) {
     if (!(error instanceof Failure && error.status === 409)) throw error
     // Another instance may have just committed this identical request.
-    const replay = await acknowledgement(store, p.id, r.round_id, request_id)
+    const replay = await acknowledgement(store, p, r.round_id, request_id)
     if (replay) return replay
     throw error
   }

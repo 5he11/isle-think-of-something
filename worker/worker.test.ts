@@ -1334,3 +1334,51 @@ it('C02 C05 a restore between the observation read and batch commit rejects the 
     guard.mockRestore()
   }
 })
+
+it('C02 C03 C05 a checkpoint replay can acknowledge only its own restore generation', async () => {
+  const round = visit()
+  await save(round)
+  const backup = await call<Family>('parent/backup')
+  const id = crypto.randomUUID()
+  const pending = structuredClone(backup.rounds[0])
+  pending.actions.push('idea_added')
+  pending.raw_ideas.push({
+    idea_id: crypto.randomUUID(),
+    created_order: 2,
+    provenance: 'child',
+    text: 'old paper sail',
+  })
+  await save(pending, id)
+  const store = new Store(db)
+  const original = (await store.profile())!
+  const receipt = await store.receipt(original, round.round_id, id)
+  expect(receipt?.revision).toBe(pending.revision + 1)
+
+  // A restore wins just as an offline tab retries a lost acknowledgement.
+  // Receipt IDs are omitted from backups; the older copy has no second idea.
+  const read = Store.prototype.receipt
+  const pause = vi.spyOn(Store.prototype, 'receipt').mockImplementationOnce(async function (
+    this: Store,
+    ...args
+  ) {
+    await restoreFile(backup)
+    return read.apply(this, args)
+  })
+  try {
+    expect((await request('checkpoint', { round: pending, request_id: id })).status).toBe(409)
+    expect(await call('parent/backup')).toEqual(backup)
+  } finally {
+    pause.mockRestore()
+  }
+
+  // Even if the replacement processes the very same id, its receipt does
+  // not belong to the previously captured profile.
+  const current = (await store.profile())!
+  const { restore_id } = await family()
+  const currentJob = { round: backup.rounds[0], request_id: id, restore_id }
+  const ack = await call('checkpoint', currentJob)
+  await expect(store.receipt(original, round.round_id, id)).rejects.toMatchObject({ status: 409 })
+  expect((await store.receipt(current, round.round_id, id))?.revision).toBe(receipt?.revision)
+  expect(await call('checkpoint', currentJob)).toEqual(ack)
+  expect((await family()).rounds[0].raw_ideas).toEqual(backup.rounds[0].raw_ideas)
+})
