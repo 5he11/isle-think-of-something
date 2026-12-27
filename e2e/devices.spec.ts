@@ -1,6 +1,21 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test as base, webkit, type Browser, type Page } from '@playwright/test'
 import type { Family, Game, Round } from '../src/domain/types'
 import { freshFamily, testPin } from './fixture'
+
+// Use independent contexts in each project by default. For a cross-browser
+// handoff, keep the project's desktop browser and launch WebKit for touch.
+const test = base.extend<{ tabletBrowser: Browser }>({
+  tabletBrowser: async ({ browser }, use) => {
+    if (process.env.ISLE_WEBKIT_TABLET !== '1') return use(browser)
+    // Playwright otherwise inherits the desktop project's executable path.
+    const touch = await webkit.launch({ executablePath: webkit.executablePath() })
+    try {
+      await use(touch)
+    } finally {
+      await touch.close()
+    }
+  },
+})
 
 const idea = '  A paper bird on a green sail  '
 const firstNote = 'Synthetic note from the tablet'
@@ -60,17 +75,28 @@ async function saveNote(page: Page, text: string, status = 200) {
 
 test('C02 tablet and laptop share a saved island and history while a stale note cannot overwrite a newer edit', async ({
   browser,
+  tabletBrowser,
   request,
   baseURL,
 }) => {
   const family = await freshFamily(request, baseURL, { transfer_enabled: true })
   // Browser.newPage creates its own context, so the two devices share no adult session or storage.
-  const tablet = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 820, height: 1180 } })
+  const tablet = await tabletBrowser.newPage({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 820, height: 1180 },
+  })
   const laptop = await browser.newPage({ baseURL, hasTouch: false, viewport: { width: 1366, height: 820 } })
   try {
     await tablet.goto('/')
     await start(tablet)
-    await tablet.getByLabel('Idea', { exact: true }).fill(idea)
+    const input = tablet.getByLabel('Idea', { exact: true })
+    await expect(input).toBeVisible()
+    await expect(tablet.getByRole('heading', { level: 1 })).toBeFocused()
+    await input.tap()
+    await expect(input).toBeFocused()
+    await tablet.keyboard.insertText(idea)
+    await expect(input).toHaveValue(idea)
     await click(tablet, 'Add idea')
     await click(tablet, "I'm done for now")
     await click(tablet, 'Keep them all')
@@ -152,12 +178,17 @@ test('C02 tablet and laptop share a saved island and history while a stale note 
 
 test('C02 stale Settings and Prompts cannot undo a timing or topic withdrawal', async ({
   browser,
+  tabletBrowser,
   request,
   baseURL,
 }) => {
   const family = await freshFamily(request, baseURL, { timing_enabled: true, bank_reviewed: true })
   const initial = (await family.read()).settings
-  const tablet = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 820, height: 1180 } })
+  const tablet = await tabletBrowser.newPage({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 820, height: 1180 },
+  })
   const laptop = await browser.newPage({ baseURL, hasTouch: false, viewport: { width: 1366, height: 820 } })
   const timing = (p: Page) => p.getByLabel(/Record passive timing/)
   const approval = (p: Page) => p.getByLabel(/reviewed and approve all 300/)

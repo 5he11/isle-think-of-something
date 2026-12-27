@@ -1,13 +1,11 @@
-import { fileURLToPath } from 'node:url'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { chromiumExecutable } from './chromium'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, expect, test, type Page } from '@playwright/test'
-import type { AxeResults } from 'axe-core'
+import { axe, inspectLayout } from './layout'
 import { freshFamily } from './fixture'
 
-const axe = fileURLToPath(import.meta.resolve('axe-core/axe.min.js'))
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
 // The time in this synthetic idea belongs to the child, including when it
@@ -48,28 +46,6 @@ async function timerCheck(page: Page) {
       .filter((label) => timingDisclosures.some((pattern) => pattern.test(label)))
     expect.soft(leaked, step).toEqual([])
   }
-}
-
-// Axe is a test-only dependency. No script or external resource is added to the deployed Worker.
-async function inspectLayout(page: Page, step: string) {
-  const findings = await page.evaluate(async () => {
-    await document.fonts.ready
-    const scanner = window as unknown as {
-      axe: { run: (root: Document, options: unknown) => Promise<AxeResults> }
-    }
-    const result = await scanner.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-    })
-    const small = [...document.querySelectorAll('button')].filter(
-      (b) => b.getClientRects().length && (b.offsetWidth < 40 || b.offsetHeight < 40),
-    )
-    return {
-      overflow: document.documentElement.scrollWidth > innerWidth + 1,
-      small: small.map((b) => b.textContent),
-      violations: result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-    }
-  })
-  expect.soft(findings, step).toEqual({ overflow: false, small: [], violations: [] })
 }
 
 test('T04 T50 T51 child screens fit narrow, large-text, tablet and landscape views', async ({
@@ -219,7 +195,10 @@ test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ 
         await click('Start a visit')
         await check('Mode selection')
         await click(new RegExp('^' + mode))
-        if (mode === 'Idea Basket') await click(/^Story /)
+        if (mode === 'Idea Basket') {
+          await check('Genre selection')
+          await click(/^Story /)
+        }
         await click('Draw a topic')
         await check(mode + ' topic')
         await click('Some')
@@ -246,6 +225,24 @@ test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ 
         await expect(p.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
         await click('Back to the island')
       }
+      // Three visits unlock both pools. Cover the longer option at 200%
+      // and verify the sticky exit bar leaves keyboard choices usable.
+      await click('Decorate')
+      await click('Garden path')
+      await check('Garden path choices')
+      const path = button(p, 'Wooden boards')
+      await p.keyboard.press('Tab')
+      await expect(button(p, 'Stone circles')).toBeFocused()
+      await p.keyboard.press('Tab')
+      await expect(path).toBeFocused()
+      await expect(path).toBeInViewport({ ratio: 1 })
+      await p.keyboard.press('Enter')
+      await click('Decorate')
+      await expect(button(p, 'Garden path · Wooden boards')).toBeVisible()
+      await click('Flag symbol')
+      await check('Flag choices')
+      await stop.press('Enter')
+      await expect(p.getByRole('heading', { name: 'Stopped.' })).toBeFocused()
     } finally {
       await context.close()
     }

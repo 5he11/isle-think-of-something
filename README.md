@@ -31,11 +31,12 @@ Open the local address Vite prints. Select **Parent setup**, use the example PIN
 npm run check
 npm test
 npm run build
+npm run verify:access
 npx playwright install --with-deps chromium firefox webkit
 npm run e2e
 ```
 
-Run the build before browser tests. Playwright starts the built Worker on loopback port 4216 with a new D1 directory per invocation. The scripted reset applies only to that test server. See the [T01–T65 and C01–C06 evidence index](docs/acceptance.md) for test files and the real-device checks still required.
+Run the build before both verification steps. The [signed-session check](docs/acceptance.md#signed-sessions-in-the-compiled-worker) generates temporary identities and tests the compiled Worker with a disposable D1 database. It needs no Cloudflare credentials. Playwright starts the built Worker on loopback port 4216 with a new D1 directory per invocation. The scripted reset applies only to that test server. See the [T01–T65 and C01–C06 evidence index](docs/acceptance.md) for test files and the real-device checks still required.
 
 To review topics on paper, run `npm run review:prompts`. Open the resulting `scripts/prompt-review.local.html` offline and print the sheets you need. The [guide](docs/prompts.md#print-a-private-checklist) explains the three pools and how to keep the reserved topics private.
 

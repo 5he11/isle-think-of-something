@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Harbour, Decoration } from './Harbour'
 import { App } from './App'
 import { initialAdventure } from './adventure'
@@ -81,6 +82,26 @@ it('T23 T53 every decoration offers at most three options and a quiet exit', () 
     expect(home).toHaveBeenCalledOnce()
     click('Stop')
     expect(stop).toHaveBeenCalledOnce()
+    unmount()
+  }
+})
+it.each(catalogue.pools)('T50 $name options have accessible names and work by keyboard', async (pool) => {
+  const user = userEvent.setup()
+  const tabOrder = ['Skip', 'Stop']
+  // A successful choice leaves this screen. Start a fresh offer for each option.
+  for (const option of pool.options) {
+    const apply = vi.fn().mockResolvedValue(undefined)
+    const { unmount } = render(
+      <Decoration pool={pool.id} firstShow stop={vi.fn()} home={vi.fn()} apply={apply} />,
+    )
+    expect(screen.getByRole('heading', { name: pool.name })).toBeTruthy()
+    tabOrder.push(option.name)
+    for (const name of tabOrder) {
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name }))
+    }
+    await user.keyboard('{Enter}')
+    expect(apply.mock.calls).toEqual([[option.id]])
     unmount()
   }
 })

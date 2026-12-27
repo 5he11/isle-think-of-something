@@ -222,7 +222,7 @@ export function Reports({
   return (
     <>
       <section className="card stack">
-        <h2>
+        <h2 tabIndex={-1}>
           {panel} · {pseudonym}
         </h2>
         <details className="no-print filters" open={comparing}>
@@ -314,7 +314,7 @@ export function Reports({
           )}
           <div className="history no-print">
             {p.rounds.map((r) => (
-              <button key={r.round_id} onClick={() => open(r.round_id)}>
+              <button key={r.round_id} data-round-id={r.round_id} onClick={() => open(r.round_id)}>
                 <small>
                   {r.local_date} · {human(r.training_or_probe)} · {human(r.stage)}
                 </small>

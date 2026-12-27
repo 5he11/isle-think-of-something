@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Family, Round, Settings } from '../domain/types'
 import { api } from '../api'
 import {
@@ -85,23 +85,50 @@ export function Count({
   label,
   value,
   set,
+  range,
 }: {
   label: string
   value: number | null
   set: (value: number | null) => void
+  range?: [number, number]
 }) {
+  const id = useId()
+  // Keep invalid drafts out of the record, including the settings preview.
+  const [invalid, setInvalid] = useState<string>()
+  const message = range
+    ? `Enter a whole number from ${range[0]} to ${range[1]}.`
+    : 'Enter a whole number of zero or more, or leave this blank if unobserved.'
   return (
-    <label>
-      {label}
-      <input
-        type="number"
-        min={0}
-        step={1}
-        placeholder="Unobserved"
-        value={value ?? ''}
-        onChange={(e) => set(!e.target.value ? null : e.target.valueAsNumber)}
-      />
-    </label>
+    <div>
+      <label>
+        {label}
+        <input
+          type="number"
+          placeholder={range ? undefined : 'Unobserved'}
+          min={range?.[0] ?? 0}
+          max={range?.[1] ?? Number.MAX_SAFE_INTEGER}
+          step={1}
+          required={!!range}
+          value={invalid ?? value ?? ''}
+          aria-invalid={invalid !== undefined}
+          aria-describedby={invalid !== undefined ? id : undefined}
+          // A partial number such as "-" has the same value as an empty
+          // field. Observe input events even when React sees no value change.
+          onInput={({ currentTarget: field }) => {
+            if (!field.validity.valid || (field.value && !Number.isSafeInteger(field.valueAsNumber))) {
+              return setInvalid(field.value)
+            }
+            setInvalid(undefined)
+            set(field.value === '' ? null : field.valueAsNumber)
+          }}
+        />
+      </label>
+      {invalid !== undefined && (
+        <p id={id} role="alert">
+          {message}
+        </p>
+      )}
+    </div>
   )
 }
 export function Note({
@@ -124,17 +151,31 @@ export function Action({
   children,
   job,
   disabled,
+  validateCounts,
   success = 'Saved.',
   danger = false,
 }: {
   children: ReactNode
   job: () => Promise<void>
   disabled?: boolean
+  validateCounts?: boolean
   success?: string
   danger?: boolean
 }) {
   const [state, setState] = useState({ busy: false, message: '', error: false })
-  async function act() {
+  async function act(event: React.MouseEvent<HTMLButtonElement>) {
+    if (validateCounts) {
+      const field = event.currentTarget
+        .closest('section')
+        ?.querySelector<HTMLInputElement>('input[type=number][aria-invalid=true]')
+      if (field) {
+        const details = field.closest('details')
+        if (details) details.open = true
+        field.focus()
+        setState({ busy: false, message: '', error: false })
+        return
+      }
+    }
     setState({ busy: true, error: false, message: '' })
     try {
       await job()

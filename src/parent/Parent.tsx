@@ -1,5 +1,5 @@
 import { Snapshots } from './Snapshots'
-import { useRef, useState, lazy, Suspense } from 'react'
+import { useLayoutEffect, useRef, useState, lazy, Suspense } from 'react'
 import {
   BookOpen,
   ChartColumn,
@@ -41,6 +41,18 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
   const [id, select] = useState('')
   const [confirmed, setConfirmed] = useState('')
   const round = family.rounds.find((r) => r.round_id === id)
+  const tools = useRef<HTMLElement>(null)
+  const lastReview = useRef<string | undefined>(undefined)
+  const reviewing = tab === 'Rounds' ? round?.round_id : undefined
+  useLayoutEffect(() => {
+    const previous = lastReview.current
+    lastReview.current = reviewing
+    if (!previous || reviewing || tab !== 'Rounds' || !tools.current) return
+    // The history buttons remount after review. A deleted round has no button to return to.
+    const entry = tools.current.querySelector<HTMLButtonElement>(`button[data-round-id="${previous}"]`)
+    const target = entry ?? tools.current.querySelector('h2')
+    target?.focus()
+  }, [reviewing, tab])
   const props = { family, reload }
   const open = (id: string) => {
     setConfirmed('')
@@ -49,7 +61,7 @@ export function Parent({ family, reload, exit }: Props & { exit: () => void }) {
     window.scrollTo(0, 0)
   }
   return (
-    <main className="parent stack">
+    <main className="parent stack" ref={tools}>
       <header className="row">
         <h1>Parent Mode</h1>
         <button onClick={exit}>
@@ -181,6 +193,7 @@ function Preferences({ family, reload }: Props) {
         {toggle('paper_enabled', 'Offer writing on paper after selection')}
         <Count
           label="Topic access difficulties before increasing support (2–20)"
+          range={[2, 20]}
           value={s.inaccessible_threshold}
           set={(v) => set({ ...s, inaccessible_threshold: v ?? 2 })}
         />
@@ -222,7 +235,7 @@ function Preferences({ family, reload }: Props) {
             )
           })}
         </div>
-        <Action disabled={!s.pseudonym.trim()} job={() => saveSettings({ settings: s })}>
+        <Action validateCounts disabled={!s.pseudonym.trim()} job={() => saveSettings({ settings: s })}>
           Save all settings
         </Action>
       </section>

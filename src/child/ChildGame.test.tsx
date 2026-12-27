@@ -113,6 +113,7 @@ it('T03 T30 T36 T37: verbatim mixed provenance, skips adult and unconfirmed frag
 it('T52: pages through at most three, can change or keep all, optional stretch and paper', () => {
   const { last, finish } = setup({ settings: { ...defaultSettings, paper_enabled: true } })
   start('Opinion')
+  expect(screen.getByRole('img', { name: 'Opinion' })).toBeTruthy()
   for (const text of ['apple', 'sky', 'hello', 'flower']) {
     type(text)
     click(/^Add( another)? idea$/)
@@ -216,6 +217,7 @@ it('T50: keyboard enters a description, help and early exit without a pointer', 
   await press(/^Idea Basket/)
   await press(/^Description/)
   await press(/^Draw a topic/)
+  expect(screen.getByRole('img', { name: 'Description' })).toBeTruthy()
   await press(/^Some$/)
   await press(/^I need information first/)
   expect(last().actions).toEqual(['information_needed'])

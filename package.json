@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "verify:access": "node scripts/verify-access.mjs",
     "migrate": "wrangler d1 migrations apply DB --local",
     "deploy": "npm run build && wrangler deploy"
   },

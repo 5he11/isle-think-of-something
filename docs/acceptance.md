@@ -4,7 +4,11 @@ This is the evidence index for [release issue #40](https://github.com/5he11/isle
 
 ## Verification results
 
-The 0.1.0 build uses a previously verified lockfile and passed local D1 migrations, TypeScript and Vite with Node.js 24.22.3. The save and recovery update passed all 172 Vitest tests in 15 files and 15 targeted Playwright runs. Chromium, Firefox and WebKit each passed five scenarios on Linux against isolated local Workers and D1 databases. See [saving after an interruption or restore](#saving-after-an-interruption-or-restore) for the browser checks.
+The 0.1.0 build uses a previously verified lockfile and passed local D1 migrations, TypeScript and Vite with Node.js 24.22.3. The earlier save and recovery update passed all 172 Vitest tests in 15 files and 15 targeted Playwright runs. Chromium, Firefox and WebKit each passed five scenarios on Linux against isolated local Workers and D1 databases. See [saving after an interruption or restore](#saving-after-an-interruption-or-restore) for the browser checks.
+
+The Parent Mode revision passed all 189 Vitest tests in 15 files and 31 local requests to the [compiled Worker](#signed-sessions-in-the-compiled-worker). All 69 browser cases in 12 files passed on Linux. Chromium 156.0.8078.79 ran 25, Firefox 162.0.1 ran 22 and WebKit 27.2 ran 22. The runs used separate local Workers and synthetic profiles. A parallel launch initially collided on the inspector port, and the six PIN cases refused the second test address. They ran successfully on their required loopback port 4216. Each browser case counts once. The regular single-server command below avoids both setup problems.
+
+The T01–T65 rows match the 27 implementation owners listed in #40. Each of those issues includes the assigned IDs and links to test evidence. All 71 rows, including C01–C06, link to at least one test source referencing the ID. The remaining physical and live checks are listed below.
 
 The earlier speech and focus update passed 19 targeted Playwright runs. These covered keyboard speech review with simulated words in five Linux browsers, keyboard focus and touch in Chromium, Firefox and WebKit, and the 147 accessibility inspections and 200% zoom in Chromium.
 
@@ -20,7 +24,25 @@ The [child language review](copy.md) checks wording on rendered screens, with un
 
 The cloud table distinguishes the local suite, the private deployment and the remaining device checks. Separately, an adult confirmed reviewing and approving all 300 built-in topics in Parent Mode for [#15](https://github.com/5he11/isle-think-of-something/issues/15). New profiles still start with the bank disabled. The automated suite excludes real Access renewal, physical devices, human usability checks and production workloads.
 
+### Parent keyboard and count checks
+
+In the [Parent Mode browser test][parent-access] a parent opens a round, groups two ideas, checks the accessible descriptions and undoes the group. Keyboard focus follows the heading, grouping controls, confirmation and original history entry. [Component checks][parent] cover exact duplicates, multiple groups and deletion. A deleted entry returns focus to the history heading.
+
+Negative and fractional observations block the save and move focus to the field, including inside collapsed paper details. The test checks that no request was sent, corrects the entry and reads back an observed zero separately from an unobserved value. It also checks the required support threshold from 2 to 20 and standalone paper observations.
+
+For child play, the [activity tests][child] check all three genre names. The [harbour tests][harbour] use Tab and Enter on all 42 decorations in 14 sets. The [200% zoom test][accessibility] covers the genre chooser, a garden path selected by keyboard and Stop at the flag choices.
+
+### Signed sessions in the compiled Worker
+
+Run `npm run verify:access` after `npm run build`. The [local verification script][compiled] runs the bundled Worker in Miniflare with a new key pair, signed test identities, an in-memory D1 database and no R2. It intercepts all outbound requests. The run made 31 requests to the Worker, one local public key lookup and no external requests.
+
+- **C01** checks anonymous refusal on two hostnames, the application audience and the separate parent session. Expiry on the Worker clock denies the manifest and backup. A renewed identity restores child play. The previous parent token remains unusable and a fresh PIN entry restores private access. A different identity cannot use the token.
+- **C04** checks asset and API cache headers and private access after logout. This run uses synthetic identities. The Cloudflare sign-in page and physical home-screen launch need separate checks.
+- **C05** simulates a quota failure at the last statement of a settings write. The Worker returns HTTP 503 and a readable backup still matches the earlier contents. Removing the failure and retrying updates the backup. A local run does not verify a download through the deployed Access policy.
+
 ### Saving after an interruption or restore
+
+The first Chromium rerun found a race in the [backup test][backup]. The round review already had no history buttons, so an empty list could satisfy the assertion before deletion finished. The test now waits for the successful deletion response and the removal of the confirmation button. It also checks that the new backup request succeeded before inspecting its contents.
 
 - **C02 and T41.** In [two browser contexts][devices], a tablet tried to rewind a round after a laptop saved a newer observation. The Worker refused the deletion and the family record stayed intact. [Worker tests][worker] also cover an older client without a revision and a concurrent note written between the initial check and the delete transaction.
 - **C03 and T06.** The [offline exit tests][secondary] reopen a saved round, interrupt the connection to the checkpoint route and try Stop and Skip. The previous build let the child reopen the same round after either exit. The suite checks that the old checkpoint stays hidden, including after returning from Parent Mode with Stop still pending. Starting another visit sends the exit once and saves the new idea.
@@ -43,6 +65,10 @@ Two more Linux browsers ran the same 21 scenarios as the baseline Chromium proje
 
 On that build both browsers completed keyboard-only play, mixed-character parent sign-in, consent and interruption checks, installation with a protected manifest and two restores. The accessibility inspections form part of one scenario in each run. The results apply to these Linux builds. See [#36](https://github.com/5he11/isle-think-of-something/issues/36) for the remaining device list.
 
+The Parent Mode revision passed four additional checks per browser in Chrome and Edge. These covered 200% zoom, the seven Parent Mode inspections and the two [handoff scenarios][devices] with a separate WebKit touch window. Firefox also passed both handoff scenarios with WebKit. A stale edit and deletion preserved the newer note. The same protection kept an older device from undoing a withdrawal of timing consent or topic approval. All browsers ran on one Linux host.
+
+In the first mixed run Playwright inherited the desktop executable when starting the tablet browser. The fixture now specifies the WebKit executable. In one WebKit and Chrome attempt the Add idea button stayed disabled after an automated field fill. The test now waits for the activity heading to receive focus, taps the field and checks the exact text before submitting. This run did not establish the cause of the missed fill. Check fast entry on the intended tablet.
+
 ## Parent sign-in and installation
 
 The earlier form required digits in the browser before the Worker could see a login request. A mixed passphrase reproduced the native format warning in Chromium, Firefox and WebKit. The Worker had its own digits-only setting check. Both now accept the same single-line value of 6 to 128 characters. The earlier email sign-in and the separate Parent Mode credential serve different purposes.
@@ -59,7 +85,7 @@ The private deployment check verified one Worker-wide email policy restricted to
 
 ## Accessibility checks in the browser suite
 
-The [Chromium test][accessibility] uses axe-core 4.14.1 with WCAG 2.0, 2.1 and 2.2 A and AA rule tags available to the scanner. Playwright loads the scanner in its test browser. The game ships without it. The test also checks horizontal document overflow and any visible button below 40 CSS pixels in either dimension. The build passed all 147 inspections.
+The [Chromium test][accessibility] uses axe-core 4.14.1 with WCAG 2.0, 2.1 and 2.2 A and AA rule tags available to the scanner. Playwright loads the scanner in its test browser. The game ships without it. The test also checks horizontal document overflow and any visible button below 40 CSS pixels in either dimension. The child screens passed all 147 inspections. The [shared scanner](../e2e/layout.ts) also ran on seven [Parent Mode states][parent-access] in each of Chromium, Firefox and WebKit. These covered history, initial and grouped idea counts, a reopened invalid paper entry, successful save, an invalid support threshold and a standalone paper entry. All 21 inspections passed. These inspections run inside the browser scenarios.
 
 For T04, the same test enables passive timing on a synthetic profile and verifies that at least one round recorded a first-idea latency. It checks the visible words, timer roles, names, descriptions and values in Chromium’s accessibility tree for a clock, elapsed time, countdown or deadline. The test excludes the exact invented idea containing “12:30” so a child can still write about a time.
 
@@ -109,6 +135,7 @@ cp -n .dev.vars.example .dev.vars
 npm run check
 npm test
 npm run build
+npm run verify:access
 npx playwright install --with-deps chromium firefox webkit
 npm run e2e
 ```
@@ -119,6 +146,13 @@ To run the Chromium project with a specific Linux build of Chrome or Edge, point
 
 ```sh
 ISLE_CHROMIUM_EXECUTABLE=/absolute/path/to/browser npm run e2e -- --project=chromium
+```
+
+The [two-device tests][devices] run both windows in separate contexts of the selected browser by default. To pair a touch WebKit window with a different desktop browser, set `ISLE_WEBKIT_TABLET=1`. Use the Chromium executable option above to select Chrome or Edge.
+
+```sh
+ISLE_WEBKIT_TABLET=1 npm run e2e -- e2e/devices.spec.ts --project=firefox
+ISLE_WEBKIT_TABLET=1 ISLE_CHROMIUM_EXECUTABLE=/absolute/path/to/browser npm run e2e -- e2e/devices.spec.ts --project=chromium
 ```
 
 To investigate a specific rule, run a linked file directly, for example `npx vitest run src/adventure/adventure.test.ts`, or filter by a test name with `npm test -- -t T17`. Browser scenario names describe the flow and need not carry a T number. The [safety rules](SAFETY.md), [language review](copy.md), [prompt review](prompts.md) and [storage notes](storage.md) describe the intent and the checks that need a human.
@@ -166,7 +200,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 | T37 | Adult content and strategy reminders remain separate | [#11](https://github.com/5he11/isle-think-of-something/issues/11) | [ChildGame.test.tsx][child], [rules.test.ts][rules] |
 | T38 | Timing is off by default and unrecorded latencies stay missing | [#38](https://github.com/5he11/isle-think-of-something/issues/38) | [rules.test.ts][rules], [ChildGame.test.tsx][child] |
 | T39 | Timing cannot change rewards | [#38](https://github.com/5he11/isle-think-of-something/issues/38) | [adventure.test.ts][island] |
-| T40 | Unobserved outcomes survive round trips as missing | [#4](https://github.com/5he11/isle-think-of-something/issues/4) | [rules.test.ts][rules], [evidence.test.ts][evidence], [reports.spec.ts][comparison] |
+| T40 | Unobserved outcomes survive round trips as missing | [#4](https://github.com/5he11/isle-think-of-something/issues/4) | [rules.test.ts][rules], [evidence.test.ts][evidence], [reports.spec.ts][comparison], [parent-access.spec.ts][parent-access] |
 | T41 | Single-round deletion honours the selected island option | [#35](https://github.com/5he11/isle-think-of-something/issues/35) | [worker.test.ts][worker], [backup.spec.ts][backup] |
 | T42 | Delete all removes the family profile and linked data | [#35](https://github.com/5he11/isle-think-of-something/issues/35) | [worker.test.ts][worker], [backup.spec.ts][backup] |
 | T43 | Restore preserves wording, IDs and saved decorations | [#34](https://github.com/5he11/isle-think-of-something/issues/34) | [worker.test.ts][worker], [backup.spec.ts][backup] |
@@ -176,7 +210,7 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 | T47 | Copy, cancellation, clipboard failure and parent-marked submission differ | [#27](https://github.com/5he11/isle-think-of-something/issues/27) | [Parent.test.tsx][parent], [worker.test.ts][worker], [backup.spec.ts][backup] |
 | T48 | Round exports include the full adventure context | [#26](https://github.com/5he11/isle-think-of-something/issues/26) | [evidence.test.ts][evidence], [backup.spec.ts][backup] |
 | T49 | The participation caution accompanies portable records | [#26](https://github.com/5he11/isle-think-of-something/issues/26) | [evidence.test.ts][evidence], [Parent.test.tsx][parent], [backup.spec.ts][backup] |
-| T50 | Child controls have accessible names and support keyboard interaction | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [ChildGame.test.tsx][child], [secondary.spec.ts][secondary], [focus.test.tsx][focus], [focus.spec.ts][keyboard], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility] |
+| T50 | Child controls have accessible names and support keyboard interaction | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [ChildGame.test.tsx][child], [secondary.spec.ts][secondary], [focus.test.tsx][focus], [focus.spec.ts][keyboard], [touch.spec.ts][touch], [accessibility.spec.ts][accessibility], [Harbour.test.tsx][harbour], [parent-access.spec.ts][parent-access] |
 | T51 | Reduced motion suppresses movement | [#36](https://github.com/5he11/isle-think-of-something/issues/36) | [Harbour.test.tsx][harbour], [secondary.spec.ts][secondary] |
 | T52 | No more than three idea candidates at once | [#19](https://github.com/5he11/isle-think-of-something/issues/19) | [ChildGame.test.tsx][child] |
 | T53 | No more than three decoration options at once | [#22](https://github.com/5he11/isle-think-of-something/issues/22) | [adventure.test.ts][island], [Harbour.test.tsx][harbour] |
@@ -217,6 +251,8 @@ To investigate a specific rule, run a linked file directly, for example `npx vit
 [keyboard]: ../e2e/focus.spec.ts
 [backup]: ../e2e/backup.spec.ts
 [comparison]: ../e2e/reports.spec.ts
+[parent-access]: ../e2e/parent-access.spec.ts
+[compiled]: ../scripts/verify-access.mjs
 
 ## Cloud scenarios
 
@@ -224,11 +260,11 @@ The [release checklist](https://github.com/5he11/isle-think-of-something/issues/
 
 | ID | Related issues | Automated evidence | Outstanding checks on real services or devices |
 | --- | --- | --- | --- |
-| C01 | [#7](https://github.com/5he11/isle-think-of-something/issues/7), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#39](https://github.com/5he11/isle-think-of-something/issues/39) | [Access][access] verifies signed synthetic tokens, expiry, audience and refusal on two hostnames. [Worker][worker] covers the PIN gate, relocking, expiry and child permissions. [Renewal tests][renewal] exercise early rejection and retain the pending visit. | Initial sign-in, the allow policy, the disabled aliases and the signed-out redirect were verified. Repeat after the live Access session expires. Renew in a second tab, then check that Parent Mode remains locked until a new PIN entry. |
+| C01 | [#7](https://github.com/5he11/isle-think-of-something/issues/7), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#39](https://github.com/5he11/isle-think-of-something/issues/39) | [Compiled Worker][compiled] and [Access][access] checks cover signed synthetic tokens, expiry, audience and refusal on two hostnames. [Worker][worker] covers the PIN gate, relocking, expiry and child permissions. [Renewal tests][renewal] exercise early rejection and retain the pending visit. | Initial sign-in, the allow policy, the disabled aliases and the signed-out redirect were verified. Repeat after the live Access session expires. Renew in a second tab, then check that Parent Mode remains locked until a new PIN entry. |
 | C02 | [#8](https://github.com/5he11/isle-think-of-something/issues/8), [#9](https://github.com/5he11/isle-think-of-something/issues/9), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#25](https://github.com/5he11/isle-think-of-something/issues/25) | [Worker][worker] races two writes and checks that private notes survive stale submissions. [Family flow][family] moves a saved round to another browser context, adds a note, compares both copies in Parent Mode and checks the recovery file preview before discarding local changes. [Two separate contexts][devices] update the same note. A stale edit or deletion gets HTTP 409 and keeps the draft and the newer note. Each reload requires the parent PIN and recovers the same assessed observation, events, prompt exposures and flag. Child data excludes the notes. The same two contexts verify that an older Settings or Prompts tab cannot undo a withdrawal of timing consent or topic approval. | Repeat across two physical devices. Check the same island, prompt exposures and historical notes after signing in again. |
 | C03 | [#9](https://github.com/5he11/isle-think-of-something/issues/9), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#12](https://github.com/5he11/isle-think-of-something/issues/12) | [Queue][rules] retries stable IDs in order. [Worker][worker] deduplicates a repeated Stop. [Family flow][family] interrupts a save after Help and checks Stop, failure wording and retry. [Offline recovery][secondary] combines a simulated expired sign-in and quota response with browser offline mode. Reconnecting saves the exact words and Stop once without leaving the stopped screen. A pending Stop or Skip cannot reopen a resumed visit in the same tab. | Try an actual connection loss, stop immediately, inspect the warning before closing and retry in the same tab. Closing before confirmation can lose pending work. |
-| C04 | [#3](https://github.com/5he11/isle-think-of-something/issues/3), [#7](https://github.com/5he11/isle-think-of-something/issues/7), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#39](https://github.com/5he11/isle-think-of-something/issues/39) | [Family flow][family] inspects request origins, checkpoint count while typing, route refresh and private cache headers. It validates the manifest and PNG dimensions and checks for unexpected browser storage, caches or service workers. [Access][access] checks the connection policy. [Worker][worker] checks session expiry. [Update recovery][renewal] checks the queue after a previous release’s module disappears. | The [local installation][install] and a separate protected-site update were verified. Reopen from a physical home screen after installing from the protected origin. Check expiry and renewal in that browser context. Inspect requests, storage, caches and operational logs for personal text, unintended transmissions or an API response served from cache. |
-| C05 | [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#34](https://github.com/5he11/isle-think-of-something/issues/34), [#35](https://github.com/5he11/isle-think-of-something/issues/35), [#44](https://github.com/5he11/isle-think-of-something/issues/44) | [Worker][worker] runs with no R2 binding, simulates D1 quota failure, reads a backup and exercises private R2 using Miniflare. It tests explicit consent, review, restore, expiry, stale previews, interrupted uploads and partial deletion. [Queue][rules] tests retry. [Browser downloads][backup] verify the actual file, invalid input, migration, deletion, repeated restore, stale file review and same-tab resumption with R2 absent. | Confirm a parent can download a readable file from the core deployment. If the family has opted in separately, verify private bucket access, lifecycle rules and removal using disposable snapshots. Do not enable a paid service for this check. |
+| C04 | [#3](https://github.com/5he11/isle-think-of-something/issues/3), [#7](https://github.com/5he11/isle-think-of-something/issues/7), [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#39](https://github.com/5he11/isle-think-of-something/issues/39) | [Family flow][family] inspects request origins, checkpoint count while typing, route refresh and private cache headers. It validates the manifest and PNG dimensions and checks for unexpected browser storage, caches or service workers. [Access][access] checks the connection policy. The [compiled Worker][compiled] checks cache headers and logout. [Worker][worker] checks session expiry. [Update recovery][renewal] checks the queue after a previous release’s module disappears. | The [local installation][install] and a separate protected-site update were verified. Reopen from a physical home screen after installing from the protected origin. Check expiry and renewal in that browser context. Inspect requests, storage, caches and operational logs for personal text, unintended transmissions or an API response served from cache. |
+| C05 | [#10](https://github.com/5he11/isle-think-of-something/issues/10), [#34](https://github.com/5he11/isle-think-of-something/issues/34), [#35](https://github.com/5he11/isle-think-of-something/issues/35), [#44](https://github.com/5he11/isle-think-of-something/issues/44) | [Worker][worker] runs with no R2 binding, simulates D1 quota failure, reads a backup and exercises private R2 using Miniflare. It tests explicit consent, review, restore, expiry, stale previews, interrupted uploads and partial deletion. [Queue][rules] tests retry. The [compiled Worker][compiled] compares the backup before and after a simulated quota failure. [Browser downloads][backup] verify the actual file, invalid input, migration, deletion, repeated restore, stale file review and same-tab resumption with R2 absent. | Confirm a parent can download a readable file from the core deployment. If the family has opted in separately, verify private bucket access, lifecycle rules and removal using disposable snapshots. Do not enable a paid service for this check. |
 | C06 | [#14](https://github.com/5he11/isle-think-of-something/issues/14), [#15](https://github.com/5he11/isle-think-of-something/issues/15), [#29](https://github.com/5he11/isle-think-of-something/issues/29), [#31](https://github.com/5he11/isle-think-of-something/issues/31), [#32](https://github.com/5he11/isle-think-of-something/issues/32) | [Topics][topics] verifies counts, pools and unseen IDs. [Worker][worker] preserves exposure. [Evidence][evidence] distinguishes missing and zero and tests the comparison examples. [Parent][parent] checks panel separation. [Comparison][comparison] checks support mismatch, interrupted observations, separate panels, an empty filtered period and agreement between print and JSON. | The current [topic review](prompts.md) is complete. Repeat it after a change to the collection. Confirm the layout and downloaded files on the intended devices. |
 
 ## Checks that still need people

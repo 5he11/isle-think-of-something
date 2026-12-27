@@ -159,7 +159,11 @@ test('C05 T41–49: round downloads and repeated restore of a decorated island',
   expect(new Set(copy.events.map((e) => e.reward_event_id)).size).toBe(copy.events.length)
 
   const headers = { 'X-Parent': await signIn() }
-  const read = async () => await (await request.get('/api/parent/backup', { headers })).json()
+  const read = async () => {
+    const response = await request.get('/api/parent/backup', { headers })
+    expect(response.status()).toBe(200)
+    return response.json()
+  }
   expect(await read()).toEqual(copy)
   expect((await request.get('/api/parent/snapshots', { headers })).status()).toBe(404)
   await click(p, 'Rounds')
@@ -167,7 +171,12 @@ test('C05 T41–49: round downloads and repeated restore of a decorated island',
   await p.getByText('Delete this round', { exact: true }).click()
   await p.getByLabel('Adventure memory').selectOption('keep')
   await p.getByLabel(/Remove this round with/).check()
+  // The review itself contains no history buttons. Wait for the actual
+  // deletion and the return to history before starting a new backup read.
+  const removal = p.waitForResponse('**/api/parent/delete')
   await click(p, 'Confirm deletion')
+  expect((await removal).status()).toBe(200)
+  await expect(button(p, 'Confirm deletion')).toHaveCount(0)
   await expect(p.locator('.history button')).toHaveCount(0)
   const deleted = await read()
   expect(deleted.rounds).toEqual([])

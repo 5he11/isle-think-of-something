@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { normalise, type Observation, type Round } from '../domain/types'
 import { Action, Check, Choice, Count, Exports, Facts, Note, type Props } from './Controls'
@@ -12,12 +12,25 @@ const adventureTags =
   'noticed island change happily · ignored reward screen · chose cosmetic quickly · chose later · asked about next reward · asked how many rounds remain · wanted another round after harbour · stopped comfortably despite reward · reward seemed distracting · reward seemed pressuring · reward system hidden this session · island opened · notifications silent · stopped after a reward · skipped after a reward · voluntarily started another round from the harbour · other'.split(
     ' · ',
   )
-const toggle = (arr: string[], id: string) => (arr.includes(id) ? arr.filter((i) => i !== id) : [...arr, id])
+const toggle = (arr: string[], id: string) =>
+  arr.includes(id) ? arr.filter((i) => i !== id) : [...arr, id]
 type Writing = Round['optional_offline_writing']
-function PaperForm({ data, set, fresh }: { data: Writing; set: (value: Writing) => void; fresh?: boolean }) {
+function PaperForm({
+  data,
+  set,
+  fresh,
+}: {
+  data: Writing
+  set: (value: Writing) => void
+  fresh?: boolean
+}) {
   return (
     <div className="fields">
-      <Choice label="Writing attempted" value={data.attempted} set={(v) => set({ ...data, attempted: v })} />
+      <Choice
+        label="Writing attempted"
+        value={data.attempted}
+        set={(v) => set({ ...data, attempted: v })}
+      />
       <Choice
         label="Started without a content suggestion"
         value={data.started_without_content_prompt}
@@ -81,6 +94,7 @@ export function Paper({ family, reload }: Props) {
         set={(notes) => set({ ...data, notes })}
       />
       <Action
+        validateCounts
         disabled={!data.prompt.trim() || !data.date}
         job={async () => {
           await api('/api/parent/paper', data)
@@ -119,6 +133,15 @@ export function Review({
   const [chosen, choose] = useState<string[]>([])
   const [mode, change] = useState('keep')
   const [confirm, agree] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    // Saving remounts this review at its new revision. Keep focus on any
+    // persistent control the parent moved to while waiting for the save.
+    if (confirmation.current) {
+      if (document.activeElement === document.body) confirmation.current.focus()
+    } else heading.current?.focus()
+  }, [])
   const o = r.observation,
     a = r.reward_context,
     help = r.assistance,
@@ -126,6 +149,19 @@ export function Review({
   const observation = (values: Partial<Observation>) => set({ ...r, observation: { ...o, ...values } })
   const groups = r.parent_semantic_duplicate_groups
   const children = r.raw_ideas.filter((i) => i.provenance === 'child')
+  const selectedCount = new Set(
+    children.filter((i) => chosen.includes(i.idea_id)).map((i) => normalise(i.text)),
+  ).size
+  const groupId = useId()
+  const grouping = useRef<HTMLDetailsElement>(null)
+  const lastGroup = useRef<HTMLButtonElement>(null)
+  const groupCount = useRef(groups.length)
+  useLayoutEffect(() => {
+    if (groups.length > groupCount.current) lastGroup.current?.focus()
+    if (groups.length < groupCount.current)
+      grouping.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
+    groupCount.current = groups.length
+  }, [groups.length])
   const reviewed = new Set(
     children.filter((i) => groups.flat().includes(i.idea_id)).map((i) => normalise(i.text)),
   )
@@ -155,7 +191,9 @@ export function Review({
             {r.local_date} · {r.training_or_probe}
           </span>
         </div>
-        <h2>{r.prompt_text}</h2>
+        <h2 ref={heading} tabIndex={-1}>
+          {r.prompt_text}
+        </h2>
         <Facts
           data={{
             version: r.prompt_version,
@@ -206,7 +244,12 @@ export function Review({
         </details>
         <p>{oneRound}</p>
       </section>
-      <section className="card stack">
+      <section
+        className="card stack"
+        onInput={({ target }) => {
+          if (target instanceof HTMLInputElement && target.type === 'number') markDirty(true)
+        }}
+      >
         <h2>Observations</h2>
         <p>
           Leave unknowns blank. Enter zero only when observed. Scribing the child’s words is separate from
@@ -252,7 +295,10 @@ export function Review({
                   label="Completed without adult content help"
                   value={transfer.completed_without_adult_content_help}
                   set={(v) =>
-                    set({ ...r, transfer_metrics: { ...transfer, completed_without_adult_content_help: v } })
+                    set({
+                      ...r,
+                      transfer_metrics: { ...transfer, completed_without_adult_content_help: v },
+                    })
                   }
                 />
               )}
@@ -301,35 +347,38 @@ export function Review({
             set={(v) => observation({ paper_notes: v })}
           />
         </details>
-        <details>
-          <summary>Review similar ideas</summary>
-          <p>
+        <details ref={grouping}>
+          <summary aria-describedby={groupId + '-counts'}>Review similar ideas</summary>
+          <p id={groupId + '-counts'}>
             {r.raw_idea_count} child fragments · {r.automatic_exact_distinct_count} exact distinct ·{' '}
             {round.distinct_idea_count} saved ({round.distinct_count_method})
           </p>
-          <p>
-            Automatic comparison ignores case and extra spacing, preserving punctuation. Exact matches move
-            together. Group similar meanings manually. Your changes apply when saved.
+          <p id={groupId + '-instructions'}>
+            Select at least two distinct ideas with similar meanings. Exact matches move together.
+            Comparison ignores case and extra spacing, preserving punctuation. Save to apply your changes.
           </p>
           {groups.map((group, index) => (
-            <div key={index} className="row">
-              <span className="exact">{words(group).join(' / ')}</span>
+            <div key={group[0]} className="row">
+              <span className="exact" id={groupId + '-' + index}>
+                {words(group).join(' / ')}
+              </span>
               <button
+                ref={index === groups.length - 1 ? lastGroup : undefined}
+                aria-describedby={groupId + '-' + index}
                 onClick={() => {
                   set({ ...r, parent_semantic_duplicate_groups: groups.filter((g) => g !== group) })
                   choose(group)
                 }}
               >
-                Ungroup and edit
+                Ungroup and edit group {index + 1}
               </button>
             </div>
           ))}
-          {children
-            .filter((i) => !reviewed.has(normalise(i.text)))
-            .map((i) => (
+          {children.map((i, index) =>
+            reviewed.has(normalise(i.text)) ? null : (
               <Check
                 key={i.idea_id}
-                label={i.text}
+                label={`Idea ${index + 1} · ${i.text}`}
                 value={chosen.includes(i.idea_id)}
                 set={() =>
                   choose(
@@ -339,12 +388,14 @@ export function Review({
                   )
                 }
               />
-            ))}
+            ),
+          )}
+          <p id={groupId + '-selected'} role="status">
+            {selectedCount} distinct {selectedCount === 1 ? 'idea' : 'ideas'} selected
+          </p>
           <button
-            disabled={
-              new Set(children.filter((i) => chosen.includes(i.idea_id)).map((i) => normalise(i.text))).size <
-              2
-            }
+            aria-describedby={groupId + '-instructions ' + groupId + '-selected'}
+            disabled={selectedCount < 2}
             onClick={() => {
               set({ ...r, parent_semantic_duplicate_groups: [...groups, chosen] })
               choose([])
@@ -388,6 +439,7 @@ export function Review({
           </details>
         )}
         <Action
+          validateCounts
           job={async () => {
             await api('/api/parent/observe', { round: r })
             onSaved()
@@ -396,7 +448,11 @@ export function Review({
         >
           Save observations
         </Action>
-        {saved && !dirty && <p role="status">Observations saved.</p>}
+        {saved && !dirty && (
+          <p role="status" tabIndex={-1} ref={confirmation}>
+            Observations saved.
+          </p>
+        )}
         {dirty && <p>Save your edits before leaving this page. Exports use the last confirmed record.</p>}
       </section>
       <section className="card">
