@@ -1,0 +1,63 @@
+name: One-shot Isle native PWA QA
+# This workflow is retained solely as a reproducible, one-shot QA record.
+# It has no schedule, dispatch, PR or default-branch trigger.
+on:
+  push:
+    branches: [itos/native-pwa-qa-20261227]
+    paths: [.github/workflows/itos-native-pwa-qa.yml]
+permissions: {}
+jobs:
+  native-chrome:
+    if: github.repository == '5he11/isle-think-of-something' && github.event.before == 'ae3d9304fe2ac47256e2046bd0b63f5a8c5490dc' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch reviewed public source with no credentials
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/isle-native-qa"
+          mkdir -p "$root/source" "$root/home"
+          cd "$root/source"
+          git init -q
+          GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null git fetch --no-tags --depth=1 https://github.com/5he11/isle-think-of-something.git ae3d9304fe2ac47256e2046bd0b63f5a8c5490dc
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = ae3d9304fe2ac47256e2046bd0b63f5a8c5490dc
+          test "$(git rev-parse HEAD^{tree})" = a718a8628f4cb471dcdb9941af114615d02faa6d
+          git log -1 --format='Reviewed source: %H; tree %T'
+      - name: Prepare pinned native Chrome and loopback-only app
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/isle-native-qa"
+          nodehome="$(find "$RUNNER_TOOL_CACHE/node" -mindepth 1 -maxdepth 1 -type d -name '24.*' | sort -V | tail -n 1)"
+          test -n "$nodehome"
+          nodebin="$nodehome/x64/bin"
+          test -x "$nodebin/node"
+          curl -fsSL --max-time 180 https://storage.googleapis.com/chrome-for-testing-public/161.0.8219.4/linux64/chrome-linux64.zip -o "$root/chrome.zip"
+          printf '%s  %s\n' bab3d35844e4db61a3393fef2347fb6c8f41d2e8a5eaafb2aa87e4696684d859 "$root/chrome.zip" | sha256sum -c -
+          unzip -q "$root/chrome.zip" -d "$root"
+          "$root/chrome-linux64/chrome" --version
+          printf '%s\n' "$nodebin" > "$root/nodebin"
+          cd "$root/source"
+          env -i HOME="$root/home" PATH="$nodebin:/usr/bin:/bin" CI=true npm ci --no-audit --no-fund
+          cp .dev.vars.example .dev.vars
+          env -i HOME="$root/home" PATH="$nodebin:/usr/bin:/bin" CI=true WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true WRANGLER_SEND_METRICS=false WRANGLER_SEND_ERROR_REPORTS=false DO_NOT_TRACK=1 npm run build
+          git diff --exit-code
+      - name: Isolated regular Chrome PWA installation only
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/isle-native-qa"
+          nodebin="$(cat "$root/nodebin")"
+          chrome="$root/chrome-linux64/chrome"
+          # Only loopback exists in this network namespace. The test process
+          # runs as the ordinary runner account with an empty environment,
+          # a fresh home, no external network, and no GitHub or deployment token.
+          sudo -n unshare --net /bin/bash -euc '
+            ip link set lo up
+            ip -brief address
+            test -z "$(ip route show)"
+            cd "$2/source"
+            exec runuser -u "$1" -- env -i HOME="$2/home" PATH="$3:/usr/bin:/bin" CI=true NPM_CONFIG_OFFLINE=true WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true WRANGLER_SEND_METRICS=false WRANGLER_SEND_ERROR_REPORTS=false DO_NOT_TRACK=1 ISLE_CHROMIUM_EXECUTABLE="$4" npm run e2e -- --project=chromium --reporter=list e2e/install.spec.ts:7
+          ' bash "$(id -un)" "$root" "$nodebin" "$chrome"
