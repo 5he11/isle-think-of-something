@@ -44,7 +44,12 @@ export function useRoundControls() {
         const box = field.getBoundingClientRect()
         if (box.top < top || box.bottom > bottom) {
           const delta = box.top < top || box.height > bottom - top ? box.top - top : box.bottom - bottom
+          const target = window.scrollY + delta
           window.scrollBy(0, delta)
+          // At the document edge a zoomed browser can still pan its visual
+          // viewport, even when the layout viewport cannot scroll any more.
+          if (viewport && viewport.height < window.innerHeight && Math.abs(window.scrollY - target) > 1)
+            field.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         }
       })
     }
