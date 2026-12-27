@@ -31,6 +31,8 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
       ...(parent ? { 'X-Parent': parent.token } : {}),
     },
     body: post ? JSON.stringify(body) : undefined,
+    // A page can freeze immediately after starting the logout request.
+    keepalive: path === '/api/parent/logout',
     cache: 'no-store',
     redirect: 'manual',
     signal: AbortSignal.timeout(25000),

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { LockKeyhole } from 'lucide-react'
 import { childCopy } from './content/copy'
 import { isParentPin, pinFormat } from './parentPin'
@@ -31,6 +32,7 @@ const freshSession = () => ({
 export function App() {
   const [page, show] = useState<Page>('loading')
   const pageRef = useRef<Page>('loading')
+  const request = useRef(0)
   const navigate = (to: Page) => {
     pageRef.current = to
     show(to)
@@ -56,23 +58,44 @@ export function App() {
   const [checkSetup, setCheckSetup] = useState(false)
   // Matches the adult session lifetime in worker/access.ts. Child play has no time limit.
   const [adultUntil, setAdultUntil] = useState(0)
+  function relock(renew: boolean) {
+    if (!['parent', 'setup'].includes(pageRef.current)) return
+    setAdultUntil(0)
+    lock()
+    setFamily(undefined)
+    setPinError(false)
+    setRenewSignIn(renew)
+    report(
+      renew
+        ? 'Parent Mode has locked. Renew family sign-in and enter your PIN.'
+        : 'Parent Mode has locked. Enter your PIN to reopen it.',
+    )
+    navigate('gate')
+  }
+  useEffect(() => {
+    // History can restore a live document without contacting Access or the
+    // Worker. Remove private previews before freezing and check again on Back.
+    const protectHistory = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      if (pageRef.current === 'gate') {
+        // Invalidate a pending unlock, even if its response arrives on resume.
+        request.current++
+        pinField.current?.form?.reset()
+        lock()
+      } else if (pageRef.current === 'parent' || pageRef.current === 'setup') {
+        flushSync(() => relock(false))
+      }
+    }
+    window.addEventListener('pagehide', protectHistory)
+    window.addEventListener('pageshow', protectHistory)
+    return () => {
+      window.removeEventListener('pagehide', protectHistory)
+      window.removeEventListener('pageshow', protectHistory)
+    }
+  }, [])
   useEffect(() => {
     if (!adultUntil) return
     let timeout: number
-    const relock = (renew: boolean) => {
-      if (!['parent', 'setup'].includes(pageRef.current)) return
-      setAdultUntil(0)
-      lock()
-      setFamily(undefined)
-      setPinError(false)
-      setRenewSignIn(renew)
-      report(
-        renew
-          ? 'Parent Mode has locked. Renew family sign-in and enter your PIN.'
-          : 'Parent Mode has locked. Enter your PIN to reopen it.',
-      )
-      navigate('gate')
-    }
     const expire = () => {
       window.clearTimeout(timeout)
       if (Date.now() < adultUntil) {
@@ -170,7 +193,6 @@ export function App() {
         },
       ),
   )
-  const request = useRef(0)
   async function load() {
     const seq = ++request.current
     // An in-flight save may finish during this read. In that case the

@@ -8,6 +8,7 @@ Wait until saves finish before closing any tab. Use **Lock and exit** before han
 
 - [ ] **Private backup · C05** — In **Parent Mode → Family data**, choose **Prepare backup**. Review the preview and any warnings, then choose **Download**. Open `isle-backup.json` privately in a local text editor. Check that the file contains the expected profile and records. Keep it in private storage. No upload or restore is needed.
 - [ ] **Home-screen launch · C04** — After family sign-in, [install the game](deploy.md#home-screen-connection-and-updates) and launch it online from the new icon. Check that the same island opens, signing in again if asked. Parent Mode should still require its own PIN. Record if the browser offers only a bookmark.
+- [ ] **Browser history · C01 and C04** — With observations saved, open Parent Mode in a browser tab. Navigate away in the same tab and use Back. The game should ask you to sign in or unlock again before showing parent records or downloads.
 - [ ] **Renewal · C01 and C04** — After family access expires, reopen the installed game and renew with the email code. If a visit is still open, leave it open and use the separate sign-in link. Retry any pending save in the original tab. Confirm the island is still there and the parent records stay locked until you enter the parent PIN. Locking Parent Mode alone tests a different session.
 
 ## With invented data on a private test island

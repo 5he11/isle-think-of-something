@@ -117,3 +117,52 @@ it.each([false, true])(
     )
   },
 )
+
+function historyEvent(type: 'pagehide' | 'pageshow', persisted = true) {
+  fireEvent(window, new PageTransitionEvent(type, { persisted }))
+}
+
+it.each(['pagehide', 'pageshow'] as const)(
+  'C01 C04 %s removes a cached private view even before the local deadline',
+  async (type) => {
+    const { login } = await setup()
+    unlock()
+    await screen.findByText('Rounds · First session', {}, { timeout: 8000 })
+    historyEvent('pageshow', false)
+    fireEvent(document, new Event('visibilitychange'))
+    expect(button('Lock and exit')).toBeTruthy()
+
+    historyEvent(type)
+    expect(screen.queryByText('Rounds · First session')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Family data' })).toBeNull()
+    expect(pin().value).toBe('')
+    expect(screen.getByText(/Parent Mode has locked/)).toBeTruthy()
+    expect(login).toHaveBeenCalledTimes(1)
+    unlock()
+    await screen.findByText('Rounds · First session')
+    expect(login).toHaveBeenCalledTimes(2)
+  },
+)
+
+it('C01 C04 navigation clears unsubmitted PINs and cancels an in-flight unlock', async () => {
+  const { login, read } = await setup()
+  fireEvent.input(pin(), { target: { value: 'test phrase' } })
+  historyEvent('pagehide')
+  expect(pin().value).toBe('')
+  historyEvent('pageshow')
+  let finish!: (response: Response) => void
+  login.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  unlock()
+  historyEvent('pagehide')
+  historyEvent('pageshow')
+  await act(async () => finish(Response.json({ token: crypto.randomUUID(), validForMs: 60000 })))
+  expect(read).not.toHaveBeenCalled()
+  expect(pin().value).toBe('')
+  expect(pin().readOnly).toBe(false)
+  unlock()
+  await screen.findByText('Rounds · First session')
+})

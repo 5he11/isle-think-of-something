@@ -92,6 +92,16 @@ test('C01 C04 family redirects and refused parent sessions relock private views 
   }
   await enter(page)
   await expect(page.getByRole('region', { name: 'Pending changes' })).toBeVisible()
+  await click(page, 'Review local copy')
+  await expect(page.locator('.preview pre')).toContainText(words)
+  // Exercise the restoration fallback in every engine. The separate history
+  // test also checks a real frozen document, without request interception.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await expect(field(page)).toHaveValue('')
+  await expect(page.locator('.preview')).toHaveCount(0)
+  await expect(page.locator('body')).not.toContainText(words)
+  await enter(page)
+  await expect(page.getByRole('region', { name: 'Pending changes' })).toBeVisible()
   await page.unroute('**/api/checkpoint')
   await click(page, 'Retry save')
   await expect(page.getByRole('region', { name: 'Pending changes' })).toHaveCount(0)
