@@ -4,6 +4,8 @@ After private setup, use **Prompts** to read all three sets of topics in 30 numb
 
 **Rounds** opens the saved record on any authorised device. A note and a transcription correction sit alongside the exact original words. Save edits before changing tabs. For adult suggestions and reminders, leave unknown values blank and use zero only if observed. Record a child's own words typed by a scribe separately from ideas supplied by an adult.
 
+Before deleting a round or restoring a file, check that saves have finished on the family’s devices. If a newer round edit blocks a deletion, reopen the saved round to review the change. If a save arrives during a file restore preview, check the current records before using **Validate and review** again. Selecting a different file requires a new review.
+
 **Review similar ideas** starts with a comparison that ignores differences in case, surrounding spaces and repeated whitespace. Punctuation still matters. Grouping uses the original child idea IDs. Exact matches move together. Ungroup to revise the selection. The initial distinct count and all original entries remain available.
 
 **Writing on paper** within a round links an observation to a saved topic. **Paper** is for an unseen task with no game plan. Standalone paper records use the date range only because they have no game mode or support setting.

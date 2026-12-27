@@ -442,7 +442,12 @@ export function Review({
             danger
             disabled={!confirm}
             job={async () => {
-              await api('/api/parent/delete', { round_id: r.round_id, mode, confirm: true })
+              await api('/api/parent/delete', {
+                round_id: r.round_id,
+                revision: r.revision,
+                mode,
+                confirm: true,
+              })
               await reload()
               back()
             }}

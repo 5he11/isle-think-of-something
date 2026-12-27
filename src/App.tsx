@@ -92,6 +92,9 @@ export function App() {
   const session = useRef<ReturnType<typeof freshSession> | null>(null)
   const claims = useRef(new Map<string, Promise<unknown>>())
   function saveRound(round: Round) {
+    // The loaded checkpoint is no longer current, even while the replacement
+    // is offline. Never offer a second branch of a stopped or skipped round.
+    if (game?.resume) setGame((g) => (g ? { ...g, resume: null } : g))
     const current = session.current
     if (!current || round.revision !== 0) return queue.enqueue(round)
     const record = structuredClone(round)
@@ -134,7 +137,6 @@ export function App() {
                   ...g,
                   adventure: receipt.adventure,
                   seen: g.seen.includes(round.prompt_id) ? g.seen : [...g.seen, round.prompt_id],
-                  resume: null,
                 }
               : g,
           )
@@ -167,6 +169,9 @@ export function App() {
   const request = useRef(0)
   async function load() {
     const seq = ++request.current
+    // An in-flight save may finish during this read. In that case the
+    // response can still contain the checkpoint from before the exit.
+    const pendingAtLoad = queue.unsaved
     try {
       const g = await api<Game | null>('/api/game')
       if (request.current !== seq) return
@@ -174,7 +179,8 @@ export function App() {
         settingsSchema.parse(g.settings)
         if (g.resume) roundSchema.parse(g.resume)
       }
-      setGame(g)
+      queue.resetSavedRevisions()
+      setGame(g && pendingAtLoad ? { ...g, resume: null } : g)
       setCheckSetup(false)
       navigate('home')
     } catch {

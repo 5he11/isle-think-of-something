@@ -121,6 +121,18 @@ test('C02 tablet and laptop share a saved island and history while a stale note 
     await expect(tablet.getByText('Observations saved.', { exact: true })).toHaveCount(0)
     expect(await family.read()).toEqual(confirmed)
 
+    await tablet.getByText('Delete this round', { exact: true }).click()
+    await tablet.getByLabel('Adventure memory').selectOption('rewind')
+    await tablet.getByLabel(/Remove this round with/).check()
+    const deletion = tablet.waitForResponse('**/api/parent/delete')
+    await click(tablet, 'Confirm deletion')
+    const refused = await deletion
+    expect(refused.status()).toBe(409)
+    expect(refused.request().postDataJSON().revision).toBe(stale.revision)
+    await expect(tablet.getByRole('alert').filter({ hasText: 'Nothing was deleted' })).toBeVisible()
+    await expect(observation(tablet)).toHaveValue(staleNote)
+    expect(await family.read()).toEqual(confirmed)
+
     // Explicitly abandon the rejected draft. A full reload must lock Parent Mode on each device.
     for (const device of [tablet, laptop]) {
       const reloaded = await loadIsland(device, true)

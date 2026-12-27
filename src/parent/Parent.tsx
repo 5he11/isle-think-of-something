@@ -1,5 +1,5 @@
 import { Snapshots } from './Snapshots'
-import { useState, lazy, Suspense } from 'react'
+import { useRef, useState, lazy, Suspense } from 'react'
 import {
   BookOpen,
   ChartColumn,
@@ -291,20 +291,24 @@ function Island({ family, reload }: Props) {
   )
 }
 
+type RestoreReview = { rounds: number; events: number; review: string | null }
+
 function Data({ family, reload, exit }: Props & { exit: () => void }) {
   const [backup, setBackup] = useState('')
   const [file, select] = useState<File>()
-  const [restore, set] = useState<{ backup: unknown; rounds: number; events: number }>()
+  const [restore, set] = useState<RestoreReview & { backup: unknown }>()
+  const selection = useRef(0)
   const [confirm, check] = useState(false)
   const [remove, agree] = useState(false)
   async function validate(backup: unknown) {
+    const current = ++selection.current
     set(undefined)
     check(false)
-    const counts = await api<{ rounds: number; events: number }>('/api/parent/restore', {
+    const counts = await api<RestoreReview>('/api/parent/restore', {
       backup,
       confirm: false,
     })
-    set({ ...counts, backup })
+    if (selection.current === current) set({ ...counts, backup })
   }
   return (
     <>
@@ -340,6 +344,7 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
             type="file"
             accept=".json,application/json"
             onChange={(e) => {
+              selection.current++
               select(e.target.files?.[0])
               set(undefined)
               check(false)
@@ -349,7 +354,9 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
         {file && (
           <Action
             job={async () => {
-              await validate(JSON.parse(await file.text()))
+              const current = selection.current
+              const contents = await file.text()
+              if (current === selection.current) await validate(JSON.parse(contents))
             }}
             success=""
           >
@@ -371,7 +378,12 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
               disabled={!confirm}
               danger
               job={async () => {
-                await api('/api/parent/restore', { backup: restore.backup, confirm: true })
+                await api('/api/parent/restore', {
+                  backup: restore.backup,
+                  review: restore.review,
+                  confirm: true,
+                })
+                selection.current++
                 setBackup('')
                 set(undefined)
                 await reload()

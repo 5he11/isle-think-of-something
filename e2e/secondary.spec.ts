@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { freshFamily } from './fixture'
+import { freshFamily, testPin } from './fixture'
 import type { Round } from '../src/domain/types'
 
 const button = (page: Page, name: string | RegExp) =>
@@ -251,6 +251,64 @@ test('C01 C03 C05 recover from an expired sign-in, a quota response and an offli
   expect(f.events.filter((e) => e.event_type === 'explorer_visit')).toHaveLength(1)
   expect(f.adventure.unique_eligible_visit_count).toBe(1)
 })
+
+for (const exit of ['Stop', 'Skip'] as const) {
+  test(`C03 T06 offline ${exit} closes a resumed round before the next visit`, async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    const family = await freshFamily(request, baseURL, {})
+    await page.goto('/')
+    await start(page, /^Idea Basket/, /^Story /)
+    await saved(page)
+    const [original] = (await family.read()).rounds
+    await page.reload()
+    await click(page, 'Return to my ideas')
+    await expect(page.getByLabel('Idea', { exact: true })).toBeVisible()
+
+    await page.route('**/api/checkpoint', (route) =>
+      route.fulfill({ status: 503, json: { error: 'Please retry.' } }),
+    )
+    await click(page, exit)
+    await expect(page.getByText('Not saved yet.', { exact: true })).toBeVisible()
+    await click(page, exit === 'Stop' ? 'Back to the island' : 'Back to the harbour')
+    await expect(button(page, 'Start a visit')).toBeVisible()
+    await expect(button(page, 'Return to my ideas')).toHaveCount(0)
+    expect((await family.read()).rounds[0].stage).toBe('GENERATION')
+
+    if (exit === 'Stop') {
+      // Lock and exit fetches a fresh copy which still predates this Stop.
+      await click(page, 'Parent Mode')
+      await page.getByLabel('Parent PIN').fill(testPin)
+      await click(page, 'Unlock')
+      await expect(page.getByRole('heading', { name: 'Unsaved changes on this device' })).toBeVisible()
+      await click(page, 'Lock and exit')
+      await expect(button(page, 'Start a visit')).toBeVisible()
+      await expect(button(page, 'Return to my ideas')).toHaveCount(0)
+    }
+
+    // The next visit must flush the queued exit without a reload or manual retry.
+    await page.unroute('**/api/checkpoint')
+    await start(page, /^Idea Basket/, /^Opinion/)
+    await page.getByLabel('Idea', { exact: true }).fill('a striped tent')
+    await click(page, 'Add idea')
+    await saved(page)
+    const { rounds, events } = await family.read()
+    expect(rounds).toHaveLength(2)
+    expect(rounds.find((r) => r.round_id === original.round_id)).toMatchObject({
+      stage: exit === 'Stop' ? 'STOPPED' : 'SKIPPED',
+      revision: original.revision + 1,
+      actions: [exit.toLowerCase()],
+    })
+    expect(
+      events.filter((e) => e.round_id === original.round_id && e.event_type === 'explorer_visit'),
+    ).toHaveLength(1)
+    expect(rounds.find((r) => r.round_id !== original.round_id)?.raw_ideas.map((i) => i.text)).toEqual([
+      'a striped tent',
+    ])
+  })
+}
 
 test('C04 optional on-device speech stores only reviewed text and makes no audio request', async ({
   page,

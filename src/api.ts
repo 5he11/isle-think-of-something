@@ -97,6 +97,11 @@ export class SaveQueue {
   get unsaved() {
     return this.pending.length > 0
   }
+  // A fresh game can come from an older backup with the same round IDs.
+  // Pending requests still need their original revision sequence for retry.
+  resetSavedRevisions() {
+    if (!this.unsaved) this.revisions.clear()
+  }
   discard() {
     if (this.sending) return false
     this.pending = []

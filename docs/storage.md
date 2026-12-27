@@ -10,6 +10,8 @@ Set `PARENT_PIN` as a Worker secret with 6 to 128 characters on one line. Use a 
 
 Each D1 write compares the revision read at the start of the operation in the first statement of a transactional batch. A failed check rolls the whole batch back. Checkpoints also compare round revision and reject changes to existing fragments. The database enforces unique IDs for rounds, prompt versions, requests and reward events. A retry with the same request ID receives the original acknowledgement revision. Parallel writes may conflict, including simultaneous changes to different records. Check the current saved version before resolving a conflict. An unconfirmed tab is the only copy of its pending work.
 
+A resumed visit stops being available from the harbour as soon as a new checkpoint is queued. During a failed Stop or Skip, the server may still have the earlier active round. Returning through Parent Mode leaves the exit in the queue and keeps that older copy out of the harbour. Retry in the original tab and wait for confirmation before closing it.
+
 Parent Mode sends the settings revision it loaded when saving either Settings or a bank review. The Worker checks the profile and preferences before accepting the edit. A child saving a round leaves this revision unchanged. Only **Prompts** can change approval of the built-in topics.
 
 If the game reports that settings changed or a tab is out of date, keep the draft open. Open the game in a fresh tab and unlock Parent Mode. Compare the saved choices, then reapply only the changes you still want. This also applies to tabs opened before the revision check was released. Once any pending saves are confirmed, reload older tabs. A saved approval remains in place.
@@ -24,9 +26,13 @@ The local Miniflare integration suite applies the SQL migrations to an isolated 
 
 ## Deletion and restore
 
+Deleting one round requires the revision displayed in Parent Mode. A stale review cannot delete another device’s later note, even if the parent chose to rewind the island. Reopen the round and check the current record before deciding whether to delete it. For an older browser tab, reload once all saves have finished.
+
 Deleting a round preserves the minimum seen-topic ID so that a previously viewed transfer prompt cannot be offered as fresh. A tombstone contains only the opaque round ID and profile ID to reject delayed writes. Keeping the island retains events without the child's text. Removing linked events rebuilds the island and keeps chosen decorations in retained history unless the parent requests rewind. Delete all removes the profile and dependent rows, including exposure history and tombstones. Parent sessions are revoked. Previously downloaded files remain with the parent.
 
 A full backup excludes credentials, adult authentication sessions and PIN attempts. It includes the anonymous round groupings used for the parent engagement view. Version 1.1.0 adds standalone paper writing to the version 1.0.0 file. Restore validates the complete file before a single replacement transaction. A restore replaces the current profile and can bring back previously deleted records. Review the file first. A replacement request is limited to 25 MB and individual D1 records must fit the provider's row size limits. Keep separate dated copies when needed. Never add backups to the repository.
+
+File validation records which version of the family record the preview would replace. Choosing another file cancels the previous review. If another save arrives between preview and confirmation, the Worker refuses replacement. Check the new records and run **Validate and review** again if you still want to restore. Confirming a restore does not change the file format. After **Lock and exit**, an older active round can continue from its restored revision in the same tab. The game preserves any pending requests and their original retry IDs.
 
 ### Restoring across releases
 

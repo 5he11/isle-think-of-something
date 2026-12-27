@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { Family, Round } from '../src/domain/types'
-import { testPin as pin } from './fixture'
+import { freshFamily, testPin as pin } from './fixture'
 
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
@@ -217,4 +217,112 @@ test('C05 T41–49: round downloads and repeated restore of a decorated island',
     await expect(button(p, 'Confirm restore')).toHaveCount(0)
     expect(await read()).toEqual(copy)
   }
+})
+
+test('C05 restoring an older active round in the same tab allows the next save', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  const saved = () => expect(page.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
+  await page.goto('/')
+  await click(page, 'Start a visit')
+  await click(page, /^Idea Basket/)
+  await click(page, /^Story /)
+  await click(page, 'Draw a topic')
+  await click(page, 'Some')
+  await saved()
+
+  // Take a real backup while this tab has an active round. Finish the round
+  // here so its local revision advances beyond the one in the file.
+  const headers = { origin: baseURL! }
+  const login = await request.post('/api/parent/login', { headers, data: { pin } })
+  expect(login.ok()).toBe(true)
+  const file = await request.get('/api/parent/backup', {
+    headers: { 'X-Parent': (await login.json()).token },
+  })
+  expect(file.ok()).toBe(true)
+  const before = (await file.json()).rounds[0] as Round
+  expect(before.stage).toBe('GENERATION')
+  const input = page.getByLabel('Idea', { exact: true })
+  await input.fill('old draft')
+  await click(page, 'Add idea')
+  await click(page, 'Stop')
+  await saved()
+  expect((await family.read()).rounds[0].revision).toBeGreaterThan(before.revision)
+  await click(page, 'Back to the island')
+  await click(page, 'Parent Mode')
+  await page.getByLabel('Parent PIN').fill(pin)
+  await click(page, 'Unlock')
+  await click(page, 'Family data')
+  await page.getByLabel('Backup file', { exact: true }).setInputFiles({
+    name: 'active.json',
+    mimeType: 'application/json',
+    buffer: await file.body(),
+  })
+  // A validation response for a different file must not enable confirmation.
+  const picker = page.getByLabel('Backup file', { exact: true })
+  const pending = page.waitForRequest('**/api/parent/restore')
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/api/parent/restore',
+    async (route) => {
+      await held
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  await click(page, 'Validate and review')
+  await pending
+  const review = page.waitForResponse('**/api/parent/restore')
+  await picker.setInputFiles({
+    name: 'other.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  })
+  release()
+  expect((await review).ok()).toBe(true)
+  await expect(button(page, 'Validate and review')).toBeEnabled()
+  await expect(button(page, 'Confirm restore')).toHaveCount(0)
+
+  await picker.setInputFiles({
+    name: 'active.json',
+    mimeType: 'application/json',
+    buffer: await file.body(),
+  })
+  await click(page, 'Validate and review')
+  await page.getByLabel(/Replace this profile/).check()
+  const note = 'a newer laptop note'
+  await family.observe({ ...(await family.read()).rounds[0], parent_observation: note })
+  const blocked = page.waitForResponse('**/api/parent/restore')
+  await click(page, 'Confirm restore')
+  expect((await blocked).status()).toBe(409)
+  await expect(page.getByRole('alert').filter({ hasText: 'Nothing was restored' })).toBeVisible()
+  expect((await family.read()).rounds[0].parent_observation).toBe(note)
+
+  // The adult reviews again and explicitly chooses the older backup.
+  await click(page, 'Validate and review')
+  await expect(button(page, 'Confirm restore')).toBeDisabled()
+  await page.getByLabel(/Replace this profile/).check()
+  const restored = page.waitForResponse((r) => r.url().includes('/parent/family?'))
+  await click(page, 'Confirm restore')
+  expect((await restored).ok()).toBe(true)
+  await click(page, 'Lock and exit')
+  await click(page, 'Return to my ideas')
+  await expect(input).toHaveValue('')
+  await input.fill('fresh idea')
+  const save = page.waitForResponse('**/api/checkpoint')
+  await click(page, 'Add idea')
+  const receipt = await save
+  expect(receipt.request().postDataJSON().round.revision).toBe(before.revision)
+  expect(receipt.status()).toBe(200)
+  await saved()
+  const after = (await family.read()).rounds[0]
+  expect(after.round_id).toBe(before.round_id)
+  expect(after.revision).toBe(before.revision + 1)
+  expect(after.raw_ideas.map((idea) => idea.text)).toEqual(['fresh idea'])
 })

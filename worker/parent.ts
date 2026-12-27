@@ -42,14 +42,20 @@ async function observe(store: Store, p: Profile, input: unknown) {
   await store.run(p, [store.save(updateRound(saved))])
 }
 async function remove(store: Store, p: Profile, input: unknown) {
-  const { round_id, mode } = z
+  const { round_id, revision, mode } = z
     .object({
       round_id: z.uuid(),
+      revision: roundSchema.shape.revision.optional(),
       mode: z.enum(['keep', 'remove', 'rewind']),
       confirm: z.literal(true),
     })
     .parse(input)
-  conflict(await store.round(p.id, round_id))
+  // Give older tabs without a revision the same recovery path as a stale review.
+  requireThat(
+    revision !== undefined && (await store.round(p.id, round_id))?.revision === revision,
+    409,
+    'This round changed on another device or this tab is out of date. Nothing was deleted. Reopen Parent Mode and review the latest saved copy before deleting.',
+  )
   const ops = [
     store.query('DELETE FROM rounds WHERE id=? AND profile=?', round_id, p.id),
     store.query('INSERT INTO deleted VALUES(?,?)', round_id, p.id),

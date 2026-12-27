@@ -103,6 +103,35 @@ describe('Child control', () => {
       vi.unstubAllGlobals()
     }
   })
+  it('C03 C05 reloading keeps pending revisions but accepts an older restored checkpoint when idle', async () => {
+    const jobs: { request_id: string; round: Round }[] = []
+    vi.stubGlobal('fetch', async (_path: string, opts: RequestInit) => {
+      const job = JSON.parse(String(opts.body))
+      jobs.push(job)
+      return jobs.length === 1
+        ? Response.json({ error: 'Offline' }, { status: 503 })
+        : Response.json({ revision: job.round.revision + 1 })
+    })
+    try {
+      const status = vi.fn()
+      const queue = new SaveQueue(status, vi.fn())
+      const active = { ...make(), revision: 2 }
+      queue.enqueue(active)
+      await vi.waitFor(() => expect(status).toHaveBeenCalledWith('error', expect.any(Error)))
+      queue.resetSavedRevisions()
+      queue.enqueue({ ...active, stage: 'STOPPED' })
+      await vi.waitFor(() => expect(queue.unsaved).toBe(false))
+      expect(jobs[0]).toEqual(jobs[1])
+      expect(jobs[2].round.revision).toBe(3)
+      queue.resetSavedRevisions()
+      queue.enqueue(active)
+      await vi.waitFor(() => expect(queue.unsaved).toBe(false))
+      expect(jobs[3].round.revision).toBe(2)
+      expect(jobs[3].request_id).not.toBe(jobs[0].request_id)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 it('C03 A reconnect before an interrupted POST settles triggers one ordered retry', async () => {

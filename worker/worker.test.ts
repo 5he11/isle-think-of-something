@@ -44,6 +44,15 @@ async function login() {
 }
 let g: Game
 const family = () => call<Family>('parent/family')
+const reviewFile = (backup: unknown) =>
+  call<{ rounds: number; events: number; review: string | null }>('parent/restore', {
+    backup,
+    confirm: false,
+  })
+async function restoreFile(backup: unknown) {
+  const { review } = await reviewFile(backup)
+  await call('parent/restore', { backup, confirm: true, review })
+}
 const updateSettings = async (settings: Family['settings']) =>
   call('parent/settings', { settings, settings_revision: (await family()).settings_revision })
 const setup = async () => {
@@ -239,6 +248,48 @@ it('C02 simultaneous devices and later notes keep confirmed wording, reject stal
   await save(resume)
   expect((await family()).rounds[0].observation.notes).toBe('Only adults')
 })
+it('C02 T41 deletion needs the revision reviewed by the parent, including on older tabs', async () => {
+  await save(visit())
+  await call('decorate', { pool: 'flag_symbols_v1', item: 'leaf' })
+  const round = (await family()).rounds[0]
+  round.parent_observation = 'Newer laptop note'
+  await call('parent/observe', { round })
+  const confirmed = await call<Family>('parent/backup')
+  const deletion = { round_id: round.round_id, mode: 'rewind', confirm: true }
+  for (const body of [deletion, { ...deletion, revision: round.revision }]) {
+    const res = await request('parent/delete', body)
+    expect(res.status).toBe(409)
+    expect(await res.text()).toContain('Nothing was deleted')
+    expect(await call('parent/backup')).toEqual(confirmed)
+  }
+  await call('parent/delete', { ...deletion, revision: confirmed.rounds[0].revision })
+  const after = await family()
+  expect(after.rounds).toEqual([])
+  expect(after.events).toEqual([])
+  expect(after.adventure.cosmetic_inventory).toEqual([])
+})
+it('C02 the transaction guard protects a note saved between the revision check and deletion', async () => {
+  await save(visit())
+  const before = await family()
+  const round = before.rounds[0]
+  const run = Store.prototype.run
+  const guard = vi.spyOn(Store.prototype, 'run')
+  guard.mockImplementationOnce(async function (this: Store, p, ops) {
+    await call('parent/observe', { round: { ...round, parent_observation: 'Concurrent note' } })
+    return run.call(this, p, ops)
+  })
+  try {
+    const { round_id, revision } = round
+    const res = await request('parent/delete', { round_id, revision, mode: 'rewind', confirm: true })
+    expect(res.status).toBe(409)
+    const after = await family()
+    expect(after.rounds[0].parent_observation).toBe('Concurrent note')
+    expect(after.events).toEqual(before.events)
+    expect(after.adventure).toEqual(before.adventure)
+  } finally {
+    guard.mockRestore()
+  }
+})
 it('T28 T29 reward settings change only the island', async () => {
   const r = visit('skip')
   await save(r)
@@ -261,9 +312,9 @@ it.each(['keep', 'remove', 'rewind'])(
   'T35 T41 exposure survives deletion with %s and a stale tablet cannot resurrect the round',
   async (mode) => {
     const r = visit('skip', 'transfer_probe')
-    await save(r)
+    const { revision } = await save(r)
     await call('decorate', { pool: 'flag_symbols_v1', item: 'shell' })
-    await call('parent/delete', { round_id: r.round_id, mode, confirm: true })
+    await call('parent/delete', { round_id: r.round_id, revision, mode, confirm: true })
     const data = await family()
     expect(data.rounds).toHaveLength(0)
     expect(data.adventure.unique_eligible_visit_count).toBe(mode === 'keep' ? 1 : 0)
@@ -272,10 +323,27 @@ it.each(['keep', 'remove', 'rewind'])(
     await expect(save(r)).rejects.toThrow(/409/)
     await expect(save(visit('skip', 'transfer_probe'))).rejects.toThrow(/409/)
     const backup = await call('parent/backup')
-    await call('parent/restore', { backup, confirm: true })
+    await restoreFile(backup)
     expect(await family()).toEqual(data)
   },
 )
+it('C02 C05 file restore cannot erase a note saved after the preview without a fresh review', async () => {
+  await save(visit())
+  const backup = await call<Family>('parent/backup')
+  const preview = await reviewFile(backup)
+  expect(preview).toMatchObject({ rounds: 1, events: backup.events.length, review: expect.any(String) })
+  const round = { ...backup.rounds[0], parent_observation: 'Laptop note added during tablet review' }
+  await call('parent/observe', { round })
+  const updated = await call<Family>('parent/backup')
+  expect(updated.rounds[0].parent_observation).toBe(round.parent_observation)
+  for (const fields of [{ review: preview.review }, {}, { review: null }]) {
+    const res = await request('parent/restore', { backup, confirm: true, ...fields })
+    expect(res.status).toBe(409)
+    expect(await call('parent/backup')).toEqual(updated)
+  }
+  await restoreFile(backup)
+  expect(await call('parent/backup')).toEqual(backup)
+})
 it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and restore twice', async () => {
   const r = visit()
   await save(r)
@@ -307,8 +375,8 @@ it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and resto
   const old = { ...backup, version: '1.0.0' }
   delete old.paper
   const removed = visit('skip')
-  await save(removed)
-  await call('parent/delete', { round_id: removed.round_id, mode: 'keep', confirm: true })
+  const { revision } = await save(removed)
+  await call('parent/delete', { round_id: removed.round_id, revision, mode: 'keep', confirm: true })
   const probe = g.prompts.find((p) => p.training_or_probe === 'transfer_probe')!
   await call('probe', { round: newRound(g, probe, 'idea_basket'), cancel: false })
   // Check the underlying rows, including data embedded in the profile and round JSON.
@@ -332,13 +400,12 @@ it('T42 T43 T44 T45 T47 export, backup migration, delete all, validate and resto
   expect(await counts.first()).toEqual(Object.fromEntries(Object.keys(beforeDelete).map((k) => [k, 0])))
   expect((await request('parent/family')).status).toBe(403)
   await login()
-  await call('parent/restore', { backup: old, confirm: false })
+  const { review } = await reviewFile(old)
+  expect(review).toBeNull()
+  expect((await request('parent/restore', { backup: old, confirm: true })).status).toBe(409)
   expect(await call('game')).toBeNull()
-  await call('parent/restore', { backup: old, confirm: true })
-  await call('parent/restore', {
-    backup: { ...backup, events: [...backup.events, ...backup.events] },
-    confirm: true,
-  })
+  await call('parent/restore', { backup: old, confirm: true, review })
+  await restoreFile({ ...backup, events: [...backup.events, ...backup.events] })
   await expect(
     call('parent/restore', {
       backup: { ...backup, profile_id: crypto.randomUUID() },
@@ -470,7 +537,7 @@ it('P1#42 only approved latest family prompts appear, edits preserve exposure th
   await call('parent/prompts', { prompts: [updated] })
   await expect(save(newRound(g, updated, 'idea_basket'))).rejects.toThrow(/409/)
   const backup = await call<Family>('parent/backup')
-  await call('parent/restore', { backup, confirm: true })
+  await restoreFile(backup)
   expect((await family()).rounds[0].prompt_text).toBe(p.prompt_text)
   expect((await family()).prompts).toHaveLength(3)
 })
@@ -583,7 +650,7 @@ it('Resetting cosmetic choices keeps learning records and removes only selection
   expect(after.events).toEqual(initial.events.filter((e) => e.event_type !== 'cosmetic_selected'))
   expect(after.adventure.deferred_cosmetic_choices).toEqual(['flag_symbols_v1'])
   const backup = await call('parent/backup')
-  await call('parent/restore', { backup, confirm: false })
+  await reviewFile(backup)
 })
 
 it('T35 only one device can expose the same reserved topic and no visit precedes an action', async () => {
@@ -613,8 +680,8 @@ it('T45 old wording, retired exposure and decorations survive an additive catalo
   const retired = bank.find((p) => p.genre === 'story' && p.prompt_id !== r.prompt_id)!
   other.prompt_id = retired.prompt_id
   other.prompt_text = retired.prompt_text
-  await save(other)
-  await call('parent/delete', { round_id: other.round_id, confirm: true, mode: 'keep' })
+  const { revision } = await save(other)
+  await call('parent/delete', { round_id: other.round_id, revision, confirm: true, mode: 'keep' })
   const before = await family()
   const file = await call<Family & { bank_versions?: Record<string, string> }>('parent/backup')
   delete file.bank_versions // Historical exports predate this optional field.
@@ -626,7 +693,7 @@ it('T45 old wording, retired exposure and decorations survive an additive catalo
     bank.splice(bank.indexOf(retired), 1)
     catalogue.version = '1.1.0'
     catalogue.pools.push({ ...catalogue.pools[0], id: 'new_pool' })
-    await call('parent/restore', { backup: file, confirm: true })
+    await restoreFile(file)
     const after = await family()
     expect(after.rounds).toEqual(before.rounds)
     expect(after.adventure).toEqual(before.adventure)
@@ -741,9 +808,14 @@ it('#30 #41 Keeps independent paper notes and grouped ideas intact through delet
   const backup = await call<Family>('parent/backup')
   expect(backup.rounds[0].distinct_idea_count).toBe(1)
   expect(backup.adventure).toEqual(before.adventure)
-  await call('parent/delete', { confirm: true, mode: 'keep', round_id: round.round_id })
+  await call('parent/delete', {
+    confirm: true,
+    mode: 'keep',
+    round_id: round.round_id,
+    revision: backup.rounds[0].revision,
+  })
   expect((await family()).rounds).toHaveLength(0)
-  await call('parent/restore', { backup, confirm: true })
+  await restoreFile(backup)
   const restored = await family()
   expect(restored.paper).toEqual([paper])
   expect(restored.rounds[0]).toMatchObject({
@@ -788,14 +860,14 @@ it.each(['on_device_speech', 'mixed'] as const)(
       distinct_idea_count: r.raw_ideas.length,
       input_mode: 'child_typing',
     })
-    await call('parent/restore', { backup: changed, confirm: true })
+    await restoreFile(changed)
     expect((await family()).rounds[0]).toEqual(expected)
 
     // Older files can identify the input route only at round level.
     const legacy = { ...structuredClone(backup), version: '1.0.0' }
     delete legacy.paper
     for (const fragment of legacy.rounds[0].raw_ideas) delete fragment.input_mode
-    await call('parent/restore', { backup: legacy, confirm: true })
+    await restoreFile(legacy)
     expect((await family()).rounds[0]).toEqual(legacy.rounds[0])
 
     // Do not guess a route from wording if the only source information conflicts.
@@ -834,7 +906,7 @@ it('#43 Preserves explicit consent and invalidated latencies separately through 
   round.selection.choice_latency_valid = false
   await call('parent/observe', { round })
   const backup = await call<Family>('parent/backup')
-  await call('parent/restore', { backup, confirm: true })
+  await restoreFile(backup)
   const restored = await family()
   expect(restored.settings.timing_enabled).toBe(true)
   expect(restored.rounds[0].timing).toEqual(round.timing)
@@ -907,7 +979,12 @@ it('C05 #44 recover a deliberately deleted round only after a fresh review and r
     const { id } = await call<{ id: string }>('parent/snapshot', await snapshotRequest(90))
     const review = async () => (await call<StoredCopy>('parent/read-snapshot', { id })).reference
     const stale = await review()
-    await call('parent/delete', { round_id: r.round_id, mode: 'rewind', confirm: true })
+    await call('parent/delete', {
+      round_id: r.round_id,
+      revision: original.rounds[0].revision,
+      mode: 'rewind',
+      confirm: true,
+    })
     expect((await family()).rounds).toHaveLength(0)
     expect((await request('parent/restore', { backup: stale, confirm: true })).status).toBe(409)
     const ref = await review()

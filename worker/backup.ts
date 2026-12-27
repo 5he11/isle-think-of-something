@@ -240,10 +240,20 @@ export function validate(input: unknown) {
   return b
 }
 export async function restore(store: Store, p: Profile | null, input: unknown) {
-  const { backup, confirm } = z.object({ backup: z.unknown(), confirm: z.boolean() }).parse(input)
+  const { backup, confirm, review } = z
+    .object({ backup: z.unknown(), confirm: z.boolean(), review: z.string().nullable().optional() })
+    .parse(input)
   const b = validate(backup)
   const id = b.profile_id
+  // A replacement can erase a save made after this file was reviewed.
+  // The transaction guard covers the remaining time between this check and the write.
+  const version = p?.version ?? null
   if (confirm) {
+    requireThat(
+      review === version,
+      409,
+      'The family record changed or the review is out of date. Nothing was restored. Check the latest saved copy, then validate and review the backup again.',
+    )
     await store.run(p, [
       store.db.prepare('DELETE FROM profiles'),
       store.create(id, b.settings, b.adventure),
@@ -255,5 +265,5 @@ export async function restore(store: Store, p: Profile | null, input: unknown) {
       ...store.bulk(id, 'deleted', b.retained_round_ids),
     ])
   }
-  return { rounds: b.rounds.length, events: b.events.length }
+  return { rounds: b.rounds.length, events: b.events.length, review: version }
 }

@@ -99,7 +99,7 @@ export async function restoreSnapshot(
     .parse(body)
   requireThat(ref.review === p.version, 409, changed)
   const { backup } = await read(bucket, ref.snapshot_id, ref.etag)
-  return restore(store, p, { backup, confirm })
+  return restore(store, p, { backup, confirm, review: ref.review })
 }
 export async function snapshots(
   bucket: R2Bucket | undefined,
