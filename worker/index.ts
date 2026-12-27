@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { identity, Failure, requireThat, adult, login, type Env } from './access'
-import { Store, conflict } from './repository'
+import { Store, conflict, sameRestore } from './repository'
 import { checkpoint, decorate, reveal, game, reserve } from './child'
 
 const apiHeaders = {
@@ -61,7 +61,7 @@ async function handle(request: Request, env: Env) {
   }
   if (verb === 'POST' && ['/checkpoint', '/reveal', '/decorate', '/probe'].includes(path)) {
     const p = await store.profile()
-    conflict(p)
+    conflict(p && sameRestore(p, body))
     if (path === '/checkpoint') return checkpoint(store, p, body)
     if (path === '/probe') return reserve(store, p, body)
     if (path === '/reveal') return reveal(store, p, body)

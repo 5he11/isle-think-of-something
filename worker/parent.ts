@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { roundSchema, settingsSchema, updateRound } from '../src/domain/types'
 import { initialAdventure, rebuild, resetChoices } from '../src/adventure'
 import { family } from './family'
-import { Store, type Profile, conflict, paperSchema, json } from './repository'
+import { Store, type Profile, conflict, paperSchema, json, restoreId, sameRestore } from './repository'
 import { digest, Failure, requireThat } from './access'
 
 // Match the actual settings the parent saw, even when a child has saved
@@ -12,8 +12,16 @@ function settingsRevision(p: Profile) {
 }
 const revision = z.string().optional()
 const editSettings = z.union([
-  z.strictObject({ settings_revision: revision, settings: settingsSchema }),
-  z.strictObject({ settings_revision: revision, bank_reviewed: z.boolean() }),
+  z.strictObject({
+    restore_id: z.uuid().optional(),
+    settings_revision: revision,
+    settings: settingsSchema,
+  }),
+  z.strictObject({
+    restore_id: z.uuid().optional(),
+    settings_revision: revision,
+    bank_reviewed: z.boolean(),
+  }),
 ])
 
 async function savePaper(store: Store, p: Profile, input: unknown) {
@@ -83,7 +91,9 @@ async function remove(store: Store, p: Profile, input: unknown) {
     .parse(input)
   // Give older tabs without a revision the same recovery path as a stale review.
   requireThat(
-    revision !== undefined && (await store.round(p.id, round_id))?.revision === revision,
+    sameRestore(p, input) &&
+      revision !== undefined &&
+      (await store.round(p.id, round_id))?.revision === revision,
     409,
     'This round changed on another device or this tab is out of date. Nothing was deleted. Reopen Parent Mode and review the latest saved copy before deleting.',
   )
@@ -143,10 +153,14 @@ export async function management(
           .nonnegative()
           .parse(params.get('page') ?? 0),
       )),
+      restore_id: restoreId(p),
       settings_revision: await settingsRevision(p),
       r2: !!bucket,
     }
   requireThat(verb === 'POST', 404, 'Unknown API route.')
+  // Single-round deletion has its own recovery message. Snapshot and file
+  // replacement already compare the full profile version from validation.
+  if (path !== 'delete') conflict(sameRestore(p, body))
   switch (path) {
     case 'settings': {
       const edit = editSettings.parse(body)

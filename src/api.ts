@@ -96,7 +96,7 @@ export type Receipt = {
   offer: string | null
   badge?: boolean
 }
-type Job = { round: Round; request_id: string }
+type Job = { round: Round; request_id: string; restore_id?: string }
 // Keep immutable, ordered snapshots only in the open tab. Retry with the
 // identical request ID even if D1 committed but its response was lost.
 export class SaveQueue {
@@ -106,7 +106,7 @@ export class SaveQueue {
   private revisions = new Map<string, number>()
   constructor(
     private inform: (status: 'pending' | 'confirmed' | 'error', error?: unknown) => void,
-    private saved: (round: Round, receipt: Receipt) => void,
+    private saved: (round: Round, receipt: Receipt, restoreId?: string) => void,
   ) {}
   get unsaved() {
     return this.pending.length > 0
@@ -125,10 +125,14 @@ export class SaveQueue {
   pendingRounds() {
     return this.pending.map((j) => j.round)
   }
-  enqueue(round: Round) {
+  enqueue(round: Round, restore_id?: string) {
     const revision = Math.max(this.revisions.get(round.round_id) ?? 0, round.revision)
     this.revisions.set(round.round_id, revision + 1)
-    this.pending.push({ round: structuredClone({ ...round, revision }), request_id: crypto.randomUUID() })
+    this.pending.push({
+      restore_id,
+      round: structuredClone({ ...round, revision }),
+      request_id: crypto.randomUUID(),
+    })
     void this.flush()
   }
   // A device can reconnect before a failed request settles. Remember that
@@ -152,7 +156,7 @@ export class SaveQueue {
           throw new ApiError(409, 'Check the latest saved copy on the other device.')
         this.retryRequested = false
         this.pending.shift()
-        this.saved(job.round, receipt)
+        this.saved(job.round, receipt, job.restore_id)
       }
       this.inform('confirmed')
     } catch (err) {

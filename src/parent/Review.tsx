@@ -128,7 +128,7 @@ export function Paper({ family, reload }: Props) {
         job={async () => {
           await submission.save(async () => {
             try {
-              await api('/api/parent/paper', data)
+              await api('/api/parent/paper', { ...data, restore_id: family.restore_id })
             } catch (error) {
               if (error instanceof ApiError) throw error
               throw new Error(
@@ -500,7 +500,7 @@ export function Review({
           validateCounts
           job={() =>
             submission.save(async () => {
-              await api('/api/parent/observe', { round: r })
+              await api('/api/parent/observe', { round: r, restore_id: family.restore_id })
               onSaved()
             })
           }
@@ -518,6 +518,7 @@ export function Review({
       </section>
       <section className="card">
         <Exports
+          restore_id={family.restore_id}
           periods={[{ name: 'Single round', start: r.local_date, end: r.local_date, rounds: [round] }]}
           reload={reload}
           pseudonym={family.settings.pseudonym}
@@ -560,6 +561,7 @@ export function Review({
             disabled={!confirm}
             job={async () => {
               await api('/api/parent/delete', {
+                restore_id: family.restore_id,
                 round_id: r.round_id,
                 revision: r.revision,
                 mode,

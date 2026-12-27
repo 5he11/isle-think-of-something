@@ -250,3 +250,68 @@ test('T04 T06 T50 Stop stays visible and usable at 200% browser zoom', async ({ 
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test.describe('Tablet zoom', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 768, height: 1024 } })
+  test('T50 typing uncovers the draft after a pan at 200% pinch zoom', async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    await freshFamily(request, baseURL, { reduced_motion: true })
+    await page.goto('/')
+    for (const name of ['Start a visit', /^Change Lab/, 'Draw a topic', 'Some', 'Skip character'])
+      await button(page, name).tap()
+    const draft = page.getByRole('textbox', { name: 'Idea', exact: true })
+    await draft.tap()
+    await page.keyboard.insertText('a paper')
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBe(2)
+
+    // Pan over the draft without moving focus. The document itself cannot
+    // scroll, leaving only the browser's zoomed visual viewport free to move.
+    for (let step = 0; step <= 16; step++) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: step ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: 9, y: 500 - 31 * step }],
+      })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect
+      .poll(() =>
+        draft.evaluate(
+          (el) =>
+            el.getBoundingClientRect().top <
+            document.querySelector('main nav')!.getBoundingClientRect().bottom,
+        ),
+      )
+      .toBe(true)
+    await expect(draft).toBeFocused()
+    await page.keyboard.insertText(' kite')
+    await expect(draft).toHaveValue('a paper kite')
+    await expect
+      .poll(() =>
+        draft.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          const bar = document.querySelector('main nav')!.getBoundingClientRect()
+          const view = visualViewport!
+          return (
+            scrollY === 0 &&
+            view.scale === 2 &&
+            bar.top >= view.offsetTop - 1 &&
+            box.top >= bar.bottom &&
+            box.bottom <= view.offsetTop + view.height
+          )
+        }),
+      )
+      .toBe(true)
+    const stop = await button(page, 'Stop').evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const view = visualViewport!
+      return { x: box.left + box.width / 2 - view.offsetLeft, y: box.top + box.height / 2 - view.offsetTop }
+    })
+    await page.touchscreen.tap(stop.x, stop.y)
+    await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  })
+})

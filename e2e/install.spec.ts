@@ -30,6 +30,10 @@ test('C04 Chromium installs and launches the game in a disposable standalone win
       executablePath: chromiumExecutable(system) ?? chromium.executablePath(),
       headless: true,
       viewport: null,
+      // Regular Chrome starts Crashpad even in headless mode. Keep its crash
+      // reporter off in this synthetic test rather than allowing writes into
+      // the deliberately blocked XDG shortcut/configuration paths.
+      args: ['--disable-crashpad-for-testing'],
       env: {
         HOME: home,
         PATH: join(root, 'bin'),

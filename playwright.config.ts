@@ -38,13 +38,20 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      'npx wrangler d1 migrations apply DB --local --persist-to ' +
+      'npx --offline wrangler d1 migrations apply DB --local --persist-to ' +
       state +
-      ' && npx wrangler dev --config dist/isle_think_of_something/wrangler.json --local --ip 127.0.0.1 --port 4216 --persist-to ' +
+      ' && npx --offline wrangler dev --config dist/isle_think_of_something/wrangler.json --local --ip 127.0.0.1 --port 4216 --inspector-port 0 --persist-to ' +
       state +
       ' --var "PARENT_PIN:' +
       testPin +
       '"',
+    // Verification uses only the pinned local CLI and disposable loopback state.
+    env: {
+      WRANGLER_NO_SKILLS_UPDATE_PROMPTS: 'true',
+      WRANGLER_SEND_METRICS: 'false',
+      WRANGLER_SEND_ERROR_REPORTS: 'false',
+      DO_NOT_TRACK: '1',
+    },
     url: baseURL + '/api/game',
     timeout: 90000,
     reuseExistingServer: false,

@@ -240,3 +240,128 @@ test('C02 stale Settings and Prompts cannot undo a timing or topic withdrawal', 
     await Promise.all([tablet.close(), laptop.close()])
   }
 })
+
+test('C02 C05 T41 T43 a restored round rejects an old review at the same revision and serialises fresh edits', async ({
+  browser,
+  tabletBrowser,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  const tablet = await tabletBrowser.newPage({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 820, height: 1180 },
+  })
+  const laptop = await browser.newPage({ baseURL, hasTouch: false, viewport: { width: 1366, height: 820 } })
+  const openRound = async (device: Page) => {
+    await device.goto('/')
+    await click(device, 'Parent Mode')
+    await device.getByLabel('Parent PIN', { exact: true }).fill(testPin)
+    await click(device, 'Unlock')
+    await device.locator('.history button').click()
+  }
+  try {
+    await laptop.goto('/')
+    await start(laptop)
+    await laptop.getByLabel('Idea', { exact: true }).fill(idea)
+    await click(laptop, 'Add idea')
+    await click(laptop, 'Stop')
+    await expect(laptop.getByText('Your ideas are saved.', { exact: true })).toBeVisible()
+    await openRound(laptop)
+    await click(laptop, 'Family data')
+    await click(laptop, 'Prepare backup')
+    const download = laptop.waitForEvent('download')
+    await click(laptop, 'Download')
+    const file = await (await download).path()
+    await click(laptop, 'Rounds')
+    await laptop.locator('.history button').click()
+    await saveNote(laptop, firstNote)
+    await openRound(tablet)
+    await expect(observation(tablet)).toHaveValue(firstNote)
+    const old = (await family.read()).rounds[0]
+
+    await click(laptop, 'Family data')
+    const removeAll = laptop.getByLabel(/removes the entire family/)
+    await removeAll.check()
+    await laptop.getByLabel('Backup file', { exact: true }).setInputFiles(file)
+    await click(laptop, 'Validate and review')
+    await laptop.getByLabel(/Replace this profile/).check()
+    const restored = laptop.waitForResponse('**/api/parent/family?*')
+    await click(laptop, 'Confirm restore')
+    expect((await restored).ok()).toBe(true)
+    await expect(removeAll).not.toBeChecked()
+    await expect(laptop.getByRole('button', { name: 'Confirm permanent deletion' })).toHaveCount(0)
+    await click(laptop, 'Rounds')
+    await laptop.locator('.history button').click()
+    await expect(observation(laptop)).toHaveValue('')
+    await saveNote(laptop, revisedNote)
+    const latest = await family.read()
+    expect(latest.rounds[0]).toMatchObject({
+      round_id: old.round_id,
+      revision: old.revision,
+      parent_observation: revisedNote,
+      raw_ideas: old.raw_ideas,
+    })
+    await saveNote(tablet, staleNote, 409)
+    await expect(observation(tablet)).toHaveValue(staleNote)
+    await expect(tablet.getByRole('alert')).toContainText('changed on another device')
+    await tablet.getByText('Delete this round', { exact: true }).click()
+    await tablet.getByLabel('Adventure memory').selectOption('rewind')
+    await tablet.getByLabel(/Remove this round with/).check()
+    const deletion = tablet.waitForResponse('**/api/parent/delete')
+    await click(tablet, 'Confirm deletion')
+    expect((await deletion).status()).toBe(409)
+    await expect(tablet.getByRole('alert').filter({ hasText: 'Nothing was deleted' })).toBeVisible()
+    expect(await family.read()).toEqual(latest)
+
+    // Abandon the rejected draft and race two edits from the same restored copy.
+    await openRound(tablet)
+    await expect(observation(tablet)).toHaveValue(revisedNote)
+    const devices = [tablet, laptop]
+    const edits = ['A green kite', 'A paper boat']
+    let release!: () => void
+    const hold = new Promise<void>((done) => {
+      release = done
+    })
+    await Promise.all(
+      devices.map(async (device, i) => {
+        await observation(device).fill(edits[i])
+        await device.route(
+          '**/api/parent/observe',
+          async (route) => {
+            await hold
+            await route.continue()
+          },
+          { times: 1 },
+        )
+      }),
+    )
+    const replies = devices.map((device) => device.waitForResponse('**/api/parent/observe'))
+    try {
+      await Promise.all(
+        devices.map(async (device) => {
+          const sending = device.waitForRequest('**/api/parent/observe')
+          await click(device, 'Save observations')
+          await sending
+        }),
+      )
+    } finally {
+      release()
+    }
+    const statuses = (await Promise.all(replies)).map((response) => response.status())
+    expect([...statuses].sort()).toEqual([200, 409])
+    const loser = statuses.indexOf(409)
+    await expect(devices[loser].getByRole('alert')).toBeVisible()
+    await expect(observation(devices[loser])).toHaveValue(edits[loser])
+    const after = await family.read()
+    expect(after.rounds[0]).toEqual({
+      ...latest.rounds[0],
+      revision: old.revision + 1,
+      parent_observation: edits[statuses.indexOf(200)],
+    })
+    expect(after.events).toEqual(latest.events)
+  } finally {
+    await Promise.all([tablet.close(), laptop.close()])
+  }
+})

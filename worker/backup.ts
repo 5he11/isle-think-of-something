@@ -261,16 +261,20 @@ export async function restore(store: Store, p: Profile | null, input: unknown) {
       409,
       'The family record changed or the review is out of date. Nothing was restored. Check the latest saved copy, then validate and review the backup again.',
     )
-    await store.run(p, [
-      store.db.prepare('DELETE FROM profiles'),
-      store.create(id, b.settings, b.adventure),
-      ...store.bulk(id, 'rounds', b.rounds),
-      ...store.bulk(id, 'events', b.events),
-      ...store.bulk(id, 'prompts', b.prompts),
-      ...store.bulk(id, 'paper', b.paper),
-      ...store.bulk(id, 'exposure', b.seen),
-      ...store.bulk(id, 'deleted', b.retained_round_ids),
-    ])
+    await store.run(
+      p,
+      [
+        store.db.prepare('DELETE FROM profiles'),
+        store.create(id, b.settings, b.adventure),
+        ...store.bulk(id, 'rounds', b.rounds),
+        ...store.bulk(id, 'events', b.events),
+        ...store.bulk(id, 'prompts', b.prompts),
+        ...store.bulk(id, 'paper', b.paper),
+        ...store.bulk(id, 'exposure', b.seen),
+        ...store.bulk(id, 'deleted', b.retained_round_ids),
+      ],
+      { restoring: true },
+    )
   }
   return { rounds: b.rounds.length, events: b.events.length, review: version }
 }
