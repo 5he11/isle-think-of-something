@@ -52,13 +52,20 @@ export function useRoundControls() {
       position()
       reveal()
     }
+    // A keyboard can pan the viewport after its last resize. Check the field
+    // when typing resumes, leaving the player free to scroll between edits.
+    const onInput = () => {
+      if (viewport && viewport.height < window.innerHeight) reveal()
+    }
     position()
     main.addEventListener('focusin', reveal)
+    main.addEventListener('input', onInput)
     viewport?.addEventListener('scroll', position)
     viewport?.addEventListener('resize', resize)
     return () => {
       cancelAnimationFrame(frame)
       main.removeEventListener('focusin', reveal)
+      main.removeEventListener('input', onInput)
       viewport?.removeEventListener('scroll', position)
       viewport?.removeEventListener('resize', resize)
     }
