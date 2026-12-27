@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-sI/UC6M/BeFqU9kSTXdzKHTTGgJrXhE3hHUEX7P5pn0='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-rpA3RZ6ejEA8FhQu8jbA1iiY1u1KuL28MKHNzpGUcG8='">
   <title>Isle · Adult local-speech capability check</title>
   <style>
     body { font: 1rem/1.6 system-ui,sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #162e3d; background: #f6fbfb; }
@@ -20,7 +20,7 @@
     <ol>
       <li>Open this saved file in the browser you would use for the game. Check availability. If a matching local model is downloadable, you can explicitly request the browser to install it while connected. No microphone is requested during installation. Keep this same tab open; do not reload.</li>
       <li>Disconnect Wi-Fi, Ethernet and mobile data. Confirm below only after the device is offline. Select <strong>Listen offline</strong> and allow a temporary microphone permission if asked.</li>
-      <li>Say <strong>Blue shells beside a green kite</strong>. If words appear, report only whether recognition succeeded, the device/OS/browser version and whether the local model was dictation or command. Do not send a recording or your transcript.</li>
+      <li>Say <strong>Blue shells beside a green kite</strong>. Report only whether the final words recognizably matched the invented phrase, were unrelated, or no final words appeared; include the device/OS/browser version and the displayed local mode. Do not send a recording or your transcript.</li>
     </ol>
     <fieldset>
       <legend>Local recognition only</legend>
@@ -28,29 +28,36 @@
       <button type="button" id="install" disabled>Download browser's offline model</button>
       <p id="availability" role="status" aria-live="polite">Not checked</p>
       <p><label><input type="checkbox" id="offline"> I have disconnected all internet connections.</label></p>
-      <button type="button" id="listen" disabled>Listen offline</button>
-      <button type="button" id="cancel" disabled>Cancel check/listening</button>
+      <button type="button" id="listen" disabled>Listen offline (up to 20 seconds)</button>
+      <button type="button" id="cancel" disabled>Cancel check/listening or clear transcript</button>
       <p id="status" role="status" aria-live="polite">Not listening.</p>
       <p>Temporary transcript: <output id="result" aria-live="polite" aria-label="Temporary invented transcript"></output></p>
     </fieldset>
-    <p class="note">A supported local engine may still fail to recognize words. This probe never uses cloud recognition. It does not establish OS/browser retention, privacy, game correction/Stop or the family application's acceptance. Close the file and remove any temporary microphone permission after testing. The model download is an optional browser operation; availability alone is not recognition.</p>
+    <p class="note">The probe requests cancellation after 20 seconds, including availability checks and permission prompts. Check that the browser's microphone indicator ends; if it does not, close this tab and remove its temporary permission. Clear the temporary transcript whenever you wish. A supported local engine may still fail to recognize words. This probe never uses cloud recognition. It does not establish OS/browser retention, privacy, game correction/Stop or the family application's acceptance. Close the file and remove any temporary microphone permission after testing. The model download is an optional browser operation; availability alone is not recognition.</p>
   </main>
   <script>
     (() => {
       'use strict'
       const lang = 'en-GB'
+      const capabilityLimitMs = 10000, attemptLimitMs = 20000
       const byId = id => document.getElementById(id)
       const check = byId('check'), install = byId('install'), listen = byId('listen')
       const cancel = byId('cancel'), offline = byId('offline'), availability = byId('availability')
       const status = byId('status'), result = byId('result')
       let epoch = 0, current = null, busy = false, pack = null
-      let installing = false
+      let installing = false, deadlineTimer = null
 
       function localPage() {
-        return window.isSecureContext &&
-          (location.protocol === 'file:' ||
-            (['http:', 'https:'].includes(location.protocol) &&
-              ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)))
+        if (!window.isSecureContext || window.top !== window.self) return false
+        const { protocol, hostname, pathname } = location
+        if (protocol === 'file:') {
+          // Do not treat a remote file authority, UNC share or encoded path
+          // separator as a saved local file.
+          return hostname === '' && pathname.startsWith('/') &&
+            !pathname.startsWith('//') && !/%(?:2f|5c)/i.test(pathname)
+        }
+        return ['http:', 'https:'].includes(protocol) &&
+          ['127.0.0.1', '[::1]'].includes(hostname)
       }
       function offlineReady() {
         return localPage() && offline.checked && navigator.onLine === false && !document.hidden
@@ -66,10 +73,14 @@
         install.disabled = busy || !pack?.download || !navigator.onLine ||
           typeof engine()?.install !== 'function'
         listen.disabled = busy || !pack?.ready || !offlineReady()
-        cancel.disabled = !busy && !current
+        cancel.disabled = !busy && !current && !result.textContent
       }
       function end(message, clear = true) {
         ++epoch
+        if (deadlineTimer !== null) {
+          window.clearTimeout(deadlineTimer)
+          deadlineTimer = null
+        }
         const old = current
         current = null
         busy = false
@@ -84,6 +95,11 @@
         if (clear) result.textContent = ''
         status.textContent = message
         render()
+      }
+      function armDeadline(mine, milliseconds, message) {
+        deadlineTimer = window.setTimeout(() => {
+          if (mine === epoch) end(message)
+        }, milliseconds)
       }
       const request = quality => ({
         langs: [lang], processLocally: true, ...(quality ? { quality } : {}),
@@ -123,6 +139,7 @@
         }
         const mine = ++epoch
         busy = true
+        armDeadline(mine, capabilityLimitMs, 'Local capability check timed out. No local model was verified.')
         render()
         try {
           const found = await inspect(Engine, new Engine(), mine)
@@ -165,6 +182,9 @@
         end('Rechecking the installed local model while offline.')
         const mine = ++epoch
         busy = true
+        // Bound the entire explicitly selected attempt, including an
+        // unresolved native availability or microphone-permission request.
+        armDeadline(mine, attemptLimitMs, '20-second local attempt ended. Listening cancelled; no words retained.')
         render()
         let session
         try {
@@ -172,6 +192,9 @@
           current = session
           const found = await inspect(Engine, session, mine)
           if (mine !== epoch || current !== session) return
+          // Report the actual freshly inspected offline mode, not a stale
+          // availability/quality result from before disconnection.
+          showPack(found)
           if (!found?.ready || !offlineReady()) throw new Error()
           session.lang = lang
           if (found.quality) {
@@ -197,8 +220,9 @@
             if (!final?.isFinal) return
             const words = final[0]?.transcript
             if (!words?.trim()) return end('No final words were recognized.')
-            end('Actual final words returned by the offline local session. Check them privately.', false)
+            end('Local session returned final words. Compare them privately with the invented phrase: recognizable, unrelated, or no final words is the result to report.', false)
             result.textContent = words
+            render()
           }
           session.onnomatch = session.onend = () => {
             if (stillListening()) end('Capture ended without final words. No success is established.')
@@ -219,7 +243,7 @@
         ? 'Probe cancelled. A browser model download already requested may continue separately.'
         : 'Check/listening cancelled. No words retained.'))
       offline.addEventListener('change', () => {
-        if (!offline.checked && (current || busy)) end('Offline confirmation withdrawn. Check/listening cancelled.')
+        if (!offline.checked && (current || busy || result.textContent)) end('Offline confirmation withdrawn. Check/listening cancelled and transcript cleared.')
         else render()
       })
       window.addEventListener('online', () => {
@@ -232,7 +256,7 @@
         else render()
       })
       window.addEventListener('pagehide', () => end('Page closed. No words retained.'))
-      if (!localPage()) end('Use the saved file or a private secure loopback address only. This page will not listen here.')
+      if (!localPage()) end('Open the saved local file or a numeric secure loopback address in a top-level tab only. This page will not listen here.')
       render()
     })()
   </script>
