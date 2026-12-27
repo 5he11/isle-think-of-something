@@ -6,12 +6,13 @@ const login = '/api/parent/login'
 async function emptyIsland(request: APIRequestContext, baseURL?: string) {
   if (baseURL !== 'http://127.0.0.1:4216') throw new Error('Local Playwright server required')
   // Each browser starts at setup on the disposable D1 database.
-  if (await (await request.get('/api/game')).json()) {
+  const previous = await (await request.get('/api/game')).json()
+  if (previous) {
     const auth = await request.post(login, { headers: { origin: baseURL }, data: { pin } })
     expect(auth.ok()).toBe(true)
     const reset = await request.post('/api/parent/delete-all', {
       headers: { origin: baseURL, 'X-Parent': (await auth.json()).token },
-      data: { confirm: true },
+      data: { confirm: true, restore_id: previous.restore_id },
     })
     expect(reset.ok()).toBe(true)
   }

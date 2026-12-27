@@ -329,7 +329,8 @@ export const roundSchema = z
   })
 export type Round = z.infer<typeof roundSchema>
 export type Family = {
-  // Only the live Parent Mode response includes this concurrency check.
+  // Live concurrency checks stay outside round records and portable backups.
+  restore_id?: string
   settings_revision?: string
   profile_id: string
   settings: Settings
@@ -346,6 +347,7 @@ export type Family = {
   }[]
 }
 export type Game = {
+  restore_id?: string
   profile_id: string
   settings: Settings
   seen: string[]

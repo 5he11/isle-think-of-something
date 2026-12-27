@@ -13,7 +13,7 @@ import {
 import { supportFor } from '../src/parent/adaptation'
 import { choose, explore, type RewardEvent } from '../src/adventure'
 import rules from '../src/content/milestones.json'
-import { type Profile, Store, conflict, json } from './repository'
+import { type Profile, Store, conflict, json, restoreId } from './repository'
 import { Failure, requireThat } from './access'
 
 type Context = Round['reward_context']
@@ -165,6 +165,7 @@ export async function game(store: Store, p: Profile): Promise<Game> {
   }
   return {
     profile_id: p.id,
+    restore_id: restoreId(p),
     settings: {
       ...settings,
       display_name: '',

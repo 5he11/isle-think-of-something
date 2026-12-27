@@ -324,6 +324,7 @@ export function Prompts({ family, reload }: Props) {
           disabled={!!errors.length || (!consent && valid.some((p) => p.review_status === 'approved'))}
           job={async () => {
             await api('/api/parent/prompts', {
+              restore_id: family.restore_id,
               prompts: valid.map((p) => ({
                 ...p,
                 review_status:

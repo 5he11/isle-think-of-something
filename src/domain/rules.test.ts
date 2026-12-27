@@ -104,7 +104,7 @@ describe('Child control', () => {
     }
   })
   it('C03 C05 reloading keeps pending revisions but accepts an older restored checkpoint when idle', async () => {
-    const jobs: { request_id: string; round: Round }[] = []
+    const jobs: { request_id: string; round: Round; restore_id: string }[] = []
     vi.stubGlobal('fetch', async (_path: string, opts: RequestInit) => {
       const job = JSON.parse(String(opts.body))
       jobs.push(job)
@@ -116,16 +116,19 @@ describe('Child control', () => {
       const status = vi.fn()
       const queue = new SaveQueue(status, vi.fn())
       const active = { ...make(), revision: 2 }
-      queue.enqueue(active)
+      const before = crypto.randomUUID()
+      const after = crypto.randomUUID()
+      queue.enqueue(active, before)
       await vi.waitFor(() => expect(status).toHaveBeenCalledWith('error', expect.any(Error)))
       queue.resetSavedRevisions()
-      queue.enqueue({ ...active, stage: 'STOPPED' })
+      queue.enqueue({ ...active, stage: 'STOPPED' }, before)
       await vi.waitFor(() => expect(queue.unsaved).toBe(false))
       expect(jobs[0]).toEqual(jobs[1])
       expect(jobs[2].round.revision).toBe(3)
       queue.resetSavedRevisions()
-      queue.enqueue(active)
+      queue.enqueue(active, after)
       await vi.waitFor(() => expect(queue.unsaved).toBe(false))
+      expect(jobs.map((job) => job.restore_id)).toEqual([before, before, before, after])
       expect(jobs[3].round.revision).toBe(2)
       expect(jobs[3].request_id).not.toBe(jobs[0].request_id)
     } finally {

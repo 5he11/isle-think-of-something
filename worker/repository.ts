@@ -31,6 +31,16 @@ export function conflict(ok: unknown): asserts ok {
     'This record has changed on another device. Keep this tab open and review the saved copy in Parent Mode.',
   )
 }
+// Original profiles have a single write UUID. A replacement gets a second,
+// stable UUID so an old device cannot reuse a restored round's revision.
+// Only the write UUID rotates on ordinary commits. Neither belongs in a backup.
+export function restoreId(p: Profile): string | undefined {
+  return p.version.split(':')[1]
+}
+export function sameRestore(p: Profile, input: unknown) {
+  const { restore_id } = z.object({ restore_id: z.uuid().optional() }).parse(input)
+  return restore_id === restoreId(p)
+}
 export const json = JSON.stringify
 export const pageSize = 40
 export class Store {
@@ -54,7 +64,7 @@ export class Store {
       p.version === (await this.query('SELECT version FROM profiles WHERE id=?', p.id).first('version')),
     )
   }
-  async run(expected: Profile | null, statements: D1PreparedStatement[]) {
+  async run(expected: Profile | null, statements: D1PreparedStatement[], options?: { restoring: true }) {
     const guard = expected
       ? this.query(
           'INSERT OR REPLACE INTO transaction_guard VALUES(EXISTS(SELECT 1 FROM profiles WHERE id=? AND version=?))',
@@ -65,7 +75,8 @@ export class Store {
           'INSERT OR REPLACE INTO transaction_guard VALUES(NOT EXISTS(SELECT 1 FROM profiles))',
         )
     try {
-      const version = crypto.randomUUID()
+      const restored = options?.restoring ? crypto.randomUUID() : expected && restoreId(expected)
+      const version = crypto.randomUUID() + (restored ? ':' + restored : '')
       await this.db.batch([guard, ...statements, this.query('UPDATE profiles SET version=?', version)])
       if (expected) expected.version = version
     } catch (e) {

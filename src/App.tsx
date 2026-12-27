@@ -124,7 +124,7 @@ export function App() {
     // is offline. Never offer a second branch of a stopped or skipped round.
     if (game?.resume) setGame((g) => (g ? { ...g, resume: null } : g))
     const current = session.current
-    if (!current || round.revision !== 0) return queue.enqueue(round)
+    if (!current || round.revision !== 0) return queue.enqueue(round, game?.restore_id)
     const record = structuredClone(round)
     record.reward_context.session = {
       id: current.id,
@@ -137,7 +137,7 @@ export function App() {
     current.started = true
     current.afterReveal = false
     current.returned = false
-    queue.enqueue(record)
+    queue.enqueue(record, game?.restore_id)
   }
   const [queue] = useState(
     () =>
@@ -158,9 +158,9 @@ export function App() {
               : '',
           )
         },
-        (round, receipt) => {
+        (round, receipt, restore_id) => {
           setGame((g) =>
-            g
+            g && g.profile_id === round.profile_id && g.restore_id === restore_id
               ? {
                   ...g,
                   adventure: receipt.adventure,
@@ -175,7 +175,11 @@ export function App() {
           ) {
             setBadge(!!receipt.badge)
             if (!receipt.offer) return
-            void api<{ ok: boolean }>('/api/reveal', { pool: receipt.offer, round_id: round.round_id })
+            void api<{ ok: boolean }>('/api/reveal', {
+              restore_id,
+              pool: receipt.offer,
+              round_id: round.round_id,
+            })
               .then((result) => {
                 if (
                   result.ok &&
@@ -256,7 +260,7 @@ export function App() {
       r.actions.push('stop')
       r.skips.stop_reason = 'child_choice'
       r.skips.round_stopped_early = true
-      queue.enqueue(r)
+      queue.enqueue(r, game?.restore_id)
     }
     completed.current = null
     navigate('stopped')
@@ -273,7 +277,8 @@ export function App() {
     void load()
   }
   async function reload() {
-    const attempt = request.current
+    // A late pre-restore history read must not replace the newer review.
+    const attempt = ++request.current
     const f = await loadFamily()
     if (request.current === attempt && pageRef.current === 'parent') setFamily(f)
   }
@@ -565,7 +570,11 @@ export function App() {
           reserveProbe={async (round) => {
             if (queue.unsaved) void queue.flush()
             if (queue.unsaved) throw new Error('Pending saves')
-            const claim = api('/api/probe', { round: roundSchema.parse(round), cancel: false })
+            const claim = api('/api/probe', {
+              restore_id: game.restore_id,
+              round: roundSchema.parse(round),
+              cancel: false,
+            })
             claims.current.set(round.round_id, claim)
             try {
               await claim
@@ -576,17 +585,23 @@ export function App() {
               if (
                 !current ||
                 current.profile_id !== round.profile_id ||
+                current.restore_id !== game.restore_id ||
                 !current.seen.includes(round.prompt_id)
               )
                 throw e
-              setGame((g) => (g ? { ...g, seen: current.seen } : g))
+              setGame((g) =>
+                g && g.profile_id === current.profile_id && g.restore_id === current.restore_id
+                  ? { ...g, seen: current.seen }
+                  : g,
+              )
               return null
             } finally {
               claims.current.delete(round.round_id)
             }
           }}
           onCancelProbe={(round) => {
-            const release = () => api('/api/probe', { round, cancel: true }).catch(() => undefined)
+            const release = () =>
+              api('/api/probe', { restore_id: game.restore_id, round, cancel: true }).catch(() => undefined)
             // The request must settle first. Never block Stop on a network response.
             void Promise.resolve(claims.current.get(round.round_id)).then(release, release)
           }}
@@ -644,7 +659,13 @@ export function App() {
           home={(exit) => {
             if (completed.current) {
               const round_id = completed.current.round_id
-              void api('/api/decorate', { item: null, pool: decoration, exit, round_id }).catch(() => {
+              void api('/api/decorate', {
+                restore_id: game?.restore_id,
+                item: null,
+                pool: decoration,
+                exit,
+                round_id,
+              }).catch(() => {
                 // The choice remains available. No exit observation is inferred if delivery fails.
               })
             }
@@ -652,7 +673,11 @@ export function App() {
           }}
           apply={async (item) => {
             const visit = decorationVisit.current
-            const state = await api<AdventureState>('/api/decorate', { pool: decoration, item })
+            const state = await api<AdventureState>('/api/decorate', {
+              restore_id: game?.restore_id,
+              pool: decoration,
+              item,
+            })
             // Stop and Skip can both lead back to the same pool. A late reply
             // must not close the new menu or overwrite a newer island snapshot.
             if (decorationVisit.current !== visit) return
