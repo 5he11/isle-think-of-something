@@ -181,13 +181,27 @@ async function verify(local) {
   }
   const failed = await call(503, '/api/parent/settings', { ...adult, body: edit })
   check(failed.error.startsWith('Storage limit'), 'quota feedback')
+  // A backup needs read access and an active parent session. Even a correct
+  // PIN must not open a new session if D1 cannot record the attempt.
+  await db
+    .prepare(
+      "CREATE TRIGGER fail_login BEFORE INSERT ON pin_attempts BEGIN SELECT RAISE(ABORT,'quota exceeded'); END",
+    )
+    .run()
+  const blocked = await call(503, login, { jwt: renewal, body: { pin } })
+  check(blocked.error.startsWith('Storage limit') && !('token' in blocked), 'login during write limit')
+  await call(403, backup, { jwt: renewal })
   const after = await call(200, backup, adult)
   check(JSON.stringify(after) === JSON.stringify(before), 'backup changed after failed save')
+  await db.prepare('DROP TRIGGER fail_login').run()
   await db.prepare('DROP TRIGGER fail_save').run()
   await call(200, '/api/parent/settings', { ...adult, body: edit })
   check((await call(200, backup, adult)).settings.reduced_motion, 'retry was not committed')
   await call(200, '/api/parent/logout', { ...adult, body: {} })
   await call(403, backup, adult)
+  const fresh = await call(200, login, { jwt: renewal, body: { pin } })
+  const recovered = await call(200, backup, { jwt: renewal, token: fresh.token })
+  check(recovered.settings.reduced_motion, 'fresh unlock after write recovery')
   check(jwks === 1 && unexpected === 0, 'unexpected outbound traffic')
 }
 

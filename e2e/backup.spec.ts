@@ -335,3 +335,57 @@ test('C05 restoring an older active round in the same tab allows the next save',
   expect(after.revision).toBe(before.revision + 1)
   expect(after.raw_ideas.map((idea) => idea.text)).toEqual(['fresh idea'])
 })
+
+test('C05 an unlocked parent can download saved data during a write limit while a new unlock waits', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  // Trigger the preview privacy check with the same synthetic number as the export test.
+  const family = await freshFamily(request, baseURL, { pseudonym: '000 000 0000' })
+  const before = await family.read()
+  const field = page.getByLabel('Parent PIN', { exact: true })
+  const unlock = async () => {
+    await field.fill(pin)
+    await click(page, 'Unlock')
+  }
+  await page.goto('/')
+  await click(page, 'Parent Mode')
+  await unlock()
+  await click(page, 'Settings')
+  await page.getByLabel('Export pseudonym').fill('Unsaved draft')
+
+  // scripts/verify-access.mjs causes these failures in local D1. Here leave the
+  // backup endpoint connected to the Worker so we can check the downloaded file.
+  const quota = {
+    status: 503,
+    json: { error: 'Storage limit reached. Keep this tab open and retry when capacity returns.' },
+  }
+  await page.route('**/api/parent/settings', (route) => route.fulfill(quota), { times: 1 })
+  await click(page, 'Save all settings')
+  await expect(page.getByText(quota.json.error, { exact: true })).toBeVisible()
+  await click(page, 'Family data')
+  const writes: string[] = []
+  page.on('request', (req) => {
+    if (req.method() === 'POST') writes.push(new URL(req.url()).pathname)
+  })
+  const { text } = await download(page, 'Prepare backup', 'isle-backup.json')
+  const copy = JSON.parse(text) as Family
+  expect(copy.profile_id).toBe(before.profile_id)
+  expect(copy.settings).toEqual(before.settings)
+  expect(text).not.toContain('Unsaved draft')
+  expect(writes).toEqual([])
+
+  await click(page, 'Lock and exit')
+  await click(page, 'Parent Mode')
+  await page.route('**/api/parent/login', (route) => route.fulfill(quota), { times: 1 })
+  await unlock()
+  await expect(page.getByRole('alert')).toContainText(quota.json.error)
+  await expect(field).toHaveValue('')
+  await expect(field).toHaveAttribute('aria-invalid', 'false')
+  await expect(button(page, 'Family data')).toHaveCount(0)
+  await expect(button(page, 'Download')).toHaveCount(0)
+  await unlock()
+  await click(page, 'Settings')
+  await expect(page.getByLabel('Export pseudonym')).toHaveValue(before.settings.pseudonym)
+})

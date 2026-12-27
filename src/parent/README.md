@@ -42,6 +42,8 @@ Use **Review local copy** to check and download unconfirmed records privately be
 
 ## Private copies
 
+If you see **Storage limit reached**, keep the original tab open. An open Parent Mode session can still download the last saved records if the database can read them. Keep a private copy of unsaved edits before changing screens. Use **Family data → Prepare backup → Download**. The backup excludes failed saves. A fresh unlock needs database writes, even with the correct PIN. If it fails with a storage message, wait for capacity to return before trying again.
+
 Check every preview carefully. Preparing a replacement backup closes the old preview. If the new output triggers a warning, review it again before downloading or copying. The local pattern scan can miss names and identifying details. Copying a report puts it on the device clipboard. Only the parent can mark a submission. The game never submits records to an AI service. Use **Family data** for a full backup or a validated restore. A report is not a restorable backup.
 
 Run `npm test -- src/parent` for synthetic domain and component checks, including T17, T46–49, T62–63 and T65. The full browser suite exercises the protected gate and review on another device.

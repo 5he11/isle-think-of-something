@@ -4,21 +4,21 @@ This is the evidence index for [release issue #40](https://github.com/5he11/isle
 
 ## Verification results
 
-The [browser history fix](#restoring-parent-mode-from-browser-history) passed the TypeScript and Vite build, 210 Vitest tests in 20 files and 31 requests to the compiled Worker. The three [native history checks][history-cache] passed in Chromium 156, Chrome for Testing 159 and Edge 159 on Linux. Each confirmed two restorations from memory and refusal of the old session by the local Worker. All 22 additional browser cases passed, eight in Chromium, seven in Firefox and seven in WebKit. The 25 focused cases covered the history cache, sign-in, restoration of pending work, backups and installation.
-
-The earlier [Stop and session update](#stop-enlarged-text-and-delayed-replies) passed local D1 migrations, TypeScript, Vite and 207 Vitest tests in 20 files with Node.js 24.22.3. The [compiled Worker](#signed-sessions-in-the-compiled-worker) passed 31 local requests. All 90 Playwright cases in 16 files passed on Linux.
+The [browser history fix](#restoring-parent-mode-from-browser-history) passed the TypeScript and Vite build and 210 Vitest tests in 20 files with Node.js 24.22.3. The expanded [compiled Worker checks](#signed-sessions-in-the-compiled-worker) passed 35 requests. All 94 applicable Playwright cases in 17 files passed on Linux against the same build.
 
 | Browser | Cases passed |
 | --- | ---: |
-| Chromium 156.0.8078.79 | 32 of 32 |
-| Firefox 162.0.1 | 29 of 29 |
-| WebKit 27.2 | 29 of 29 |
+| Chromium 156.0.8078.79 | 34 of 34 |
+| Firefox 162.0.1 | 30 of 30 |
+| WebKit 27.2 | 30 of 30 |
 
-The two groups of 42 and 48 cases used isolated local Workers, separate D1 databases and synthetic records. Each case counts once. Extra checks with Chrome and Edge, the isolated clipboard and spreadsheet software are separate. No test used the private family database.
+The browser results combine 22 parent and recovery cases, one Chromium history case, two groups of 32 and 36 remaining cases and three new backup cases. Each browser, file and test title counts once. The history test enables Chromium's native back/forward cache and excludes Firefox and WebKit. It also passed separately in Chrome for Testing 159 and Edge 159. All three confirmed two restorations from memory and refusal of the old session by the local Worker. All runs used disposable local databases and invented data. The private family database was not used for testing.
+
+The earlier [Stop and session update](#stop-enlarged-text-and-delayed-replies) passed 207 Vitest tests and 90 Playwright cases.
 
 The previous [observation recovery update](#observations-private-previews-and-sign-in) passed 201 Vitest tests and 78 Playwright cases. The Chromium slow-save test initially failed to find the filled note by label. Its accessibility tree showed the disabled text box and the note. Selecting the text box by role and accessible name resolved the lookup. Both observation tests then passed on all three engines.
 
-The T01–T65 rows match the 27 implementation owners listed in #40. Each of those issues includes the assigned IDs and links to test evidence. All 71 rows, including C01–C06, link to at least one test source referencing the ID. The remaining physical and live checks are listed below.
+The T01–T65 rows match the 27 implementation owners listed in #40. Each of those issues includes the assigned IDs and links to test evidence. The [index check](#reproduce-the-automated-checks) matched all 71 rows, including C01–C06, with named tests in linked files. The remaining physical and live checks are listed below.
 
 The earlier speech and focus update passed 19 targeted Playwright runs. These covered keyboard speech review with simulated words in five Linux browsers, keyboard focus and touch in Chromium, Firefox and WebKit, and the 147 accessibility inspections and 200% zoom in Chromium.
 
@@ -108,11 +108,13 @@ For child play, the [activity tests][child] check all three genre names. The [ha
 
 ### Signed sessions in the compiled Worker
 
-Run `npm run verify:access` after `npm run build`. The [local verification script][compiled] runs the bundled Worker in Miniflare with a new key pair, signed test identities, an in-memory D1 database and no R2. It intercepts all outbound requests. The run made 31 requests to the Worker, one local public key lookup and no external requests.
+Run `npm run verify:access` after `npm run build`. The [local verification script][compiled] runs the bundled Worker in Miniflare with a new key pair, signed test identities, an in-memory D1 database and no R2. It intercepts all outbound requests. The latest run made 35 requests to the Worker, one local public key lookup and no external requests.
 
 - **C01** checks anonymous refusal on two hostnames, the application audience and the separate parent session. Expiry on the Worker clock denies the manifest and backup. A renewed identity restores child play. The previous parent token remains unusable and a fresh PIN entry restores private access. A different identity cannot use the token.
 - **C04** checks asset and API cache headers and private access after logout. This run uses synthetic identities. The Cloudflare sign-in page and physical home-screen launch need separate checks.
-- **C05** simulates a quota failure at the last statement of a settings write. The Worker returns HTTP 503 and a readable backup still matches the earlier contents. Removing the failure and retrying updates the backup. A local run does not verify a download through the deployed Access policy.
+- **C05** simulates quota failures at the last statement of a settings write and while recording a fresh PIN attempt. The Worker returns HTTP 503 without granting a new session. A family sign-in alone cannot download the backup. The existing parent session can still read it and the contents match the earlier backup. After the failures are lifted, the retry commits and a new unlock sees the saved edit.
+
+In the [browser quota case][backup] Chromium, Firefox and WebKit receive the two simulated 503 responses. The actual backup request goes to the local Worker. An unlocked parent downloads a file with the saved settings and no failed edit. No write is needed for that download. After locking, a fresh unlock fails with a storage message and an empty PIN field. The next successful unlock shows the saved settings. These checks leave the download through deployed Access for the [device checklist](device-checks.md).
 
 ### Saving after an interruption or restore
 
@@ -216,6 +218,7 @@ npm run check
 npm test
 npm run build
 npm run verify:access
+npm run verify:index
 npx playwright install --with-deps chromium firefox webkit
 npm run e2e
 ```
@@ -234,6 +237,8 @@ The [two-device tests][devices] run both windows in separate contexts of the sel
 ISLE_WEBKIT_TABLET=1 npm run e2e -- e2e/devices.spec.ts --project=firefox
 ISLE_WEBKIT_TABLET=1 ISLE_CHROMIUM_EXECUTABLE=/absolute/path/to/browser npm run e2e -- e2e/devices.spec.ts --project=chromium
 ```
+
+The [index check](../scripts/verify-index.mjs) lists Vitest and Playwright definitions and checks every T01–T65 and C01–C06 row against the linked files. At least one collected test title must include that exact ID. Missing or duplicate rows and broken file references fail the check. Run `npm run verify:index -- T50 C05` for matching titles, files and line numbers. The list includes parameterised test definitions. It checks traceability only. Run the tests separately for outcomes.
 
 To investigate a specific rule, run a linked file directly, for example `npx vitest run src/adventure/adventure.test.ts`, or filter by a test name with `npm test -- -t T17`. Browser scenario names describe the flow and need not carry a T number. The [safety rules](SAFETY.md), [language review](copy.md), [prompt review](prompts.md) and [storage notes](storage.md) describe the intent and the checks that need a human.
 
