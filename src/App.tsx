@@ -47,6 +47,7 @@ export function App() {
   const [pinError, setPinError] = useState(false)
   const [renewSignIn, setRenewSignIn] = useState(false)
   const [pending, setPending] = useState(false)
+  const [checkSetup, setCheckSetup] = useState(false)
   // Matches the adult session lifetime in worker/access.ts. Child play has no time limit.
   const [adultUntil, setAdultUntil] = useState(0)
   useEffect(() => {
@@ -162,6 +163,7 @@ export function App() {
         if (g.resume) roundSchema.parse(g.resume)
       }
       setGame(g)
+      setCheckSetup(false)
       navigate('home')
     } catch {
       if (request.current === seq) navigate('offline')
@@ -227,30 +229,34 @@ export function App() {
     if (pageRef.current === 'parent') setFamily(f)
   }
   async function unlock(pin: string) {
+    // Cancel can be followed by another visit to the same form before either
+    // response arrives. Only the original, still-open form may use this login.
+    const attempt = ++request.current
+    const current = () => request.current === attempt && pageRef.current === 'gate'
     setPending(true)
     report('')
     setPinError(false)
     setRenewSignIn(false)
     try {
       const until = await login(pin)
-      if (pageRef.current !== 'gate') {
+      if (!current()) {
         lock()
         return
       }
-      setAdultUntil(until)
       if (!game) {
+        setAdultUntil(until)
         navigate('setup')
         return
       }
       const f = await loadFamily()
+      if (!current()) return
       if (Date.now() >= until) throw new ApiError(401, 'Please renew family sign-in.')
-      if (pageRef.current === 'gate') {
-        setFamily(f)
-        navigate('parent')
-      }
+      setAdultUntil(until)
+      setFamily(f)
+      navigate('parent')
     } catch (e) {
       lock()
-      if (pageRef.current !== 'gate') return
+      if (!current()) return
       const wrongPin = e instanceof ApiError && e.status === 403
       setRenewSignIn(e instanceof ApiError && e.status === 401)
       setPinError(wrongPin)
@@ -264,9 +270,24 @@ export function App() {
     report('')
     setPending(true)
     try {
-      await api('/api/parent/setup', { consent: true, settings: defaultSettings })
+      // A dropped response does not tell us whether the profile was created.
+      // Check first and require fresh consent if the write never arrived.
+      if (checkSetup) {
+        const saved = await api<Game | null>('/api/game')
+        if (pageRef.current !== 'setup') return
+        if (!saved) {
+          setCheckSetup(false)
+          report('No island was saved. You can try setup again.')
+          return
+        }
+      } else {
+        setCheckSetup(true)
+        await api('/api/parent/setup', { consent: true, settings: defaultSettings })
+        if (pageRef.current !== 'setup') return
+      }
       const f = await loadFamily()
       if (pageRef.current === 'setup') {
+        setCheckSetup(false)
         // The cloud profile now exists, even if the parent's session expires before returning home.
         setGame({
           profile_id: f.profile_id,
@@ -281,7 +302,14 @@ export function App() {
         navigate('parent')
       }
     } catch (err) {
-      report(err instanceof ApiError ? err.message : 'Check your connection.')
+      if (pageRef.current !== 'setup') return
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        lock()
+        setAdultUntil(0)
+        setRenewSignIn(err.status === 401)
+        navigate('gate')
+      }
+      report(err instanceof ApiError ? err.message : 'Check your connection, then check setup.')
     } finally {
       setPending(false)
     }
@@ -356,7 +384,9 @@ export function App() {
               const pin = pinField.current?.value
               if (!isParentPin(pin)) {
                 setPinError(true)
-                report('Enter ' + pinFormat + ' for the Parent PIN. Use at least one letter, number or symbol.')
+                report(
+                  'Enter ' + pinFormat + ' for the Parent PIN. Use at least one letter, number or symbol.',
+                )
                 pinField.current?.focus()
                 pinField.current?.select()
                 return
@@ -398,6 +428,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => {
+                  request.current++
                   lock()
                   home()
                 }}
@@ -426,7 +457,7 @@ export function App() {
             Family data after setup.
           </p>
           <button className="primary" disabled={pending} onClick={setup}>
-            I agree to private cloud saves
+            {pending ? 'Checking setup…' : checkSetup ? 'Check setup' : 'I agree to private cloud saves'}
           </button>
           <button disabled={pending} onClick={exit}>
             Cancel

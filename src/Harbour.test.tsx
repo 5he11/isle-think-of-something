@@ -178,3 +178,40 @@ it('C01 The adult screen relocks at the server deadline before 30 minutes', asyn
     vi.useRealTimers()
   }
 })
+
+it.each(['login', 'family'])(
+  'C01 cancelling a slow %s request keeps a reopened PIN form locked',
+  async (delayed) => {
+    const game = sample()
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const calls: string[] = []
+    vi.stubGlobal('fetch', async (path: string) => {
+      const route = path.split('?')[0].split('/').pop()!
+      calls.push(route)
+      if (route === delayed) await held
+      if (route === 'game') return Response.json(game)
+      if (route === 'login') return Response.json({ token: 'local-test', validForMs: 30000 })
+      if (route === 'family') return Response.json({ rounds: [] })
+      if (route === 'logout') return Response.json({ ok: true })
+      throw Error('Unexpected request')
+    })
+    render(<App />)
+    await screen.findByText('Parent Mode')
+    click('Parent Mode')
+    fireEvent.change(screen.getByLabelText('Parent PIN'), { target: { value: 'Island test!' } })
+    click('Unlock')
+    await waitFor(() => expect(calls).toContain(delayed))
+    click('Cancel')
+    click('Parent Mode')
+    await act(async () => {
+      release()
+    })
+    expect(screen.getByLabelText('Parent PIN')).toBeTruthy()
+    expect(screen.queryByText('Lock and exit')).toBeNull()
+    expect(calls.filter((p) => p === 'logout')).toHaveLength(1)
+    if (delayed === 'login') expect(calls).not.toContain('family')
+  },
+)
