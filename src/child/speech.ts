@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 
 // Never use a general-purpose recogniser. Both the local pack check and the
 // per-session local-only setting are mandatory. Do not install a language pack.
+type Quality = 'dictation' | 'command'
 interface LocalSession {
   processLocally: boolean
   lang: string
+  quality?: Quality
   onend: (() => void) | null
   onnomatch: (() => void) | null
   onerror: ((event: { error: string }) => void) | null
@@ -15,7 +17,7 @@ interface LocalSession {
 }
 interface LocalEngine {
   new (): LocalSession
-  available?(options: { langs: string[]; processLocally: true }): Promise<string>
+  available?(options: { langs: string[]; processLocally: true; quality?: Quality }): Promise<string>
 }
 function engine(): LocalEngine | undefined {
   const browser = window as Window & {
@@ -73,11 +75,25 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
       session = new Engine()
       current.current = session
       setPhase('listening')
-      const ready = await Engine.available({ langs: [lang], processLocally: true })
-      if (current.current !== session) return
-      if (document.hidden) return suspend()
-      if (ready !== 'available') throw new Error()
+      // Some browsers default to short commands even when the device has
+      // a dictation model. Prefer dictation for free-form ideas. Older local
+      // engines don't distinguish the two and need just one pack check.
+      const local = { langs: [lang], processLocally: true as const }
+      let quality: Quality | undefined = 'quality' in session ? 'dictation' : undefined
+      while (true) {
+        const ready = await Engine.available(quality ? { ...local, quality } : local)
+        if (current.current !== session) return
+        if (document.hidden) return suspend()
+        if (ready === 'available') break
+        if (quality !== 'dictation' || !['unavailable', 'downloadable', 'downloading'].includes(ready))
+          throw new Error()
+        quality = 'command'
+      }
       session.lang = lang
+      if (quality) {
+        session.quality = quality
+        if (session.quality !== quality) throw new Error()
+      }
       session.processLocally = true
       if (session.processLocally !== true) throw new Error()
       // Silence and missed words allow another explicit attempt. A blocked

@@ -107,6 +107,13 @@ export function ChildGame({
   }
   const speech = useSpeech(generating && !paused, changeDraft)
   const listening = speech.phase === 'listening'
+  const speechRoute = speech.available && source === 'typing'
+  const speechFinished = !!speech.raw || speech.phase === 'unavailable'
+  useLayoutEffect(() => {
+    // Removing a focused speech button leaves focus on the page body.
+    // Respect a child who already moved to another control while listening.
+    if (speechFinished && document.activeElement === document.body) field.current?.focus()
+  }, [speechFinished])
   const canSkip = stage !== 'SKIPPED' && stage !== 'CHILD_COMPLETE'
   const ideas = round ? childIdeas(round) : []
   const askingBridge = round && atBridge(round)
@@ -656,19 +663,16 @@ export function ChildGame({
                           </option>
                         ))}
                       </select>
-                      {speech.available &&
-                        source === 'typing' &&
-                        !speech.raw &&
-                        (speech.phase === 'idle' || speech.phase === 'missed') && (
-                          <button
-                            className="play-speak"
-                            type="button"
-                            disabled={!!draft}
-                            onClick={speech.listen}
-                          >
-                            {copy.speech.speak}
-                          </button>
-                        )}
+                      {speechRoute && !speechFinished && (
+                        <button
+                          className="play-speak"
+                          type="button"
+                          disabled={!!draft}
+                          onClick={listening ? speech.clear : speech.listen}
+                        >
+                          {listening ? copy.speech.cancel : copy.speech.speak}
+                        </button>
+                      )}
                     </div>
                     <textarea
                       readOnly={listening}
@@ -687,7 +691,7 @@ export function ChildGame({
                       autoCapitalize="none"
                       autoComplete="off"
                     />
-                    {speech.available && source === 'typing' && (speech.raw || speech.phase !== 'idle') && (
+                    {speechRoute && (speechFinished || speech.phase === 'missed') && (
                       <div className="row" role="status">
                         {speech.raw ? (
                           <>
@@ -708,15 +712,12 @@ export function ChildGame({
                               onClick={() => {
                                 speech.clear()
                                 changeDraft('')
+                                field.current?.focus()
                               }}
                             >
                               {copy.speech.clear}
                             </button>
                           </>
-                        ) : listening ? (
-                          <button type="button" onClick={speech.clear}>
-                            {copy.speech.cancel}
-                          </button>
                         ) : (
                           <span>
                             {speech.phase === 'missed' ? copy.speech.missed : copy.speech.fallback}

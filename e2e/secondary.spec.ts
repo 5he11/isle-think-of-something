@@ -260,12 +260,17 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
   const family = await freshFamily(request, baseURL, {})
   // Give this isolated browser context a text-only fake local recogniser. Never access a microphone.
   await page.addInitScript(() => {
+    let attempts = 0
     class LocalOnly {
-      static async available({ langs, processLocally }: { langs: string[]; processLocally: boolean }) {
-        return processLocally && langs.length === 1 && langs[0] === 'en-GB' ? 'available' : 'unavailable'
+      static async available(options: { langs: string[]; processLocally: boolean; quality?: string }) {
+        const { langs, processLocally, quality } = options
+        return processLocally && langs.length === 1 && langs[0] === 'en-GB' && quality === 'dictation'
+          ? 'available'
+          : 'unavailable'
       }
       private local = false
       lang = ''
+      quality = 'command'
       get processLocally() {
         return this.local
       }
@@ -274,7 +279,10 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
       }
       onresult?: (event: unknown) => void
       start() {
-        if (!this.local || this.lang !== 'en-GB') throw new Error('On-device English required')
+        if (!this.local || this.lang !== 'en-GB' || this.quality !== 'dictation')
+          throw new Error('On-device English dictation required')
+        // Leave the first attempt listening so the keyboard can cancel it.
+        if (++attempts === 1) return
         this.onresult?.({ results: [{ isFinal: true, 0: { transcript: 'lighthouse pear' } }] })
       }
       abort() {}
@@ -291,9 +299,16 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
   await start(page, /^Idea Basket/, /^Story /)
   await saved(page)
   const before = uploads.length
-  await click(page, 'Speak on this device')
+  const speak = page.getByRole('button', { name: 'Speak on this device' })
+  await speak.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Cancel listening' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(speak).toBeFocused()
+  await page.keyboard.press('Enter')
   const idea = page.getByLabel('Idea', { exact: true })
   await expect(idea).toHaveValue('lighthouse pear')
+  await expect(idea).toBeFocused()
   await idea.fill('lighthouse pair')
   const correction = page.getByRole('checkbox', { name: 'A parent corrected these words' })
   await expect(correction).not.toBeChecked()

@@ -166,3 +166,89 @@ it('A successful speech check after Pause or Stop cannot open a microphone', asy
   expect(result.current.phase).toBe('idle')
   expect(receive).not.toHaveBeenCalled()
 })
+
+function qualityEngine() {
+  const start = vi.fn()
+  const abort = vi.fn()
+  class QualityEngine {
+    static available = vi.fn(async (_options: { quality: string }) => 'available')
+    static install = vi.fn()
+    lang = ''
+    quality = 'command'
+    get processLocally() {
+      return this.local
+    }
+    set processLocally(value: boolean) {
+      this.local = value
+    }
+    private local = false
+    start() {
+      start(this.quality, this.processLocally)
+    }
+    abort = abort
+  }
+  vi.stubGlobal('SpeechRecognition', QualityEngine)
+  return { QualityEngine, start, abort }
+}
+
+it('prefers installed local dictation for free-form ideas and starts just that session', async () => {
+  const { QualityEngine, start } = qualityEngine()
+  const { result } = renderHook(() => useSpeech(true, vi.fn()))
+  await act(async () => result.current.listen())
+  expect(QualityEngine.available.mock.calls).toEqual([
+    [{ langs: ['en-GB'], processLocally: true, quality: 'dictation' }],
+  ])
+  expect(start).toHaveBeenCalledExactlyOnceWith('dictation', true)
+  expect(QualityEngine.install).not.toHaveBeenCalled()
+})
+
+it.each(['unavailable', 'downloading', 'downloadable'])(
+  'checks local short phrase support separately when dictation is %s',
+  async (status) => {
+    const { QualityEngine, start } = qualityEngine()
+    QualityEngine.available.mockResolvedValueOnce(status)
+    const { result } = renderHook(() => useSpeech(true, vi.fn()))
+    await act(async () => result.current.listen())
+    expect(QualityEngine.available.mock.calls).toEqual([
+      [{ langs: ['en-GB'], processLocally: true, quality: 'dictation' }],
+      [{ langs: ['en-GB'], processLocally: true, quality: 'command' }],
+    ])
+    expect(start).toHaveBeenCalledExactlyOnceWith('command', true)
+    expect(QualityEngine.install).not.toHaveBeenCalled()
+  },
+)
+
+it('does not use remote recognition or install either model when local packs are missing', async () => {
+  const { QualityEngine, start } = qualityEngine()
+  QualityEngine.available.mockResolvedValue('downloadable')
+  const { result } = renderHook(() => useSpeech(true, vi.fn()))
+  await act(async () => result.current.listen())
+  expect(result.current.phase).toBe('unavailable')
+  expect(QualityEngine.available).toHaveBeenCalledTimes(2)
+  expect(QualityEngine.install).not.toHaveBeenCalled()
+  expect(start).not.toHaveBeenCalled()
+})
+
+it('cancelling while checking local short phrases cannot start a late session', async () => {
+  const { QualityEngine, start, abort } = qualityEngine()
+  let finish!: (status: string) => void
+  QualityEngine.available.mockResolvedValueOnce('unavailable').mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  const { result } = renderHook(() => useSpeech(true, vi.fn()))
+  let pending!: Promise<void>
+  await act(async () => {
+    pending = result.current.listen()
+  })
+  expect(QualityEngine.available).toHaveBeenCalledTimes(2)
+  await act(async () => {
+    result.current.suspend()
+    finish('available')
+    await pending
+  })
+  expect(start).not.toHaveBeenCalled()
+  expect(abort).toHaveBeenCalledOnce()
+  expect(result.current.phase).toBe('idle')
+})
