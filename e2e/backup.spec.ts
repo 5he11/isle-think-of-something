@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { Family, Round } from '../src/domain/types'
-
 import { testPin as pin } from './fixture'
+
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
 const click = (p: Page, name: string | RegExp) => button(p, name).click()
@@ -60,11 +60,17 @@ test('C05 T41–49: round downloads and repeated restore of a decorated island',
   await click(p, /^Story /)
   await click(p, 'Draw a topic')
   await click(p, 'Lots')
+  // Wait for the stage's focus change before entering the exact test wording.
+  await expect(p.getByRole('heading', { level: 1, name: 'Idea Basket' })).toBeFocused()
   const input = p.getByLabel('Idea', { exact: true })
-  await input.fill(ideas[0])
-  await click(p, 'Add idea')
-  await input.fill(ideas[1])
-  await click(p, 'Add another idea')
+  for (const [index, words] of ideas.entries()) {
+    await input.click()
+    await expect(input).toBeFocused()
+    await p.keyboard.insertText(words)
+    await expect(input).toHaveValue(words)
+    await click(p, index ? 'Add another idea' : 'Add idea')
+    await expect(input).toHaveValue('')
+  }
   await click(p, "I'm done for now")
   await click(p, 'Keep them all')
   await click(p, 'Finish without stretching')

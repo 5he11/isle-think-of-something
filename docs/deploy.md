@@ -39,7 +39,7 @@ The build hashes JS, CSS and fonts. There is no offline service worker. API resp
 
 ## Free plan checks
 
-The limits below were checked against Cloudflare documentation during implementation. Check the account plan and usage before activation. Limits are shared with other projects. Costs and limits can change.
+The limits below were checked against Cloudflare documentation during the deployment review. Check the account plan and usage before activation. Limits are shared with other projects. Costs and limits can change.
 
 | Service | Published allowance and operational effect |
 | --- | --- |
@@ -48,4 +48,4 @@ The limits below were checked against Cloudflare documentation during implementa
 | [Access](https://www.cloudflare.com/plans/zero-trust-services/) | Free tier for up to 50 users. Only approved parent addresses belong on the allowlist. |
 | [R2 Standard](https://developers.cloudflare.com/r2/pricing/) | Optional, separate checkout. Includes 10 GB-month, 1 million Class A and 10 million Class B operations per month. Additional usage can cost money. The core deployment has no R2 binding. Follow the [retention instructions](storage.md#optional-private-r2-copies) only after a separate adult decision. |
 
-The expected household workload is small. Free operation is not guaranteed. Never activate a paid subscription automatically or log submitted text to investigate a quota problem.
+Cloudflare Access keeps its own sign-in audit records. Worker application logging, tail consumers and Logpush are unnecessary for family play and should stay disabled. The expected household workload is small. Free operation is not guaranteed. Never activate a paid subscription automatically or log submitted text to investigate a quota problem.
