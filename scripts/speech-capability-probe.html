@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-rpA3RZ6ejEA8FhQu8jbA1iiY1u1KuL28MKHNzpGUcG8='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-gvCA/zUohnR9ytOfustyfIHqF+IFOFw1foF3UBzSpAk='">
   <title>Isle · Adult local-speech capability check</title>
   <style>
     body { font: 1rem/1.6 system-ui,sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #162e3d; background: #f6fbfb; }
@@ -45,7 +45,8 @@
       const cancel = byId('cancel'), offline = byId('offline'), availability = byId('availability')
       const status = byId('status'), result = byId('result')
       let epoch = 0, current = null, busy = false, pack = null
-      let installing = false, deadlineTimer = null
+      let installing = false, deadlineTimer = null, deadline = null
+      let captureAdmitted = false
 
       function localPage() {
         if (!window.isSecureContext || window.top !== window.self) return false
@@ -81,6 +82,7 @@
           window.clearTimeout(deadlineTimer)
           deadlineTimer = null
         }
+        deadline = null
         const old = current
         current = null
         busy = false
@@ -96,10 +98,35 @@
         status.textContent = message
         render()
       }
-      function armDeadline(mine, milliseconds, message) {
-        deadlineTimer = window.setTimeout(() => {
-          if (mine === epoch) end(message)
-        }, milliseconds)
+      function noAdmittedMode() {
+        pack = null
+        availability.textContent = 'No offline recognition mode was admitted.'
+        render()
+      }
+      function expire(mine) {
+        if (mine !== epoch || deadline?.mine !== mine) return
+        const { phase, message } = deadline
+        if (phase === 'capability') {
+          pack = null
+          availability.textContent = 'No installed local model was established by this check.'
+        } else if (!captureAdmitted) {
+          noAdmittedMode()
+        }
+        end(message)
+      }
+      function armDeadline(mine, milliseconds, phase, message) {
+        deadline = { mine, until: performance.now() + milliseconds, phase, message }
+        deadlineTimer = window.setTimeout(() => expire(mine), milliseconds)
+      }
+      // A native event or promise may arrive before an overdue browser timer.
+      // The elapsed-time fence, not timer dispatch order, controls admission.
+      function withinDeadline(mine) {
+        if (mine !== epoch) return false
+        if (deadline?.mine === mine && performance.now() >= deadline.until) {
+          expire(mine)
+          return false
+        }
+        return true
       }
       const request = quality => ({
         langs: [lang], processLocally: true, ...(quality ? { quality } : {}),
@@ -108,8 +135,9 @@
         const qualities = 'quality' in session ? ['dictation', 'command'] : [undefined]
         let download = null
         for (const quality of qualities) {
+          if (!withinDeadline(mine)) return null
           const state = await Engine.available(request(quality))
-          if (mine !== epoch) return null
+          if (!withinDeadline(mine)) return null
           if (state === 'available') return { ready: true, quality, download: null }
           if (!['unavailable', 'downloadable', 'downloading'].includes(state)) {
             return { ready: false, download: null }
@@ -129,7 +157,9 @@
       }
       async function checkPack() {
         end('Checking local capability, not listening.')
+        captureAdmitted = false
         pack = null
+        availability.textContent = 'Checking installed local capability; no recognition attempt.'
         render()
         const Engine = engine()
         if (!Engine) {
@@ -139,15 +169,16 @@
         }
         const mine = ++epoch
         busy = true
-        armDeadline(mine, capabilityLimitMs, 'Local capability check timed out. No local model was verified.')
+        armDeadline(mine, capabilityLimitMs, 'capability', 'Local capability check timed out. No local model was verified.')
         render()
         try {
           const found = await inspect(Engine, new Engine(), mine)
-          if (mine !== epoch) return
+          if (!withinDeadline(mine)) return
           showPack(found)
+          if (!withinDeadline(mine)) return
           end('Local capability check complete. No microphone was requested.')
         } catch {
-          if (mine !== epoch) return
+          if (!withinDeadline(mine)) return
           showPack(null)
           end('Local capability could not be verified.')
         }
@@ -178,62 +209,107 @@
       async function startListening() {
         if (busy || !offlineReady() || !pack?.ready) return
         const Engine = engine()
-        if (!Engine) return end('Local recognition is unavailable.')
+        if (!Engine) {
+          captureAdmitted = false
+          noAdmittedMode()
+          end('Local recognition is unavailable.')
+          return
+        }
         end('Rechecking the installed local model while offline.')
+        captureAdmitted = false
+        pack = null
+        availability.textContent = 'Rechecking offline availability. No offline mode admitted yet.'
         const mine = ++epoch
         busy = true
         // Bound the entire explicitly selected attempt, including an
         // unresolved native availability or microphone-permission request.
-        armDeadline(mine, attemptLimitMs, '20-second local attempt ended. Listening cancelled; no words retained.')
+        armDeadline(mine, attemptLimitMs, 'capture', '20-second local attempt ended. Listening cancelled; no words retained.')
         render()
         let session
         try {
           session = new Engine()
           current = session
           const found = await inspect(Engine, session, mine)
-          if (mine !== epoch || current !== session) return
-          // Report the actual freshly inspected offline mode, not a stale
-          // availability/quality result from before disconnection.
-          showPack(found)
+          if (!withinDeadline(mine) || current !== session) return
           if (!found?.ready || !offlineReady()) throw new Error()
           session.lang = lang
+          if (session.lang !== lang) throw new Error()
           if (found.quality) {
             session.quality = found.quality
             if (session.quality !== found.quality) throw new Error()
           }
           session.processLocally = true
+          if (!withinDeadline(mine)) return
           if (session.processLocally !== true || !offlineReady()) throw new Error()
+          let startInvoked = false
           function stillListening() {
-            if (mine !== epoch || current !== session) return false
+            if (!withinDeadline(mine) || current !== session || !startInvoked) return false
             if (!offlineReady() || session.processLocally !== true) {
+              if (!captureAdmitted) noAdmittedMode()
               end('Offline/local-only conditions changed. Listening ended.')
               return false
             }
-            return true
+            return withinDeadline(mine) && current === session
+          }
+          function reportAdmittedMode() {
+            if (!captureAdmitted) {
+              // Report only the freshly validated offline selection for an
+              // actual native start attempt, never the earlier online check.
+              captureAdmitted = true
+              pack = found
+              availability.textContent = 'Selected offline mode: ' +
+                (found.quality ?? 'legacy (no quality setting)') + '.'
+              render()
+            }
           }
           session.onaudiostart = () => {
-            if (stillListening()) status.textContent = 'Audio capture active. Say only the invented phrase.'
+            if (stillListening()) {
+              reportAdmittedMode()
+              status.textContent = 'Audio capture active. Say only the invented phrase.'
+            }
           }
           session.onresult = event => {
             if (!stillListening()) return
             const final = event.results[0]
             if (!final?.isFinal) return
             const words = final[0]?.transcript
+            if (!stillListening()) return
+            reportAdmittedMode()
             if (!words?.trim()) return end('No final words were recognized.')
+            // Even extracting and presenting a result can consume the last
+            // part of the attempt. Recheck elapsed time at acceptance.
+            if (!stillListening()) return
             end('Local session returned final words. Compare them privately with the invented phrase: recognizable, unrelated, or no final words is the result to report.', false)
             result.textContent = words
             render()
           }
           session.onnomatch = session.onend = () => {
-            if (stillListening()) end('Capture ended without final words. No success is established.')
+            if (stillListening()) {
+              reportAdmittedMode()
+              end('Capture ended without final words. No success is established.')
+            }
           }
           session.onerror = () => {
-            if (stillListening()) end('Local capture refused or failed. No cloud fallback.')
+            if (stillListening()) {
+              if (!captureAdmitted) noAdmittedMode()
+              end('Local capture refused or failed. No cloud fallback.')
+            }
           }
           status.textContent = 'Starting local-only listening. Permission may be requested.'
+          // The elapsed fence is checked immediately before native start,
+          // not solely after the asynchronous model query.
+          if (!withinDeadline(mine)) return
+          if (!offlineReady() || session.processLocally !== true) throw new Error()
+          if (!withinDeadline(mine)) return
+          startInvoked = true
           session.start()
+          if (stillListening()) reportAdmittedMode()
         } catch {
-          if (mine === epoch) end('Local-only recognition could not start. No cloud fallback.')
+          if (withinDeadline(mine)) {
+            captureAdmitted = false
+            noAdmittedMode()
+            end('Local-only recognition could not start. No cloud fallback.')
+          }
         }
       }
       check.addEventListener('click', checkPack)

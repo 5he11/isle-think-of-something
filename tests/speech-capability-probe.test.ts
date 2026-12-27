@@ -18,8 +18,8 @@ afterEach(() => {
   for (const w of windows.splice(0)) w.close()
 })
 
-function fixture(settings: { url?: string; supported?: boolean; secure?: boolean; honorsLocal?: boolean } = {}) {
-  let online = true, hidden = false
+function fixture(settings: { url?: string; supported?: boolean; secure?: boolean; honorsLocal?: boolean; legacy?: boolean; advanceOnLocalMs?: number; advanceOnSecondLocalReadMs?: number; startThrows?: boolean } = {}) {
+  let online = true, hidden = false, now = 0
   let states: Record<string, string> = { dictation: 'available', command: 'available' }
   const available = vi.fn(async (opts: Options) => states[opts.quality ?? 'dictation'])
   const install = vi.fn(async (_opts: Options) => true)
@@ -32,6 +32,7 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
     static available = available
     static install = install
     private local = false
+    private localReads = 0
     private level: 'dictation' | 'command' = 'command'
     lang = ''
     onresult: ((e: Result) => void) | null = null
@@ -39,13 +40,20 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
     onend: (() => void) | null = null
     onnomatch: (() => void) | null = null
     onaudiostart: (() => void) | null = null
-    get processLocally() { return this.local }
-    set processLocally(v: boolean) { if (settings.honorsLocal !== false) this.local = v }
+    get processLocally() {
+      if (this.local && ++this.localReads === 2) now += settings.advanceOnSecondLocalReadMs ?? 0
+      return this.local
+    }
+    set processLocally(v: boolean) {
+      if (settings.honorsLocal !== false) this.local = v
+      if (v) now += settings.advanceOnLocalMs ?? 0
+    }
     get quality() { return this.level }
     set quality(v: 'dictation' | 'command') { this.level = v }
-    start() { starts(this) }
+    start() { starts(this); if (settings.startThrows) throw new Error('synthetic native refusal') }
     abort() { aborts(this) }
   }
+  if (settings.legacy) Reflect.deleteProperty(Engine.prototype, 'quality')
   const doc = new JSDOM(html, {
     url: settings.url ?? 'file:///private/fictional-probe.html',
     runScripts: 'dangerously',
@@ -53,6 +61,7 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
       Object.defineProperty(window, 'isSecureContext', { get: () => settings.secure !== false })
       Object.defineProperty(window.navigator, 'onLine', { get: () => online })
       Object.defineProperty(window.document, 'hidden', { get: () => hidden })
+      Object.defineProperty(window.performance, 'now', { value: () => now })
       const normalSet = window.setTimeout.bind(window)
       const normalClear = window.clearTimeout.bind(window)
       Object.defineProperty(window, 'setTimeout', {
@@ -71,7 +80,7 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
           if (typeof id !== 'number' || !deadlines.delete(id)) normalClear(id)
         },
       })
-      if (settings.supported !== false) Object.defineProperty(window, 'SpeechRecognition', { value: Engine })
+      if (settings.supported !== false) Object.defineProperty(window, 'SpeechRecognition', { value: Engine, configurable: true })
     },
   })
   const w = doc.window
@@ -79,6 +88,7 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
   const button = (id: string) => w.document.getElementById(id) as HTMLButtonElement
   const status = () => w.document.getElementById('status')!.textContent
   const result = () => w.document.getElementById('result')!.textContent
+  const mode = () => w.document.getElementById('availability')!.textContent
   const confirm = (value: boolean) => {
     const box = w.document.getElementById('offline') as HTMLInputElement
     box.checked = value
@@ -109,7 +119,8 @@ function fixture(settings: { url?: string; supported?: boolean; secure?: boolean
     return starts.mock.calls[0]?.[0] as Engine
   }
   return {
-    w, button, status, result, available, install, starts, aborts, deadlines, deadlineMs,
+    w, button, status, result, mode, available, install, starts, aborts, deadlines, deadlineMs,
+    advance(ms: number) { now += ms },
     check, network, confirm, visibility, readyOffline, recognize,
     frame() { doc.reconfigure({ windowTop: {} as Window }) },
     states(next: Record<string, string>) { states = next },
@@ -212,10 +223,20 @@ describe('standalone adult speech capability preflight (not actual native recogn
     f.button('listen').click()
     await vi.waitFor(() => expect(f.starts).toHaveBeenCalledTimes(1))
     expect(f.starts.mock.calls[0][0].quality).toBe('command')
-    expect(f.w.document.querySelector('#availability')?.textContent).toContain('(command)')
+    expect(f.mode()).toBe('Selected offline mode: command.')
     f.starts.mock.calls[0][0].onresult?.(finalText(true, 'unrelated invented words'))
     expect(f.status()).toContain('recognizable, unrelated, or no final words')
-    expect(f.w.document.querySelector('#availability')?.textContent).toContain('(command)')
+    expect(f.mode()).toBe('Selected offline mode: command.')
+  })
+
+  it('selects and reports an older local engine without a quality setting', async () => {
+    const f = fixture({ legacy: true })
+    const session = await f.recognize()
+    expect('quality' in session).toBe(false)
+    expect(f.available.mock.calls.map(([v]) => v)).toEqual([
+      { langs: ['en-GB'], processLocally: true }, { langs: ['en-GB'], processLocally: true },
+    ])
+    expect(f.mode()).toBe('Selected offline mode: legacy (no quality setting).')
   })
 
   it('requests a browser model only upon an explicit connected download action; never starts capture', async () => {
@@ -262,6 +283,7 @@ describe('standalone adult speech capability preflight (not actual native recogn
     await vi.waitFor(() => expect(f.status()).toContain('could not start'))
     expect(f.starts).not.toHaveBeenCalled()
     expect(f.result()).toBe('')
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
   })
 
   it('does not start after cancellation while verifying the offline pack', async () => {
@@ -354,6 +376,114 @@ describe('standalone adult speech capability preflight (not actual native recogn
     if (action === 'withdraw') f.confirm(false)
     expect(f.result()).toBe('')
     expect(f.button('cancel').disabled).toBe(true)
+  })
+
+  it('rejects an elapsed initial native check even when its queued timer has not fired', async () => {
+    const f = fixture()
+    await f.check()
+    expect(f.mode()).toContain('dictation')
+    let finish!: (value: string) => void
+    f.available.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    f.button('check').click()
+    expect(f.mode()).toContain('Checking installed local capability')
+    expect(f.mode()).not.toContain('dictation')
+    f.advance(10_001)
+    expect(f.deadlines.size).toBe(1) // deliberately withhold the timer callback
+    finish('available')
+    await vi.waitFor(() => expect(f.status()).toContain('timed out'))
+    expect(f.mode()).toBe('No installed local model was established by this check.')
+    expect(f.deadlines.size).toBe(0)
+    expect(f.button('listen').disabled).toBe(true)
+  })
+
+  it('rejects an elapsed offline availability await without falling back to another quality or starting', async () => {
+    const f = fixture()
+    await f.readyOffline()
+    expect(f.mode()).toContain('dictation')
+    let finish!: (value: string) => void
+    f.available.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    f.button('listen').click()
+    expect(f.mode()).toBe('Rechecking offline availability. No offline mode admitted yet.')
+    f.advance(20_001)
+    expect(f.deadlines.size).toBe(1)
+    finish('unavailable')
+    await vi.waitFor(() => expect(f.status()).toContain('20-second local attempt ended'))
+    expect(f.starts).not.toHaveBeenCalled()
+    expect(f.available).toHaveBeenCalledTimes(2) // online check, first offline check; no command fallback
+    expect(f.deadlines.size).toBe(0)
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
+  })
+
+  it('checks elapsed monotonic time again after setting local parameters, before native start', async () => {
+    const f = fixture({ advanceOnLocalMs: 20_001 })
+    await f.readyOffline()
+    f.button('listen').click()
+    await vi.waitFor(() => expect(f.status()).toContain('20-second local attempt ended'))
+    expect(f.starts).not.toHaveBeenCalled()
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
+    expect(f.deadlines.size).toBe(0)
+  })
+
+  it('rechecks monotonic time after the final local-property verification, immediately before native start', async () => {
+    const f = fixture({ advanceOnSecondLocalReadMs: 20_001 })
+    await f.readyOffline()
+    f.button('listen').click()
+    await vi.waitFor(() => expect(f.status()).toContain('20-second local attempt ended'))
+    expect(f.starts).not.toHaveBeenCalled()
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
+    expect(f.deadlines.size).toBe(0)
+  })
+
+  it('clears stale mode when the local API disappears before an explicit offline attempt', async () => {
+    const f = fixture()
+    await f.readyOffline()
+    Reflect.deleteProperty(f.w, 'SpeechRecognition')
+    f.button('listen').click()
+    expect(f.starts).not.toHaveBeenCalled()
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
+    expect(f.button('listen').disabled).toBe(true)
+  })
+
+  it('does not report an admitted offline mode after a synchronous native start refusal', async () => {
+    const f = fixture({ startThrows: true })
+    await f.readyOffline()
+    f.button('listen').click()
+    await vi.waitFor(() => expect(f.status()).toContain('could not start'))
+    expect(f.starts).toHaveBeenCalledTimes(1)
+    expect(f.mode()).toBe('No offline recognition mode was admitted.')
+    expect(f.deadlines.size).toBe(0)
+  })
+
+  it.each(['result', 'audio', 'no-match', 'end', 'error'] as const)('rejects a late %s event while the overdue timer is withheld', async event => {
+    const f = fixture()
+    const session = await f.recognize()
+    f.advance(20_001)
+    expect(f.deadlines.size).toBe(1)
+    if (event === 'result') session.onresult?.(finalText(true))
+    if (event === 'audio') session.onaudiostart?.()
+    if (event === 'no-match') session.onnomatch?.()
+    if (event === 'end') session.onend?.()
+    if (event === 'error') session.onerror?.()
+    expect(f.status()).toContain('20-second local attempt ended')
+    expect(f.aborts).toHaveBeenCalledTimes(1)
+    expect(f.deadlines.size).toBe(0)
+    expect(f.result()).toBe('')
+  })
+
+  it('rechecks elapsed time at final transcript acceptance when extracting words crosses the limit', async () => {
+    const f = fixture()
+    const session = await f.recognize()
+    f.advance(19_999)
+    session.onresult?.({
+      results: [{ isFinal: true, 0: { get transcript() {
+        f.advance(2)
+        return 'Blue shells beside a green kite'
+      } } }],
+    })
+    expect(f.result()).toBe('')
+    expect(f.status()).toContain('20-second local attempt ended')
+    expect(f.aborts).toHaveBeenCalledTimes(1)
+    expect(f.deadlines.size).toBe(0)
   })
 
   it('a no-match or error is not recognition and never starts another session automatically', async () => {
