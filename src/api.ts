@@ -2,6 +2,15 @@ import { roundSchema, type Family, type Round } from './domain/types'
 import type { AdventureState } from './adventure'
 
 let session = ''
+
+// Signal the open parent view without exposing the session in a DOM event.
+const revoked = new Set<(renew: boolean) => void>()
+export function onParentRejection(listener: (renew: boolean) => void) {
+  revoked.add(listener)
+  return () => {
+    revoked.delete(listener)
+  }
+}
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -13,19 +22,26 @@ export class ApiError extends Error {
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   if (!path.startsWith('/api/')) throw new Error('Invalid address')
   const post = body !== undefined
+  const parent = path.startsWith('/api/parent/') && path !== '/api/parent/login' ? session : ''
   const res = await fetch(path, {
     method: post ? 'POST' : 'GET',
     headers: {
       ...(post ? { 'Content-Type': 'application/json' } : {}),
-      ...(session && path.startsWith('/api/parent/') ? { 'X-Parent': session } : {}),
+      ...(parent ? { 'X-Parent': parent } : {}),
     },
     body: post ? JSON.stringify(body) : undefined,
     cache: 'no-store',
     redirect: 'manual',
     signal: AbortSignal.timeout(25000),
   })
-  if (!res.headers.get('Content-Type')?.includes('application/json'))
-    throw new ApiError(res.status || 401, 'Check your connection and family sign-in.')
+  const json = res.headers.get('Content-Type')?.includes('application/json')
+  // Access redirects are opaque with redirect: manual. A previous session's
+  // delayed reply must not lock a newly authorised parent or a child visit.
+  const signIn = res.type === 'opaqueredirect' || res.status === 401 || (res.ok && !json)
+  if (parent && parent === session && path !== '/api/parent/logout' && (signIn || res.status === 403)) {
+    for (const listener of revoked) listener(signIn)
+  }
+  if (!json) throw new ApiError(signIn ? 401 : res.status, 'Check your connection and family sign-in.')
   const data = (await res.json()) as { error?: string }
   if (!res.ok) throw new ApiError(res.status, data.error || 'Unable to save. Please retry.')
   return data as T

@@ -754,6 +754,63 @@ it('#30 #41 Keeps independent paper notes and grouped ideas intact through delet
   expect(restored.adventure).toEqual(before.adventure)
 })
 
+it.each(['on_device_speech', 'mixed'] as const)(
+  '#45 T43 T45 restore rebuilds %s counts without changing fragments or historical input records',
+  async (mode) => {
+    const { addIdea } = await import('../src/child/gameplay')
+    const r = newRound(g, g.prompts[0], 'idea_basket')
+    r.stage = 'CHILD_COMPLETE'
+    addIdea(r, ' blue  sale ', 'on_device_speech', 'speech_recognition_raw')
+    addIdea(r, ' blue  sail ', 'on_device_speech', 'parent_transcription_correction')
+    addIdea(r, ' blue  sail ', 'on_device_speech', 'child')
+    if (mode === 'mixed') {
+      addIdea(r, 'BLUE SAIL', 'child_typing', 'child')
+      addIdea(r, 'sail the colour of the sky', 'parent_scribe_verbatim', 'child')
+    }
+    await save(r)
+    if (mode === 'mixed') {
+      const round = (await family()).rounds[0]
+      round.parent_semantic_duplicate_groups = [[r.raw_ideas[2].idea_id, r.raw_ideas[4].idea_id]]
+      await call('parent/observe', { round })
+    }
+    const backup = await call<Family>('parent/backup')
+    const expected = backup.rounds[0]
+    expect(expected).toMatchObject({
+      raw_idea_count: mode === 'mixed' ? 3 : 1,
+      automatic_exact_distinct_count: mode === 'mixed' ? 2 : 1,
+      distinct_idea_count: 1,
+      input_mode: mode,
+    })
+    const changed = structuredClone(backup)
+    Object.assign(changed.rounds[0], {
+      raw_idea_count: r.raw_ideas.length,
+      automatic_exact_distinct_count: r.raw_ideas.length,
+      distinct_idea_count: r.raw_ideas.length,
+      input_mode: 'child_typing',
+    })
+    await call('parent/restore', { backup: changed, confirm: true })
+    expect((await family()).rounds[0]).toEqual(expected)
+
+    // Older files can identify the input route only at round level.
+    const legacy = { ...structuredClone(backup), version: '1.0.0' }
+    delete legacy.paper
+    for (const fragment of legacy.rounds[0].raw_ideas) delete fragment.input_mode
+    await call('parent/restore', { backup: legacy, confirm: true })
+    expect((await family()).rounds[0]).toEqual(legacy.rounds[0])
+
+    // Do not guess a route from wording if the only source information conflicts.
+    const invalid = structuredClone(legacy)
+    invalid.rounds[0].input_mode = 'child_typing'
+    const contradictory = structuredClone(backup)
+    contradictory.rounds[0].raw_ideas[0].input_mode = 'child_typing'
+    for (const file of [invalid, contradictory]) {
+      for (const confirm of [false, true])
+        expect((await request('parent/restore', { backup: file, confirm })).status).toBe(400)
+    }
+    expect((await family()).rounds[0]).toEqual(legacy.rounds[0])
+  },
+)
+
 it('#43 Preserves explicit consent and invalidated latencies separately through backup and restore', async () => {
   const settings = { ...(await family()).settings, timing_enabled: true }
   await updateSettings(settings)
@@ -992,4 +1049,49 @@ it('C02 concurrent settings changes use one consistent profile and one successfu
   await setup()
   expect((await family()).settings).toEqual(settings)
   expect((await request('parent/settings', requests[0])).status).toBe(409)
+})
+
+it('#45 resume keeps speech transcripts private and appends new words to the complete history', async () => {
+  const { addIdea } = await import('../src/child/gameplay')
+  const r = visit()
+  r.raw_ideas = []
+  r.actions = []
+  addIdea(r, 'a seas hell', 'on_device_speech', 'speech_recognition_raw')
+  addIdea(r, 'a seashell', 'on_device_speech', 'parent_transcription_correction')
+  addIdea(r, 'a seashell', 'on_device_speech', 'child')
+  r.revision = (await save(r)).revision
+  // The original device can continue sending the full prefix until reload.
+  addIdea(r, '  a sail  ', 'child_typing', 'child')
+  await save(r)
+  const resume = (await call<Game>('game')).resume!
+  expect(resume.raw_ideas.map((i) => [i.provenance, i.text, i.created_order])).toEqual([
+    ['child', 'a seashell', 1],
+    ['child', '  a sail  ', 2],
+  ])
+  expect(JSON.stringify(resume)).not.toContain('a seas hell')
+  const changed = structuredClone(resume)
+  changed.raw_ideas[0].text = 'replacement'
+  const attempt = (round: Round) => request('checkpoint', { round, request_id: crypto.randomUUID() })
+  expect((await attempt(changed)).status).toBe(409)
+  const duplicate = structuredClone(resume)
+  addIdea(duplicate, 'copy', 'child_typing', 'child')
+  duplicate.raw_ideas[2].idea_id = r.raw_ideas[0].idea_id
+  expect((await attempt(duplicate)).status).toBe(409)
+  addIdea(resume, 'three pair', 'on_device_speech', 'speech_recognition_raw')
+  addIdea(resume, 'three pears', 'on_device_speech', 'child')
+  resume.revision = (await save(resume)).revision
+  // A second checkpoint from this tab includes only the newer transcript.
+  await save(resume)
+  const saved = (await family()).rounds[0]
+  expect(saved.raw_ideas.slice(0, 4)).toEqual(r.raw_ideas)
+  expect(saved.raw_ideas.slice(4)).toEqual(
+    resume.raw_ideas.slice(2).map((i, k) => ({ ...i, created_order: k + 5 })),
+  )
+  expect(saved.raw_idea_count).toBe(3)
+  expect(saved.input_mode).toBe('mixed')
+  expect((await call<Game>('game')).resume!.raw_ideas.map((i) => i.text)).toEqual([
+    'a seashell',
+    '  a sail  ',
+    'three pears',
+  ])
 })

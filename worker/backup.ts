@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { roundSchema, settingsSchema } from '../src/domain/types'
+import { roundSchema, settingsSchema, updateRound, type Round } from '../src/domain/types'
 import { adventureSchema, eventSchema, poolFor, rebuild } from '../src/adventure'
 import { promptSchema, bank, type Prompt } from '../src/content/prompts'
 import catalogue from '../src/content/cosmetics.json'
@@ -74,6 +74,35 @@ export function migrate(input: unknown) {
   }
   return backupSchema.parse(base)
 }
+function restoreSpeechSummary(round: Round) {
+  const modes = new Set<Round['input_mode']>()
+  const conflict = 'The recorded input method conflicts with a speech transcript. Check the backup file.'
+  let missing = false
+  for (const idea of round.raw_ideas) {
+    const mode = idea.input_mode
+    if (idea.provenance === 'speech_recognition_raw') {
+      requireThat(!mode || mode === 'on_device_speech' || mode === 'mixed', 400, conflict)
+      modes.add('on_device_speech')
+    }
+    if (mode) modes.add(mode)
+    else missing = true
+  }
+  if (!modes.has('on_device_speech') && round.input_mode !== 'on_device_speech') return
+
+  // Only rebuild the idea summary. Preserve the original fragments, parent
+  // judgements, timing and historical measures of support.
+  const summary = updateRound(round)
+  round.raw_idea_count = summary.raw_idea_count
+  round.automatic_exact_distinct_count = summary.automatic_exact_distinct_count
+  round.distinct_idea_count = summary.distinct_idea_count
+  round.distinct_count_method = summary.distinct_count_method
+
+  // Historical files can omit per-fragment modes. Keep their declared
+  // speech/mixed route unless the recorded fragments prove a mixture.
+  if (modes.size > 1 || modes.has('mixed')) round.input_mode = 'mixed'
+  else if (!missing && modes.size === 1) round.input_mode = [...modes][0]
+  else requireThat(round.input_mode === 'on_device_speech' || round.input_mode === 'mixed', 400, conflict)
+}
 export function validate(input: unknown) {
   const b = migrate(input)
   const profile = b.profile_id
@@ -126,6 +155,7 @@ export function validate(input: unknown) {
       'This file has an unknown or changed topic. Restore with a release that supports the original version.',
     )
     requireThat(!roundIds.has(r.round_id) && r.profile_id === profile && r.revision > 0)
+    restoreSpeechSummary(r)
     roundIds.add(r.round_id)
   }
   const events = new Map<string, (typeof b.events)[number]>()

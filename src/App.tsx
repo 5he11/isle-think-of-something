@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { childCopy } from './content/copy'
 import { isParentPin, pinFormat } from './parentPin'
-import { api, ApiError, loadFamily, lock, login, SaveQueue } from './api'
+import { api, ApiError, loadFamily, lock, login, onParentRejection, SaveQueue } from './api'
 import {
   defaultSettings,
   roundSchema,
@@ -14,7 +14,8 @@ import {
 import { Harbour, Decoration, Stop } from './Harbour'
 import { ChildGame } from './child/ChildGame'
 import type { AdventureState } from './adventure'
-const Unsaved = lazy(() => import('./parent/Unsaved').then((m) => ({ default: m.Unsaved })))
+import { Unsaved } from './parent/Unsaved'
+import { ParentToolsBoundary } from './parent/ParentToolsBoundary'
 const Parent = lazy(() => import('./parent/Parent').then((m) => ({ default: m.Parent })))
 type Page =
   'loading' | 'home' | 'gate' | 'setup' | 'parent' | 'play' | 'stopped' | 'finish' | 'decorate' | 'offline'
@@ -53,24 +54,35 @@ export function App() {
   useEffect(() => {
     if (!adultUntil) return
     let timeout: number
+    const relock = (renew: boolean) => {
+      if (!['parent', 'setup'].includes(pageRef.current)) return
+      setAdultUntil(0)
+      lock()
+      setFamily(undefined)
+      setPinError(false)
+      setRenewSignIn(renew)
+      report(
+        renew
+          ? 'Parent Mode has locked. Renew family sign-in and enter your PIN.'
+          : 'Parent Mode has locked. Enter your PIN to reopen it.',
+      )
+      navigate('gate')
+    }
     const expire = () => {
       window.clearTimeout(timeout)
       if (Date.now() < adultUntil) {
         timeout = window.setTimeout(expire, adultUntil - Date.now())
         return
       }
-      if (!['parent', 'setup'].includes(pageRef.current)) return
-      setAdultUntil(0)
-      lock()
-      setFamily(undefined)
-      setPinError(false)
-      setRenewSignIn(false)
-      report('Parent Mode has locked. Enter your PIN to reopen it.')
-      navigate('gate')
+      relock(false)
     }
+    const unsubscribe = onParentRejection(relock)
     expire()
     document.addEventListener('visibilitychange', expire)
+    window.addEventListener('pageshow', expire)
     return () => {
+      unsubscribe()
+      window.removeEventListener('pageshow', expire)
       window.clearTimeout(timeout)
       document.removeEventListener('visibilitychange', expire)
     }
@@ -220,7 +232,7 @@ export function App() {
     setFamily(undefined)
     setGame(null)
     report('')
-    setStatus('')
+    if (!queue.unsaved) setStatus('')
     navigate('loading')
     void load()
   }
@@ -320,6 +332,22 @@ export function App() {
     setRenewSignIn(false)
     navigate('gate')
   }
+  const saveNotice = failure && (
+    <aside className="notice centre stack" role="alert">
+      <strong>{childCopy.interface.stayOpen}</strong>
+      <details>
+        <summary>{childCopy.interface.saveHelp}</summary>
+        <p>
+          {failure} Reloading or closing can lose unsaved changes. For conflicting copies, return to the
+          harbour and open Parent Mode to review both.
+        </p>
+        <a href="/" target="_blank" rel="noreferrer">
+          Renew family sign-in separately
+        </a>
+      </details>
+      <button onClick={() => queue.retry()}>{childCopy.interface.retrySave}</button>
+    </aside>
+  )
   return (
     <div className={game?.settings.reduced_motion ? 'still' : ''}>
       {page === 'loading' && (
@@ -341,6 +369,7 @@ export function App() {
       )}
       {page === 'home' && (
         <Harbour
+          saveNotice={saveNotice}
           game={game}
           gate={gate}
           onExplore={() => {
@@ -466,7 +495,7 @@ export function App() {
         </main>
       )}
       {page === 'parent' && family && (
-        <Suspense fallback={<p role="status">Opening Parent Mode…</p>}>
+        <>
           {queue.unsaved && (
             <Unsaved
               failure={failure}
@@ -480,11 +509,16 @@ export function App() {
               }}
             />
           )}
-          <Parent family={family} reload={reload} exit={exit} />
-        </Suspense>
+          <ParentToolsBoundary pending={queue.unsaved} exit={exit}>
+            <Suspense fallback={<p role="status">Opening Parent Mode…</p>}>
+              <Parent family={family} reload={reload} exit={exit} />
+            </Suspense>
+          </ParentToolsBoundary>
+        </>
       )}
       {page === 'play' && game && (
         <ChildGame
+          saveNotice={saveNotice}
           game={game}
           resume={resume}
           status={status}
@@ -558,10 +592,12 @@ export function App() {
               {childCopy.help.paper}
             </details>
           </section>
+          {saveNotice}
         </main>
       )}
       {page === 'decorate' && (
         <Decoration
+          saveNotice={saveNotice}
           pool={decoration}
           firstShow={!!completed.current}
           badge={badge}
@@ -582,22 +618,7 @@ export function App() {
           }}
         />
       )}
-      {failure && (
-        <aside className="notice centre stack" role="alert">
-          <strong>{childCopy.interface.stayOpen}</strong>
-          <details>
-            <summary>{childCopy.interface.saveHelp}</summary>
-            <p>
-              {failure} Reloading or closing can lose unsaved changes. For conflicting copies, return to the
-              harbour and open Parent Mode to review both.
-            </p>
-            <a href="/" target="_blank" rel="noreferrer">
-              Renew family sign-in separately
-            </a>
-          </details>
-          <button onClick={() => queue.retry()}>{childCopy.interface.retrySave}</button>
-        </aside>
-      )}
+      {!['play', 'home', 'finish', 'decorate'].includes(page) && saveNotice}
     </div>
   )
 }

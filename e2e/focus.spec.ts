@@ -25,11 +25,28 @@ test('T50 keyboard focus follows the topic, Help, a paged choice, quiet time and
     await press('Enter')
   }
 
+  const viewport = page.viewportSize()!
+  await page.setViewportSize({ width: 640, height: 320 })
   await page.goto('/')
   await choose('Explore')
   await expect(page.getByRole('heading', { name: 'Explore' })).toBeFocused()
+  // Reverse through the panel in short landscape. A focused control can
+  // still be hidden under the sticky Parent Mode and Stop buttons.
+  const panel = page.getByRole('region', { name: 'Explore' })
+  await reach(panel.getByText('Plot Twist Point'))
+  for (const target of [panel.getByText('The Think Tank'), panel.getByText('Harbour'), button('Close')]) {
+    await press('Shift+Tab')
+    await expect(target).toBeFocused()
+    expect(
+      await target.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+      }),
+    ).toBe(true)
+  }
   await press('Escape')
   await expect(button('Explore')).toBeFocused()
+  await page.setViewportSize(viewport)
   await choose('Start a visit', true)
   await choose(/^Idea Basket/)
   await choose(/^Story /)

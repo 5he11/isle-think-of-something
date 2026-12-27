@@ -538,6 +538,64 @@ it('speech edits belong to the child unless a parent correction is marked for th
   click('Surprise me')
   expect(last().selection.selected_idea_ids).toEqual([last().raw_ideas[1].idea_id])
 })
+it('a quick tab switch cancels a pending speech check before React commits the pause', async () => {
+  const engine = localEngine()
+  let resolve!: (value: string) => void
+  const check = new Promise<string>((done) => {
+    resolve = done
+  })
+  engine.Engine.available.mockReturnValueOnce(check)
+  const hidden = vi.spyOn(document, 'hidden', 'get')
+  try {
+    setup()
+    start()
+    click('Speak on this device')
+    await act(async () => {
+      hidden.mockReturnValue(true)
+      document.dispatchEvent(new Event('visibilitychange'))
+      expect(engine.abort).toHaveBeenCalledOnce()
+      hidden.mockReturnValue(false)
+      resolve('available')
+      await check
+    })
+    click('Resume')
+    expect(engine.start).not.toHaveBeenCalled()
+    expect(screen.getByText('Speak on this device')).toBeTruthy()
+  } finally {
+    hidden.mockRestore()
+  }
+})
+
+it('Pause rejects late speech immediately and preserves an existing correction for review', async () => {
+  const engine = localEngine()
+  const { last } = setup()
+  start()
+  const speak = () => userEvent.click(screen.getByText('Speak on this device'))
+  await speak()
+  const late = engine.sessions[0].onresult
+  act(() => {
+    screen.getByRole('button', { name: 'Pause' }).click()
+    expect(engine.abort).toHaveBeenCalledOnce()
+    late?.({ results: [{ isFinal: true, 0: { transcript: 'ignored' } }] })
+  })
+  click('Resume')
+  expect(screen.queryByText('Confirm spoken words')).toBeNull()
+  await speak()
+  act(() => engine.sessions[1].onresult?.({ results: [{ isFinal: true, 0: { transcript: 'pear' } }] }))
+  type('  pair  ')
+  const correction = () =>
+    screen.getByRole('checkbox', { name: 'A parent corrected these words' }) as HTMLInputElement
+  fireEvent.click(correction())
+  click('Pause')
+  click('Resume')
+  expect(correction().checked).toBe(true)
+  expect((screen.getByLabelText('Idea') as HTMLTextAreaElement).value).toBe('  pair  ')
+  expect(last().raw_ideas).toEqual([])
+  click('Confirm spoken words')
+  expect(last().raw_ideas.map((i) => i.text)).toEqual(['pear', '  pair  ', '  pair  '])
+  expect(last().raw_idea_count).toBe(1)
+})
+
 it('speech cancellation, Stop and denial do not retain audio or submit text', async () => {
   const engine = localEngine()
   const { last, unmount, stop } = setup()

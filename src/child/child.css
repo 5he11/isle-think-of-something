@@ -39,10 +39,26 @@
   color: white;
   border-color: #76221d;
 }
-.play button[aria-pressed="true"] {
+.play button[aria-pressed] {
+  position: relative;
+  padding-inline: 1.45em;
+}
+.play button[aria-pressed='true'] {
   background: var(--yellow);
   color: var(--ink);
   border-color: var(--ink);
+}
+/* A drawn tick keeps the selected state visible in forced colours and
+   leaves the accessible name unchanged. */
+.play button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 0.55em;
+  width: 0.38em;
+  height: 0.74em;
+  border: solid currentColor;
+  border-width: 0 0.17em 0.17em 0;
+  transform: translateY(-0.08em) rotate(45deg);
 }
 .play .play-card {
   display: flex;
@@ -111,7 +127,7 @@
   background: #e8ddf5;
 }
 .play .play-path strong {
-  font-family: "Fredoka", sans-serif;
+  font-family: 'Fredoka', sans-serif;
   font-weight: 600;
   font-size: 1.35rem;
   line-height: 1.15;
@@ -262,7 +278,7 @@
 .play-body:not([hidden]) {
   display: contents;
 }
-.play > [role="status"] {
+.play > [role='status'] {
   margin-top: 1rem;
 }
 .play .play-collect {
@@ -282,7 +298,7 @@
 .play-speak {
   font-size: 0.94rem;
 }
-.play :is(button, input, textarea, select, [tabindex]),
+.play :is(button, input, textarea, select, summary, a, [tabindex]),
 .play-cue {
   scroll-margin-block: 6rem 1rem;
 }
@@ -302,7 +318,7 @@
 }
 
 @media (max-width: 340px) {
-  .play :is(button, input, textarea, select, [tabindex]),
+  .play :is(button, input, textarea, select, summary, a, [tabindex]),
   .play-cue {
     scroll-margin-top: 8.5rem;
   }

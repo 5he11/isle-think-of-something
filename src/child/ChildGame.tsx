@@ -43,6 +43,7 @@ type Props = {
   onStop: () => void
   onFinish: (round: Round) => void
   status: string
+  saveNotice?: React.ReactNode
 }
 
 export function ChildGame({
@@ -53,6 +54,7 @@ export function ChildGame({
   onSave,
   onFinish,
   status,
+  saveNotice,
   reserveProbe,
   onCancelProbe,
 }: Props) {
@@ -177,6 +179,7 @@ export function ChildGame({
     commit(r)
   }
   function pause(next: boolean) {
+    if (next) speech.suspend()
     setPaused(next)
     if (round?.timing.enabled) edit((r) => pauseTiming(r, next))
   }
@@ -193,6 +196,7 @@ export function ChildGame({
     if (pending) onCancelProbe?.(pending, action)
   }
   function leave(stop: boolean) {
+    speech.suspend()
     cancelReservation(stop ? 'stop' : 'skip')
     setChecking(false)
     notify('')
@@ -776,6 +780,7 @@ export function ChildGame({
         </div>
       </section>
       {round && <p role="status">{checkpointStatus(status, hasDraft)}</p>}
+      {saveNotice}
     </main>
   )
 }

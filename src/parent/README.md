@@ -12,7 +12,7 @@ After private setup, use **Prompts** to read all three sets of topics in 30 numb
 
 Typing and Parent Scribe work without a microphone. **Speak on this device** appears only in the typing route on browsers that offer local recognition controls. Selecting it checks for a British English language pack on the device. The game requests no download. If recognition is unavailable or permission is denied, continue typing or choose Parent Scribe.
 
-Read back the words before choosing **Confirm spoken words**. A child can edit them. If a parent corrects a misheard word, select **A parent corrected these words** after the final edit. Further edits clear the tick. **Clear these words** discards the draft. A parent adding an idea of their own should use **Grown-up’s idea** instead.
+Moving to another tab, pausing, skipping or stopping cancels listening. A pause keeps words already on screen for review. Read back the words before choosing **Confirm spoken words**. A child can edit them. If a parent corrects a misheard word, select **A parent corrected these words** after the final edit. Further edits clear the tick. **Clear these words** discards the draft. A parent adding an idea of their own should use **Grown-up’s idea** instead.
 
 After confirmation the record includes the recogniser's original text, any marked parent correction and the exact confirmed words. Only the confirmed words count as a child idea and can appear in **Surprise me**. These text records are included in cloud saves and private backups. The game stores no audio. See the [on-device check](../../docs/acceptance.md#optional-speech-on-a-device) before using speech with a child.
 

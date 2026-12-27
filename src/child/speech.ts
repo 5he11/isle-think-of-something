@@ -46,20 +46,22 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
       }
     }
   }
-  function clear() {
+  // Invalidate callbacks immediately, before React commits a pause or navigation.
+  // The words already being reviewed belong to the draft and survive a pause.
+  function suspend() {
     release()
-    setRaw('')
     setPhase('idle')
   }
+  function clear() {
+    suspend()
+    setRaw('')
+  }
   useEffect(() => {
-    if (!active) {
-      release()
-      setPhase('idle')
-    }
+    if (!active) suspend()
     return release
   }, [active])
   async function listen() {
-    if (!active || current.current || raw) return
+    if (!active || document.hidden || current.current || raw) return
     const Engine = engine()
     if (!Engine?.available) {
       setPhase('unavailable')
@@ -73,6 +75,7 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
       setPhase('listening')
       const ready = await Engine.available({ langs: [lang], processLocally: true })
       if (current.current !== session) return
+      if (document.hidden) return suspend()
       if (ready !== 'available') throw new Error()
       session.lang = lang
       session.processLocally = true
@@ -85,12 +88,13 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
         setPhase(next)
       }
       session.onresult = (event) => {
+        if (current.current !== session) return
+        if (document.hidden) return suspend()
         const result = event.results[0]
-        if (current.current !== session || !result?.isFinal) return
+        if (!result?.isFinal) return
         const transcript = result[0]?.transcript
         if (!transcript?.trim()) return finish('missed')
-        release()
-        setPhase('idle')
+        suspend()
         setRaw(transcript)
         receive(transcript)
       }
@@ -104,5 +108,5 @@ export function useSpeech(active: boolean, receive: (text: string) => void) {
       setPhase('unavailable')
     }
   }
-  return { listen, raw, clear, phase, available: !!engine()?.available }
+  return { listen, raw, clear, suspend, phase, available: !!engine()?.available }
 }

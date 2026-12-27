@@ -6,6 +6,48 @@ import { useSpeech } from './child/speech'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('Hidden documents cannot begin recognition or receive a result before visibilitychange runs', async () => {
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+  const receive = vi.fn()
+  const start = vi.fn()
+  const abort = vi.fn()
+  let session!: Local
+  class Local {
+    static available = vi.fn(async () => 'available')
+    get processLocally() {
+      return true
+    }
+    set processLocally(_flag: boolean) {}
+    onresult: ((event: unknown) => void) | null = null
+    start() {
+      start()
+      session = this
+    }
+    abort = abort
+  }
+  vi.stubGlobal('SpeechRecognition', Local)
+  const { result } = renderHook(() => useSpeech(true, receive))
+  await act(async () => {
+    const pending = result.current.listen()
+    hidden.mockReturnValue(true)
+    await pending
+    await result.current.listen()
+  })
+  expect(Local.available).toHaveBeenCalledOnce()
+  expect(start).not.toHaveBeenCalled()
+  expect(abort).toHaveBeenCalledOnce()
+  hidden.mockReturnValue(false)
+  await act(async () => result.current.listen())
+  expect(start).toHaveBeenCalledOnce()
+  hidden.mockReturnValue(true)
+  act(() => session.onresult?.({ results: [{ isFinal: true, 0: { transcript: 'ignored' } }] }))
+  expect(receive).not.toHaveBeenCalled()
+  expect(result.current.raw).toBe('')
+  expect(result.current.phase).toBe('idle')
+  expect(abort).toHaveBeenCalledTimes(2)
 })
 
 it('A browser with no per-session local-only control never offers a speech route', () => {

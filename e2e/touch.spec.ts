@@ -24,6 +24,7 @@ test('T06 T50 touch Stop works over open Help and while editing in short landsca
   page,
   request,
   baseURL,
+  browserName,
 }) => {
   const family = await freshFamily(request, baseURL, { reduced_motion: true })
   const button = (name: string | RegExp) =>
@@ -51,6 +52,21 @@ test('T06 T50 touch Stop works over open Help and while editing in short landsca
   await page.setViewportSize({ width: 640, height: 320 })
   await tap('An observer')
   await expect(button('An observer')).toHaveAttribute('aria-pressed', 'true')
+  // Selection must still have a visible tick when colours are overridden.
+  if (browserName === 'chromium') await page.emulateMedia({ forcedColors: 'active' })
+  const hasTick = (target: Locator) =>
+    target.evaluate((el) => {
+      const tick = getComputedStyle(el, '::before')
+      return (
+        tick.content !== 'none' &&
+        tick.visibility === 'visible' &&
+        parseFloat(tick.borderRightWidth) > 0 &&
+        parseFloat(tick.borderBottomWidth) > 0
+      )
+    })
+  expect(await hasTick(button('An observer'))).toBe(true)
+  expect(await hasTick(button('A child'))).toBe(false)
+  if (browserName === 'chromium') await page.emulateMedia({ forcedColors: 'none' })
   await tap('Use this character')
   await tap('Need a clue')
   await tap('Back to ideas')
@@ -73,4 +89,29 @@ test('T06 T50 touch Stop works over open Help and while editing in short landsca
   expect(rounds).toHaveLength(1)
   expect(rounds[0].stage).toBe('STOPPED')
   expect(rounds[0].raw_ideas.map((i) => i.text)).toEqual(['a paper boat'])
+})
+
+test('T06 T50 Stop stays tappable at the bottom of expanded save help', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  await freshFamily(request, baseURL, { reduced_motion: true })
+  await page.route('**/api/checkpoint', (route) =>
+    route.fulfill({ status: 503, json: { error: 'Storage limit reached.' } }),
+  )
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  await page.setViewportSize({ width: 640, height: 320 })
+  await page.goto('/')
+  for (const name of ['Start a visit', /^Story Portal/, 'Draw a topic']) await button(name).tap()
+  await page.getByText('Save help for a grown-up').tap()
+  await expect(page.getByText(/Storage limit reached/)).toBeVisible()
+  await page.setViewportSize({ width: 640, height: 216 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await centre(button('Retry save'))
+  const { x, y } = await centre(button('Stop'))
+  await page.touchscreen.tap(x, y)
+  await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  await expect(page.getByText('Not saved yet.')).toBeVisible()
 })

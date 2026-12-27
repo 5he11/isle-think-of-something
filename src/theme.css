@@ -194,6 +194,10 @@ small {
   top: 10px;
   z-index: 2;
 }
+/* Leave room for the sticky controls when tabbing back up the page. */
+:is(.harbour, main:has(> .top)) :is(button, summary, a, [tabindex]) {
+  scroll-margin-block: 5rem 1rem;
+}
 .mark {
   font-size: 1.3rem;
   gap: 8px;

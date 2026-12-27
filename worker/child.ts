@@ -6,6 +6,7 @@ import {
   updateRound,
   CAUTION,
   type Round,
+  type Idea,
   type Game,
 } from '../src/domain/types'
 
@@ -98,6 +99,32 @@ function withoutTiming(round: Round, previous?: Round | null) {
   if (!round.timing.enabled && !round.missing_data.includes('Timing off'))
     round.missing_data.push('Timing off')
 }
+function privateTranscript(idea: Idea) {
+  return (
+    idea.provenance === 'speech_recognition_raw' || idea.provenance === 'parent_transcription_correction'
+  )
+}
+
+// The original tab still has the transcripts it submitted. A resumed tab has
+// only the visible ideas, plus any new transcripts it confirmed since resuming.
+// Match the immutable prefix by ID and restore omitted entries from D1.
+function mergeIdeas(previous: Idea[], incoming: Idea[]) {
+  let pos = 0
+  for (const stored of previous) {
+    const sent = incoming[pos]
+    if (privateTranscript(stored) && sent?.idea_id !== stored.idea_id) continue
+    conflict(sent && json(stored) === json({ ...sent, created_order: stored.created_order }))
+    pos++
+  }
+  if (pos === previous.length) return incoming
+  const known = new Set(previous.map((i) => i.idea_id))
+  const added = incoming.slice(pos).map((idea, i) => {
+    conflict(!known.has(idea.idea_id))
+    return { ...idea, created_order: previous.length + i + 1 }
+  })
+  return [...previous, ...added]
+}
+
 export async function game(store: Store, p: Profile): Promise<Game> {
   const [history, resume, custom, seen, builtins, claims] = await Promise.all([
     store.instructionalHistory(p.id),
@@ -126,6 +153,9 @@ export async function game(store: Store, p: Profile): Promise<Game> {
     }
   if (resume && !terminal(resume)) {
     annotations(resume, null)
+    resume.raw_ideas = resume.raw_ideas
+      .filter((i) => !privateTranscript(i))
+      .map((idea, i) => ({ ...idea, created_order: i + 1 }))
     if (!settings.timing_enabled) withoutTiming(resume)
     resume.reward_context = context(p)
     if (!visible(p)) {
@@ -261,10 +291,8 @@ export async function checkpoint(store: Store, p: Profile, data: unknown) {
         old.training_or_probe === r.training_or_probe &&
         old.local_date === r.local_date,
     )
-    conflict(
-      old.actions.every((a, i) => r.actions[i] === a) &&
-        old.raw_ideas.every((a, i) => json(a) === json(r.raw_ideas[i])),
-    )
+    conflict(old.actions.every((a, i) => r.actions[i] === a))
+    r.raw_ideas = mergeIdeas(old.raw_ideas, r.raw_ideas)
     r.prompt_seen_before = old.prompt_seen_before
   } else {
     conflict(!(await store.query('SELECT id FROM deleted WHERE id=?', r.round_id).first()))

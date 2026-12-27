@@ -2,6 +2,7 @@ import { childCopy as copy, equippedLabel } from './content/copy'
 import { useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
+  Check,
   ChevronRight,
   Compass,
   Flag,
@@ -32,8 +33,10 @@ export function Harbour({
   stop,
   choose,
   onExplore,
+  saveNotice,
 }: {
   onExplore?: () => void
+  saveNotice?: React.ReactNode
   game: Game | null
   start: (resume: boolean) => void
   gate: () => void
@@ -139,7 +142,7 @@ export function Harbour({
                   show(panel === name ? '' : name)
                 }}
               >
-                <Icon size={21} />
+                {panel === name ? <Check size={21} /> : <Icon size={21} />}
                 {name}
               </button>
             ))}
@@ -204,6 +207,7 @@ export function Harbour({
           )}
         </>
       )}
+      {saveNotice}
     </main>
   )
 }
@@ -215,8 +219,10 @@ export function Decoration({
   stop,
   apply,
   home,
+  saveNotice,
 }: {
   pool: string
+  saveNotice?: React.ReactNode
   firstShow: boolean
   badge?: boolean
   stop: () => void
@@ -272,6 +278,7 @@ export function Decoration({
         </details>
         <p role="status">{warning}</p>
       </section>
+      {saveNotice}
     </main>
   )
 }

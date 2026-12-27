@@ -45,6 +45,17 @@ it('C01 production and aliases require a signed, unexpired family identity scope
     const asset = await read(await issue(now + 60))
     expect(await asset.text()).toBe('private asset')
     expect(asset.headers.get('Content-Security-Policy')).toContain("connect-src 'self'")
+    expect(asset.headers.get('Cache-Control')).toBe('private, no-cache')
+    const signed = await issue(now + 60)
+    expect((await read(signed, site, '/manifest.webmanifest')).headers.get('Cache-Control')).toBe(
+      'private, no-cache',
+    )
+    expect((await read(signed, site, '/assets/index-example.js')).headers.get('Cache-Control')).toBe(
+      'private, max-age=86400',
+    )
+    expect((await read('', site, '/manifest.webmanifest')).headers.get('Cache-Control')).toBe(
+      'private, no-store',
+    )
     expect(jwks).toHaveBeenCalledTimes(1)
   } finally {
     vi.unstubAllGlobals()
@@ -83,7 +94,12 @@ it('C01 Parent Mode expires with family sign-in and a renewal requires a separat
     const { privateKey, publicKey } = await generateKeyPair('RS256')
     const key = { ...(await exportJWK(publicKey)), kid: 'example' }
     vi.stubGlobal('fetch', async () => Response.json({ keys: [key] }))
-    const env = { DB: db, ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: aud, PARENT_PIN: '0bserve! the Tide' } as Env
+    const env = {
+      DB: db,
+      ACCESS_TEAM_DOMAIN: team,
+      ACCESS_AUD: aud,
+      PARENT_PIN: '0bserve! the Tide',
+    } as Env
     const now = Math.floor(Date.now() / 1000)
     const issue = (expiry: number) =>
       new SignJWT({ email: 'adult@example.test' })

@@ -19,6 +19,16 @@ async function handle(request: Request, env: Env) {
         'Content-Security-Policy',
         "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
       )
+    // Revalidate non-versioned assets before reusing them after an update.
+    // Every request still passes through Access and the identity check above.
+    reply.headers.set(
+      'Cache-Control',
+      url.pathname.startsWith('/assets/') &&
+        !asset.headers.get('Content-Type')?.includes('text/html') &&
+        asset.ok
+        ? 'private, max-age=86400'
+        : 'private, no-cache',
+    )
     reply.headers.set('Referrer-Policy', 'no-referrer')
     reply.headers.set('Permissions-Policy', 'camera=(), geolocation=()')
     return reply

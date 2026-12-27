@@ -301,6 +301,14 @@ test('C04 optional on-device speech stores only reviewed text and makes no audio
   expect(uploads).toHaveLength(before)
   await click(page, 'Confirm spoken words')
   await saved(page)
+  // A second visit to the game receives the confirmed wording only. Parent
+  // records still need the exact raw and corrected forms after the next save.
+  const childData = page.waitForResponse('**/api/game')
+  await page.reload()
+  const resumed = await (await childData).json()
+  expect(resumed.resume.raw_ideas).toMatchObject([{ provenance: 'child', text: 'lighthouse pair' }])
+  expect(JSON.stringify(resumed)).not.toContain('lighthouse pear')
+  await click(page, 'Return to my ideas')
   await click(page, "I'm done for now")
   await click(page, 'Surprise me')
   await click(page, 'Stop')

@@ -43,10 +43,28 @@ test('C04 Chromium installs and launches the game in a disposable standalone win
       },
     })
     try {
+      // Simulate a protected origin. Without use-credentials Chromium omits
+      // cookies even for a manifest served by the same host as the page.
+      await context.addCookies([
+        { name: 'isle_install', value: 'fixture', url: manifestId, httpOnly: true, sameSite: 'Lax' },
+      ])
+      const authenticated = new Set<string>()
+      await context.route('**/*', async (route) => {
+        const request = route.request()
+        const url = new URL(request.url())
+        if (url.origin !== baseURL) return route.abort()
+        const cookie = await request.headerValue('cookie')
+        if (!cookie?.split('; ').includes('isle_install=fixture'))
+          return route.fulfill({ status: 401, body: 'Sign-in required' })
+        authenticated.add(url.pathname)
+        await route.continue()
+      })
       const page = await context.newPage()
       await page.goto(manifestId)
       const session = await context.newCDPSession(page)
       const { manifest, errors } = await session.send('Page.getAppManifest')
+      expect(authenticated.has('/')).toBe(true)
+      expect(authenticated.has('/manifest.webmanifest')).toBe(true)
       expect(errors).toEqual([])
       expect(manifest).toMatchObject({
         id: manifestId,
@@ -62,16 +80,29 @@ test('C04 Chromium installs and launches the game in a disposable standalone win
         // Chromium's URL install can default to a tab. Choose the window setting
         // in this profile before checking the installed app's real display mode.
         await session.send('PWA.changeAppUserSettings', { manifestId, displayMode: 'standalone' })
+        authenticated.clear()
         const [app] = await Promise.all([
           context.waitForEvent('page'),
           session.send('PWA.launch', { manifestId }),
         ])
         await expect(app).toHaveURL(manifestId)
+        const appSession = await context.newCDPSession(app)
         const title = app.getByRole('heading', { level: 1 })
-        await expect(title).toHaveAccessibleName('Isle Think of Something!')
+        const checkLaunch = async () => {
+          await expect(title).toHaveAccessibleName('Isle Think of Something!')
+          // The initial standalone navigation can precede Playwright attaching.
+          // Check the window's manifest and protected game request on both loads.
+          const loaded = await appSession.send('Page.getAppManifest')
+          expect(loaded.manifest.id).toBe(manifestId)
+          expect(authenticated.has('/manifest.webmanifest')).toBe(true)
+          expect(authenticated.has('/api/game')).toBe(true)
+          expect(await app.evaluate(() => matchMedia('(display-mode: standalone)').matches)).toBe(true)
+        }
+        await checkLaunch()
+        authenticated.clear()
         await app.reload()
-        await expect(title).toHaveAccessibleName('Isle Think of Something!')
-        expect(await app.evaluate(() => matchMedia('(display-mode: standalone)').matches)).toBe(true)
+        await checkLaunch()
+        expect(authenticated.has('/')).toBe(true)
       } finally {
         await session.send('PWA.uninstall', { manifestId })
       }
