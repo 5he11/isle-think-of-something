@@ -124,6 +124,13 @@ export function validate(input: unknown) {
       b.adventure.reward_system_enabled === b.settings.reward_system_enabled,
   )
   checkPrompts(b.prompts)
+  const observationIds = new Set<string>()
+  for (const paper of b.paper) {
+    const id = paper.observation_id?.toLowerCase()
+    if (!id) continue
+    requireThat(!observationIds.has(id), 400, 'The backup contains a duplicate paper observation ID.')
+    observationIds.add(id)
+  }
   const topics = new Map<string, (typeof originalTopics)[number]>()
   for (const t of [...originalTopics, ...bank, ...b.prompts]) {
     const key = t.prompt_id + ':' + t.prompt_version

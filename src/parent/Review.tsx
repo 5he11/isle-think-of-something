@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import { normalise, type Observation, type Round } from '../domain/types'
 import { Action, Check, Choice, Count, Exports, Facts, Note, type Props } from './Controls'
 import { deletionNotice, oneRound } from './exports'
@@ -56,6 +56,31 @@ function PaperForm({
     </div>
   )
 }
+// Keep submitted fields unchanged until history catches up. If the write
+// was confirmed and only the read failed, a retry must skip the write.
+function useObservationSave(reload: Props['reload']) {
+  const [phase, setPhase] = useState<'idle' | 'pending' | 'refresh'>('idle')
+  async function save(write: () => Promise<void>) {
+    setPhase('pending')
+    if (phase !== 'refresh') {
+      try {
+        await write()
+      } catch (error) {
+        setPhase('idle')
+        throw error
+      }
+    }
+    try {
+      await reload()
+    } catch {
+      setPhase('refresh')
+      throw new Error('Saved. History could not be refreshed. Retry the refresh to see the saved record.')
+    }
+    setPhase('idle')
+  }
+  return { save, pending: phase === 'pending', locked: phase !== 'idle', refresh: phase === 'refresh' }
+}
+
 export function Paper({ family, reload }: Props) {
   const initial = {
     date: '',
@@ -69,7 +94,8 @@ export function Paper({ family, reload }: Props) {
       child_generated_plan_notes: null,
     } as Writing,
   }
-  const [data, set] = useState(initial)
+  const [data, set] = useState(() => ({ ...initial, observation_id: crypto.randomUUID() }))
+  const submission = useObservationSave(reload)
   return (
     <section className="card stack">
       <h2>Fresh writing on paper</h2>
@@ -77,35 +103,46 @@ export function Paper({ family, reload }: Props) {
         Use this for an unseen topic tried without a game plan. For a saved topic, add a paper observation
         under Rounds.
       </p>
-      <div className="fields">
-        <label>
-          Date
-          <input type="date" value={data.date} onChange={(e) => set({ ...data, date: e.target.value })} />
-        </label>
-        <label>
-          Topic
-          <input value={data.prompt} onChange={(e) => set({ ...data, prompt: e.target.value })} />
-        </label>
-      </div>
-      <PaperForm fresh data={data.writing} set={(writing) => set({ ...data, writing })} />
-      <Note
-        label="Generating before choosing, character use, strategy recall, comfort or help"
-        value={data.notes}
-        set={(notes) => set({ ...data, notes })}
-      />
+      <fieldset className="stack entry" aria-label="Paper observation" disabled={submission.locked}>
+        <div className="fields">
+          <label>
+            Date
+            <input type="date" value={data.date} onChange={(e) => set({ ...data, date: e.target.value })} />
+          </label>
+          <label>
+            Topic
+            <input value={data.prompt} onChange={(e) => set({ ...data, prompt: e.target.value })} />
+          </label>
+        </div>
+        <PaperForm fresh data={data.writing} set={(writing) => set({ ...data, writing })} />
+        <Note
+          label="Generating before choosing, character use, strategy recall, comfort or help"
+          value={data.notes}
+          set={(notes) => set({ ...data, notes })}
+        />
+      </fieldset>
+      {submission.pending && <p role="status">Updating paper history…</p>}
       <Action
         validateCounts
         disabled={!data.prompt.trim() || !data.date}
         job={async () => {
-          await api('/api/parent/paper', data)
-          await reload()
-          set(initial)
+          await submission.save(async () => {
+            try {
+              await api('/api/parent/paper', data)
+            } catch (error) {
+              if (error instanceof ApiError) throw error
+              throw new Error(
+                'Save not confirmed. Keep this tab open and retry the same observation when connected.',
+              )
+            }
+          })
+          set({ ...initial, observation_id: crypto.randomUUID() })
         }}
       >
-        Save paper observation
+        {submission.refresh ? 'Refresh history' : 'Save paper observation'}
       </Action>
-      {(family.paper ?? []).map((record, index) => (
-        <details key={index}>
+      {(family.paper ?? []).map(({ observation_id, ...record }, index) => (
+        <details key={observation_id ?? index}>
           <summary>
             {record.date} · {record.prompt}
           </summary>
@@ -125,6 +162,7 @@ export function Review({
   onSaved,
 }: Props & { round: Round; back: () => void; saved: boolean; onSaved: () => void }) {
   const [r, setDraft] = useState(round)
+  const submission = useObservationSave(reload)
   const [dirty, markDirty] = useState(false)
   const set = (draft: Round) => {
     markDirty(true)
@@ -251,209 +289,232 @@ export function Review({
         }}
       >
         <h2>Observations</h2>
-        <p>
-          Leave unknowns blank. Enter zero only when observed. Scribing the child’s words is separate from
-          giving them an idea.
-        </p>
-        <Note
-          label="Parent observation"
-          value={r.parent_observation}
-          set={(v) => set({ ...r, parent_observation: v })}
-        />
-        <Note
-          label="Clarification or transcription correction"
-          value={o.clarification}
-          set={(v) => observation({ clarification: v })}
-        />
-        <div className="fields">
-          <Count
-            label="Adult content ideas given"
-            value={help.adult_content_ideas_given}
-            set={(v) => set({ ...r, assistance: { ...help, adult_content_ideas_given: v } })}
-          />
-          <Count
-            label="Adult strategy reminders"
-            value={help.adult_strategy_reminders}
-            set={(v) => set({ ...r, assistance: { ...help, adult_strategy_reminders: v } })}
-          />
-          <Choice label="Interrupted" value={o.interrupted} set={(v) => observation({ interrupted: v })} />
-          <Choice label="Distress observed" value={o.distress} set={(v) => observation({ distress: v })} />
-          <Choice
-            label="Topic inaccessible"
-            value={o.inaccessible}
-            set={(v) => observation({ inaccessible: v })}
-          />
-          {transfer && (
-            <>
-              <Choice
-                label="Fresh topic attempted"
-                value={transfer.attempted}
-                set={(v) => set({ ...r, transfer_metrics: { ...transfer, attempted: v } })}
-              />
-              {r.stage === 'CHILD_COMPLETE' && (
-                <Choice
-                  label="Completed without adult content help"
-                  value={transfer.completed_without_adult_content_help}
-                  set={(v) =>
-                    set({
-                      ...r,
-                      transfer_metrics: { ...transfer, completed_without_adult_content_help: v },
-                    })
-                  }
-                />
-              )}
-            </>
-          )}
-        </div>
-        <Check
-          label="I assessed this observation"
-          value={o.assessed}
-          set={(v) => observation({ assessed: v })}
-        />
-        <Check
-          label="Exclude invalid measurement"
-          value={o.invalid}
-          set={(v) => observation({ invalid: v })}
-        />
-        <details>
-          <summary>Learning observations</summary>
-          {tags('learning_tags', learningTags)}
-          <Note label="Context or limitations" value={o.notes} set={(v) => observation({ notes: v })} />
-        </details>
-        <details>
-          <summary>Adventure observations</summary>
-          {tags('adventure_tags', adventureTags)}
-          <Choice label="Pressure observed" value={o.pressure} set={(v) => observation({ pressure: v })} />
-          <Choice
-            label="Voluntarily continued after reward"
-            value={a.continued_voluntarily_after_reward}
-            set={(v) => set({ ...r, reward_context: { ...a, continued_voluntarily_after_reward: v } })}
+        <fieldset className="stack entry" aria-label="Round observations" disabled={submission.locked}>
+          <p>
+            Leave unknowns blank. Enter zero only when observed. Scribing the child’s words is separate from
+            giving them an idea.
+          </p>
+          <Note
+            label="Parent observation"
+            value={r.parent_observation}
+            set={(v) => set({ ...r, parent_observation: v })}
           />
           <Note
-            label="Island notes"
-            value={a.reward_related_parent_observation}
-            set={(v) => set({ ...r, reward_context: { ...a, reward_related_parent_observation: v } })}
+            label="Clarification or transcription correction"
+            value={o.clarification}
+            set={(v) => observation({ clarification: v })}
           />
-        </details>
-        <details>
-          <summary>Writing on paper</summary>
-          <PaperForm
-            data={r.optional_offline_writing}
-            set={(v) => set({ ...r, optional_offline_writing: v })}
-          />
-          <Note
-            label="Choosing, character use, strategy recall, comfort or help"
-            value={o.paper_notes}
-            set={(v) => observation({ paper_notes: v })}
-          />
-        </details>
-        <details ref={grouping}>
-          <summary aria-describedby={groupId + '-counts'}>Review similar ideas</summary>
-          <p id={groupId + '-counts'}>
-            {r.raw_idea_count} child fragments · {r.automatic_exact_distinct_count} exact distinct ·{' '}
-            {round.distinct_idea_count} saved ({round.distinct_count_method})
-          </p>
-          <p id={groupId + '-instructions'}>
-            Select at least two distinct ideas with similar meanings. Exact matches move together.
-            Comparison ignores case and extra spacing, preserving punctuation. Save to apply your changes.
-          </p>
-          {groups.map((group, index) => (
-            <div key={group[0]} className="row">
-              <span className="exact" id={groupId + '-' + index}>
-                {words(group).join(' / ')}
-              </span>
-              <button
-                ref={index === groups.length - 1 ? lastGroup : undefined}
-                aria-describedby={groupId + '-' + index}
-                onClick={() => {
-                  set({ ...r, parent_semantic_duplicate_groups: groups.filter((g) => g !== group) })
-                  choose(group)
-                }}
-              >
-                Ungroup and edit group {index + 1}
-              </button>
-            </div>
-          ))}
-          {children.map((i, index) =>
-            reviewed.has(normalise(i.text)) ? null : (
-              <Check
-                key={i.idea_id}
-                label={`Idea ${index + 1} · ${i.text}`}
-                value={chosen.includes(i.idea_id)}
-                set={() =>
-                  choose(
-                    chosen.includes(i.idea_id)
-                      ? chosen.filter((id) => !linked(i.idea_id).includes(id))
-                      : [...chosen, ...linked(i.idea_id)],
-                  )
-                }
-              />
-            ),
-          )}
-          <p id={groupId + '-selected'} role="status">
-            {selectedCount} distinct {selectedCount === 1 ? 'idea' : 'ideas'} selected
-          </p>
-          <button
-            aria-describedby={groupId + '-instructions ' + groupId + '-selected'}
-            disabled={selectedCount < 2}
-            onClick={() => {
-              set({ ...r, parent_semantic_duplicate_groups: [...groups, chosen] })
-              choose([])
-            }}
-          >
-            Group selected ideas
-          </button>
-        </details>
-        {r.timing.enabled && (
-          <details>
-            <summary>Research timing</summary>
-            <Facts
-              data={{
-                ...r.timing,
-                choice_latency_ms: r.selection.choice_latency_ms,
-                choice_latency_valid: r.selection.choice_latency_valid,
-              }}
+          <div className="fields">
+            <Count
+              label="Adult content ideas given"
+              recorded={r.raw_ideas.filter((i) => i.provenance === 'adult_content_help').length}
+              value={help.adult_content_ideas_given}
+              set={(v) => set({ ...r, assistance: { ...help, adult_content_ideas_given: v } })}
             />
-            <button
-              onClick={() =>
-                set({
-                  ...r,
-                  timing: {
-                    ...r.timing,
-                    first_idea_latency_valid: r.timing.first_idea_latency_ms === null ? null : false,
-                  },
-                  selection: {
-                    ...r.selection,
-                    choice_latency_valid: r.selection.choice_latency_ms === null ? null : false,
-                  },
-                })
-              }
-            >
-              Invalidate recorded times
-            </button>
+            <Count
+              label="Adult strategy reminders"
+              recorded={r.raw_ideas.filter((i) => i.provenance === 'adult_strategy_prompt').length}
+              value={help.adult_strategy_reminders}
+              set={(v) => set({ ...r, assistance: { ...help, adult_strategy_reminders: v } })}
+            />
+            <Choice
+              label="Interrupted"
+              value={o.interrupted}
+              set={(v) => observation({ interrupted: v })}
+            />
+            <Choice
+              label="Distress observed"
+              value={o.distress}
+              set={(v) => observation({ distress: v })}
+            />
+            <Choice
+              label="Topic inaccessible"
+              value={o.inaccessible}
+              set={(v) => observation({ inaccessible: v })}
+            />
+            {transfer && (
+              <>
+                <Choice
+                  label="Fresh topic attempted"
+                  value={children.length ? true : transfer.attempted}
+                  lockedReason={
+                    children.length ? 'A recorded child idea confirms this attempt.' : undefined
+                  }
+                  set={(v) => set({ ...r, transfer_metrics: { ...transfer, attempted: v } })}
+                />
+                {r.stage === 'CHILD_COMPLETE' && (
+                  <Choice
+                    label="Completed without adult content help"
+                    value={transfer.completed_without_adult_content_help}
+                    set={(v) =>
+                      set({
+                        ...r,
+                        transfer_metrics: { ...transfer, completed_without_adult_content_help: v },
+                      })
+                    }
+                  />
+                )}
+              </>
+            )}
+          </div>
+          <Check
+            label="I assessed this observation"
+            value={o.assessed}
+            set={(v) => observation({ assessed: v })}
+          />
+          <Check
+            label="Exclude invalid measurement"
+            value={o.invalid}
+            set={(v) => observation({ invalid: v })}
+          />
+          <details>
+            <summary>Learning observations</summary>
+            {tags('learning_tags', learningTags)}
+            <Note label="Context or limitations" value={o.notes} set={(v) => observation({ notes: v })} />
+          </details>
+          <details>
+            <summary>Adventure observations</summary>
+            {tags('adventure_tags', adventureTags)}
+            <Choice
+              label="Pressure observed"
+              value={o.pressure}
+              set={(v) => observation({ pressure: v })}
+            />
+            <Choice
+              label="Voluntarily continued after reward"
+              value={a.continued_voluntarily_after_reward}
+              set={(v) => set({ ...r, reward_context: { ...a, continued_voluntarily_after_reward: v } })}
+            />
             <Note
-              label="Timing notes"
-              value={r.timing.notes ?? null}
-              set={(v) => set({ ...r, timing: { ...r.timing, notes: v ?? '' } })}
+              label="Island notes"
+              value={a.reward_related_parent_observation}
+              set={(v) => set({ ...r, reward_context: { ...a, reward_related_parent_observation: v } })}
             />
           </details>
-        )}
+          <details>
+            <summary>Writing on paper</summary>
+            <PaperForm
+              data={r.optional_offline_writing}
+              set={(v) => set({ ...r, optional_offline_writing: v })}
+            />
+            <Note
+              label="Choosing, character use, strategy recall, comfort or help"
+              value={o.paper_notes}
+              set={(v) => observation({ paper_notes: v })}
+            />
+          </details>
+          <details ref={grouping}>
+            <summary aria-describedby={groupId + '-counts'}>Review similar ideas</summary>
+            <p id={groupId + '-counts'}>
+              {r.raw_idea_count} child fragments · {r.automatic_exact_distinct_count} exact distinct ·{' '}
+              {round.distinct_idea_count} saved ({round.distinct_count_method})
+            </p>
+            <p id={groupId + '-instructions'}>
+              Select at least two distinct ideas with similar meanings. Exact matches move together.
+              Comparison ignores case and extra spacing, preserving punctuation. Save to apply your changes.
+            </p>
+            {groups.map((group, index) => (
+              <div key={group[0]} className="row">
+                <span className="exact" id={groupId + '-' + index}>
+                  {words(group).join(' / ')}
+                </span>
+                <button
+                  ref={index === groups.length - 1 ? lastGroup : undefined}
+                  aria-describedby={groupId + '-' + index}
+                  onClick={() => {
+                    set({ ...r, parent_semantic_duplicate_groups: groups.filter((g) => g !== group) })
+                    choose(group)
+                  }}
+                >
+                  Ungroup and edit group {index + 1}
+                </button>
+              </div>
+            ))}
+            {children.map((i, index) =>
+              reviewed.has(normalise(i.text)) ? null : (
+                <Check
+                  key={i.idea_id}
+                  label={`Idea ${index + 1} · ${i.text}`}
+                  value={chosen.includes(i.idea_id)}
+                  set={() =>
+                    choose(
+                      chosen.includes(i.idea_id)
+                        ? chosen.filter((id) => !linked(i.idea_id).includes(id))
+                        : [...chosen, ...linked(i.idea_id)],
+                    )
+                  }
+                />
+              ),
+            )}
+            <p id={groupId + '-selected'} role="status">
+              {selectedCount} distinct {selectedCount === 1 ? 'idea' : 'ideas'} selected
+            </p>
+            <button
+              aria-describedby={groupId + '-instructions ' + groupId + '-selected'}
+              disabled={selectedCount < 2}
+              onClick={() => {
+                set({ ...r, parent_semantic_duplicate_groups: [...groups, chosen] })
+                choose([])
+              }}
+            >
+              Group selected ideas
+            </button>
+          </details>
+          {r.timing.enabled && (
+            <details>
+              <summary>Research timing</summary>
+              <Facts
+                data={{
+                  ...r.timing,
+                  choice_latency_ms: r.selection.choice_latency_ms,
+                  choice_latency_valid: r.selection.choice_latency_valid,
+                }}
+              />
+              <button
+                onClick={() =>
+                  set({
+                    ...r,
+                    timing: {
+                      ...r.timing,
+                      first_idea_latency_valid: r.timing.first_idea_latency_ms === null ? null : false,
+                    },
+                    selection: {
+                      ...r.selection,
+                      choice_latency_valid: r.selection.choice_latency_ms === null ? null : false,
+                    },
+                  })
+                }
+              >
+                Invalidate recorded times
+              </button>
+              <Note
+                label="Timing notes"
+                value={r.timing.notes ?? null}
+                set={(v) => set({ ...r, timing: { ...r.timing, notes: v ?? '' } })}
+              />
+            </details>
+          )}
+        </fieldset>
+        {submission.pending && <p role="status">Updating round history…</p>}
         <Action
           validateCounts
-          job={async () => {
-            await api('/api/parent/observe', { round: r })
-            onSaved()
-            await reload()
-          }}
+          job={() =>
+            submission.save(async () => {
+              await api('/api/parent/observe', { round: r })
+              onSaved()
+            })
+          }
         >
-          Save observations
+          {submission.refresh ? 'Refresh history' : 'Save observations'}
         </Action>
         {saved && !dirty && (
           <p role="status" tabIndex={-1} ref={confirmation}>
             Observations saved.
           </p>
         )}
-        {dirty && <p>Save your edits before leaving this page. Exports use the last confirmed record.</p>}
+        {dirty && !submission.locked && (
+          <p>Save your edits before leaving this page. Exports use the last confirmed record.</p>
+        )}
       </section>
       <section className="card">
         <Exports

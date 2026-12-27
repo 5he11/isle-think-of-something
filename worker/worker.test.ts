@@ -769,6 +769,89 @@ it('#32 Session context is parent-only. A choice deferred and later selected pre
   })
 })
 
+const paperAttempt = () => ({
+  observation_id: crypto.randomUUID(),
+  date: '2026-04-12',
+  prompt: 'A postcard from a tree',
+  writing: { ...visit().optional_offline_writing, attempted: true },
+  notes: '  Kept the opening line.  ',
+})
+const profileVersion = () => db.prepare('SELECT version FROM profiles').first<string>('version')
+
+it('#30 C05 simultaneous identical paper saves and later retries keep one row and one revision', async () => {
+  const paper = paperAttempt()
+  const initial = await profileVersion()
+  const send = () => call('parent/paper', paper)
+  expect(await Promise.all([send(), send()])).toEqual([{ ok: true }, { ok: true }])
+  const saved = await profileVersion()
+  expect(saved).not.toEqual(initial)
+  await call('parent/paper', Object.fromEntries(Object.entries(paper).reverse()))
+  for (const change of [
+    { notes: paper.notes.trim() },
+    { writing: { ...paper.writing, attempted: false } },
+    { date: '2026-04-13' },
+    { prompt: 'Another tree' },
+  ]) {
+    const res = await request('parent/paper', { ...paper, ...change })
+    expect(res.status).toBe(409)
+    expect(await res.text()).toContain('different paper observation')
+  }
+  expect(await profileVersion()).toEqual(saved)
+  expect((await family()).paper).toEqual([paper])
+})
+
+it('#30 C05 a paper save racing with another device acknowledges only the identical observation', async () => {
+  const paper = paperAttempt()
+  const run = Store.prototype.run
+  const guard = vi.spyOn(Store.prototype, 'run')
+  try {
+    for (const [input, status] of [
+      [paper, 200],
+      [{ ...paper, observation_id: crypto.randomUUID(), notes: 'Changed' }, 409],
+    ] as const) {
+      let committed: string | null = null
+      guard.mockImplementationOnce(async function (this: Store, p, ops) {
+        await call('parent/paper', { ...paper, observation_id: input.observation_id })
+        committed = await profileVersion()
+        return run.call(this, p, ops)
+      })
+      const response = await request('parent/paper', input)
+      expect(response.status).toBe(status)
+      if (status === 409) expect(await response.text()).toContain('different paper observation')
+      expect(await profileVersion()).toEqual(committed)
+    }
+    expect((await family()).paper?.map((p) => p.notes)).toEqual([paper.notes, paper.notes])
+  } finally {
+    guard.mockRestore()
+  }
+})
+
+it('#30 C05 keeps separate paper attempts and legacy records across restore and rejects duplicate IDs', async () => {
+  const paper = paperAttempt()
+  const { observation_id, ...legacy } = paper
+  const rows = [legacy, legacy, paper, { ...legacy, observation_id: crypto.randomUUID() }]
+  expect((await request('parent/paper', { ...legacy, observation_id: 'not-an-id' })).status).toBe(400)
+  for (const record of rows) await call('parent/paper', record)
+  const backup = await call<Family>('parent/backup')
+  expect(backup.paper).toEqual(rows)
+  await restoreFile(backup)
+  const restored = await profileVersion()
+  await call('parent/paper', { ...paper, observation_id: observation_id.toUpperCase() })
+  for (const repeated of [paper, { ...paper, observation_id: observation_id.toUpperCase(), notes: null }]) {
+    for (const confirm of [false, true]) {
+      const response = await request('parent/restore', {
+        backup: { ...backup, paper: [...rows, repeated] },
+        confirm,
+        review: restored,
+      })
+      expect(response.status).toBe(400)
+      expect(await response.text()).toContain('duplicate paper observation ID')
+    }
+  }
+  expect(await profileVersion()).toEqual(restored)
+  expect(await call('parent/backup')).toEqual(backup)
+})
+
 it('#30 #41 Keeps independent paper notes and grouped ideas intact through deletion and restore', async () => {
   const r = visit()
   for (const text of ['a bird imitates the beep', 'bird makes the microwave sound']) {

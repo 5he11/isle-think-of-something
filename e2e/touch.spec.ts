@@ -91,6 +91,56 @@ test('T06 T50 touch Stop works over open Help and while editing in short landsca
   expect(rounds[0].raw_ideas.map((i) => i.text)).toEqual(['a paper boat'])
 })
 
+test('T50 rapid touch entry keeps focus and exact words across a delayed checkpoint', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const family = await freshFamily(request, baseURL, {})
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  const idea = page.getByRole('textbox', { name: 'Idea', exact: true })
+  const words = '  A paper bird on a green sail  '
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.goto('/')
+  for (const name of ['Start a visit', /^Idea Basket/, /^Story /, 'Draw a topic']) await button(name).tap()
+
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let held = false
+  await page.route('**/api/checkpoint', async (route) => {
+    if (held || route.request().postDataJSON().round.stage !== 'GENERATION') return route.continue()
+    const response = await route.fetch()
+    held = true
+    await hold
+    await route.fulfill({ response })
+  })
+  try {
+    // Start typing immediately, without waiting for heading focus or a save.
+    await button('Lots').tap()
+    await idea.tap()
+    await page.keyboard.insertText(words)
+    await expect.poll(() => held).toBe(true)
+    await expect(idea).toHaveValue(words)
+  } finally {
+    release()
+  }
+  await expect(page.getByText('These words are still in the box.')).toBeVisible()
+  await expect(idea).toBeFocused()
+  await expect(idea).toHaveValue(words)
+  await expect(button('Add idea')).toBeEnabled()
+  await button('Add idea').tap()
+  await button('Stop').tap()
+  await expect(page.getByRole('heading', { name: 'Stopped.' })).toBeVisible()
+  await expect(page.getByText('Your ideas are saved.')).toBeVisible()
+  const { rounds } = await family.read()
+  expect(rounds).toHaveLength(1)
+  expect(rounds[0].stage).toBe('STOPPED')
+  expect(rounds[0].raw_ideas.map((i) => i.text)).toEqual([words])
+})
+
 test('T06 T50 Stop stays tappable at the bottom of expanded save help', async ({
   page,
   request,

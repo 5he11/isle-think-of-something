@@ -17,6 +17,7 @@ export type Profile = {
   adventure: AdventureState
 }
 export const paperSchema = z.object({
+  observation_id: z.uuid().optional(),
   date: z.iso.date(),
   prompt: z.string().max(1000),
   writing: roundSchema.shape.optional_offline_writing,

@@ -111,6 +111,11 @@
   border: 1px solid #accac5;
   border-radius: 15px;
 }
+.parent fieldset.entry {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
 .parent .fields,
 .parent .facts {
   display: grid;
@@ -246,7 +251,8 @@
   .parent .rates strong {
     font-size: 10pt;
   }
-  .parent .facts dt, .parent article strong {
+  .parent .facts dt,
+  .parent article strong {
     break-after: avoid;
   }
   .parent :is(h2, h3, h4) {

@@ -62,16 +62,21 @@ export function Choice({
   label,
   value,
   set,
+  lockedReason,
 }: {
   label: string
   value: boolean | null
   set: (value: boolean | null) => void
+  lockedReason?: string
 }) {
-  return (
+  const id = useId()
+  const field = (
     <label>
       {label}
       <select
         value={value === null ? '' : String(value)}
+        disabled={!!lockedReason}
+        aria-describedby={lockedReason ? id : undefined}
         onChange={(e) => set(!e.target.value ? null : e.target.value === 'true')}
       >
         <option value="">Unobserved</option>
@@ -80,38 +85,50 @@ export function Choice({
       </select>
     </label>
   )
+  if (!lockedReason) return field
+  return (
+    <div>
+      {field}
+      <p id={id}>{lockedReason}</p>
+    </div>
+  )
 }
 export function Count({
   label,
   value,
   set,
   range,
+  recorded = 0,
 }: {
   label: string
   value: number | null
   set: (value: number | null) => void
   range?: [number, number]
+  recorded?: number
 }) {
   const id = useId()
   // Keep invalid drafts out of the record, including the settings preview.
   const [invalid, setInvalid] = useState<string>()
+  const required = !!range || recorded > 0
   const message = range
     ? `Enter a whole number from ${range[0]} to ${range[1]}.`
-    : 'Enter a whole number of zero or more, or leave this blank if unobserved.'
+    : recorded
+      ? `Enter a whole number of ${recorded} or more to include the help recorded during play.`
+      : 'Enter a whole number of zero or more, or leave this blank if unobserved.'
   return (
     <div>
       <label>
         {label}
         <input
           type="number"
-          placeholder={range ? undefined : 'Unobserved'}
-          min={range?.[0] ?? 0}
+          placeholder={required ? undefined : 'Unobserved'}
+          min={range?.[0] ?? recorded}
           max={range?.[1] ?? Number.MAX_SAFE_INTEGER}
           step={1}
-          required={!!range}
+          required={required}
           value={invalid ?? value ?? ''}
           aria-invalid={invalid !== undefined}
-          aria-describedby={invalid !== undefined ? id : undefined}
+          aria-describedby={invalid !== undefined || recorded > 0 ? id : undefined}
           // A partial number such as "-" has the same value as an empty
           // field. Observe input events even when React sees no value change.
           onInput={({ currentTarget: field }) => {
@@ -123,11 +140,15 @@ export function Count({
           }}
         />
       </label>
-      {invalid !== undefined && (
+      {invalid !== undefined ? (
         <p id={id} role="alert">
           {message}
         </p>
-      )}
+      ) : recorded > 0 ? (
+        <p id={id}>
+          Minimum {recorded} from entries recorded during play. Include any extra help in the total.
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -204,15 +225,22 @@ export function Action({
 }
 type Output = { content: string; file?: string; round_ids?: string[]; print?: boolean }
 type Submission = Round['chatgpt_submission']
-export function Preview({
-  output,
-  close,
-  reload,
-}: {
+type PreviewProps = {
   output: Output
   close: () => void
   reload: Props['reload']
-}) {
+}
+export function Preview(props: PreviewProps) {
+  const { content, file, print } = props.output
+  // A warning and the result of a download apply only to the reviewed
+  // output. A filename or character count alone can match a different file.
+  const [review, setReview] = useState({ content, file, print, version: 0 })
+  if (content !== review.content || file !== review.file || print !== review.print) {
+    setReview({ content, file, print, version: review.version + 1 })
+  }
+  return <ReviewOutput key={review.version} {...props} />
+}
+function ReviewOutput({ output, close, reload }: PreviewProps) {
   const { content, file, round_ids = [], print } = output
   const [accepted, accept] = useState(false)
   const warnings = sensitivePatterns(content)
@@ -337,14 +365,7 @@ export function Exports({
           </>
         )}
       </div>
-      {output && (
-        <Preview
-          key={output.file ?? String(output.content.length) + String(output.print)}
-          output={output}
-          close={() => set(null)}
-          reload={reload}
-        />
-      )}
+      {output && <Preview output={output} close={() => set(null)} reload={reload} />}
       {round && (
         <details>
           <summary>Sharing history</summary>

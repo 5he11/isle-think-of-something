@@ -34,10 +34,12 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     redirect: 'manual',
     signal: AbortSignal.timeout(25000),
   })
-  const json = res.headers.get('Content-Type')?.includes('application/json')
-  // Access redirects are opaque with redirect: manual. A previous session's
-  // delayed reply must not lock a newly authorised parent or a child visit.
-  const signIn = res.type === 'opaqueredirect' || res.status === 401 || (res.ok && !json)
+  const json = res.headers.get('Content-Type')?.toLowerCase().includes('application/json')
+  // Access can redirect or return an HTML denial. Only the Worker's JSON
+  // 403 represents an incorrect PIN or a refused parent session.
+  const signIn =
+    res.type === 'opaqueredirect' || res.status === 401 || (!json && (res.ok || res.status === 403))
+  // A previous session's delayed reply must not lock a newly authorised parent or a child visit.
   if (parent && parent === session && path !== '/api/parent/logout' && (signIn || res.status === 403)) {
     for (const listener of revoked) listener(signIn)
   }

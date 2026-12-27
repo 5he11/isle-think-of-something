@@ -10,6 +10,10 @@ Set `PARENT_PIN` as a Worker secret with 6 to 128 characters on one line. Use a 
 
 Each D1 write compares the revision read at the start of the operation in the first statement of a transactional batch. A failed check rolls the whole batch back. Checkpoints also compare round revision and reject changes to existing fragments. The database enforces unique IDs for rounds, prompt versions, requests and reward events. A retry with the same request ID receives the original acknowledgement revision. Parallel writes may conflict, including simultaneous changes to different records. Check the current saved version before resolving a conflict. An unconfirmed tab is the only copy of its pending work.
 
+Each new standalone paper observation carries a random `observation_id` in its JSON record. Retries in the open form reuse the ID. A matching record returns success without a new row or profile revision. A different record with the same ID returns HTTP 409. The profile revision guard covers simultaneous submissions. A failed history refresh after a confirmed write can be retried without another write.
+
+A new form generates a fresh ID, allowing identical answers on different attempts. Backups preserve the IDs and reject duplicates. Older backups without IDs still restore, and older tabs without IDs retain their original append behaviour. Finish pending work before reloading a tab to use the new form. No table migration is required.
+
 A resumed visit stops being available from the harbour as soon as a new checkpoint is queued. During a failed Stop or Skip, the server may still have the earlier active round. Returning through Parent Mode leaves the exit in the queue and keeps that older copy out of the harbour. Retry in the original tab and wait for confirmation before closing it.
 
 Parent Mode sends the settings revision it loaded when saving either Settings or a bank review. The Worker checks the profile and preferences before accepting the edit. A child saving a round leaves this revision unchanged. Only **Prompts** can change approval of the built-in topics.

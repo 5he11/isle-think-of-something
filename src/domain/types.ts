@@ -338,6 +338,7 @@ export type Family = {
   events: RewardEvent[]
   prompts: Prompt[]
   paper?: {
+    observation_id?: string
     date: string
     prompt: string
     writing: Round['optional_offline_writing']

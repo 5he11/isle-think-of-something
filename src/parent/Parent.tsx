@@ -331,7 +331,13 @@ function Data({ family, reload, exit }: Props & { exit: () => void }) {
           Includes the full family record and private profile. Keep a copy in a location you control. No
           automatic uploads.
         </p>
-        <Action job={async () => setBackup(prettyJSON(await api('/api/parent/backup')))} success="">
+        <Action
+          job={async () => {
+            setBackup('')
+            setBackup(prettyJSON(await api('/api/parent/backup')))
+          }}
+          success=""
+        >
           Prepare backup
         </Action>
         {backup && (

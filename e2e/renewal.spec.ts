@@ -53,38 +53,41 @@ test('C01 C04 family redirects and refused parent sessions relock private views 
   await click(page, 'Back to the island')
   await click(page, 'Parent Mode')
   const pseudonym = page.getByLabel('Export pseudonym')
+  const renewLink = page.getByRole('link', { name: 'Open family sign-in separately' })
+  const accessPage = {
+    status: 403,
+    contentType: 'text/html',
+    headers: { 'cache-control': 'private, no-store' },
+    body: '<p>Sign in again</p>',
+  }
+  await page.route('**/api/parent/login', (route) => route.fulfill(accessPage), { times: 1 })
+  await enter(page)
+  await expect(renewLink).toBeVisible()
+  await expect(field(page)).toHaveAttribute('aria-invalid', 'false')
+  await expect(field(page)).toHaveValue('')
   // WebKit cannot synthesise a redirect with route.fulfill. Use the HTML
   // sign-in page response there and exercise opaque redirects in the other engines.
-  for (const status of [browserName === 'webkit' ? 200 : 302, 403, 401]) {
+  const challenge =
+    browserName === 'webkit'
+      ? { ...accessPage, status: 200 }
+      : { status: 302, headers: { location: '/mock-sign-in' } }
+  for (const response of [
+    challenge,
+    accessPage,
+    { status: 403, json: { error: 'Session ended.' } },
+    { status: 401, json: { error: 'Renew sign-in.' } },
+  ]) {
     await enter(page)
     await click(page, 'Settings')
     await expect(pseudonym).toHaveValue('Example pilot')
     await pseudonym.fill('Private draft')
-    await page.route(
-      '**/api/parent/settings',
-      (route) =>
-        route.fulfill(
-          status === 200
-            ? {
-                status,
-                contentType: 'text/html',
-                headers: { 'cache-control': 'private, no-store' },
-                body: '<p>Sign in again</p>',
-              }
-            : status === 302
-              ? { status, headers: { location: '/mock-sign-in' } }
-              : { status, json: { error: 'Session ended.' } },
-        ),
-      { times: 1 },
-    )
+    await page.route('**/api/parent/settings', (route) => route.fulfill(response), { times: 1 })
     await click(page, 'Save all settings')
     await expect(field(page)).toHaveValue('')
     await expect(pseudonym).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Pending changes' })).toHaveCount(0)
     await expect(button(page, 'Family data')).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Open family sign-in separately' })).toHaveCount(
-      status === 403 ? 0 : 1,
-    )
+    await expect(renewLink).toHaveCount(response.status === 403 && 'json' in response ? 0 : 1)
     expect((await family.read()).settings.pseudonym).toBe('Example pilot')
   }
   await enter(page)

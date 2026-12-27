@@ -16,6 +16,37 @@ const editSettings = z.union([
   z.strictObject({ settings_revision: revision, bank_reviewed: z.boolean() }),
 ])
 
+async function savePaper(store: Store, p: Profile, input: unknown) {
+  const paper = paperSchema.parse(input)
+  async function alreadySaved() {
+    // Older clients have no request ID. Identical observations can be separate attempts.
+    if (!paper.observation_id) return false
+    const record = await store
+      .query(
+        "SELECT record FROM paper WHERE profile=? AND json_extract(record,'$.observation_id')=? COLLATE NOCASE",
+        p.id,
+        paper.observation_id,
+      )
+      .first<string>('record')
+    if (!record) return false
+    const saved = paperSchema.parse(JSON.parse(record))
+    requireThat(
+      json({ ...saved, observation_id: paper.observation_id }) === json(paper),
+      409,
+      'A different paper observation is already saved with this ID. Review the saved copy before trying again.',
+    )
+    return true
+  }
+  if (await alreadySaved()) return
+  try {
+    await store.run(p, store.bulk(p.id, 'paper', [paper]))
+  } catch (error) {
+    // A concurrent submit can pass the first read but lose the profile version guard.
+    if (error instanceof Failure && error.status === 409 && (await alreadySaved())) return
+    throw error
+  }
+}
+
 async function observe(store: Store, p: Profile, input: unknown) {
   const { round: r } = z.object({ round: roundSchema }).parse(input)
   const saved = await store.round(p.id, r.round_id)
@@ -184,7 +215,7 @@ export async function management(
       break
     }
     case 'paper':
-      await store.run(p, store.bulk(p.id, 'paper', [paperSchema.parse(body)]))
+      await savePaper(store, p, body)
       break
     case 'reset-cosmetics': {
       p.adventure = resetChoices(p.adventure)

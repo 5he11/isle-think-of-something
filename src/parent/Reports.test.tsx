@@ -169,6 +169,7 @@ it('fresh paper saves explicit no-plan evidence separately from rounds, preservi
   await screen.findByText('Saved.')
   expect(requests.mock.calls[0][0]).toBe('/api/parent/paper')
   expect(JSON.parse(String(requests.mock.calls[0][1].body))).toEqual({
+    observation_id: expect.stringMatching(/^[\da-f-]{36}$/i),
     prompt: 'Synthetic',
     date: '2000-01-01',
     notes: null,
