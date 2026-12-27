@@ -51,6 +51,10 @@ Use **Lock and exit** before handing the device to a child. Wait for save confir
 
 Read the [parent guide](src/parent/README.md) and [storage and recovery notes](docs/storage.md). Put only synthetic fixtures in tests, issues, screenshots and commits.
 
+## Review and completion
+
+Follow the [independent PR review and approval handoff](docs/pr-approval-handoff.md) for every source change: distinct exact-head code and security reviews, eligible non-author approval, verified merge and separate release decisions. The checked-in ruleset is a proposal only; it does not activate GitHub protections or grant account access.
+
 ## Development boundaries
 
 Read the [50 design rules](docs/SAFETY.md) first. The [roadmap](https://github.com/5he11/isle-think-of-something/issues/1) defines the scope. Keep the following responsibilities separate.
