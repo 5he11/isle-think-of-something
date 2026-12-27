@@ -1093,12 +1093,12 @@
   },
   {
     "prompt_id": "description_040",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.0.1",
     "genre": "description",
     "mode_compatibility": [
       "idea_basket"
     ],
-    "prompt_text": "Describe the inside of a swimming pool building.",
+    "prompt_text": "Describe the room around an indoor swimming pool.",
     "age_band": "7-9",
     "emotional_valence": "neutral",
     "contains_harm": false,
@@ -2157,12 +2157,12 @@
   },
   {
     "prompt_id": "description_078",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.0.1",
     "genre": "description",
     "mode_compatibility": [
       "idea_basket"
     ],
-    "prompt_text": "How might a family travel on a soap bubble?",
+    "prompt_text": "How might a family steer a travelling tree house?",
     "age_band": "7-9",
     "emotional_valence": "neutral",
     "contains_harm": false,
@@ -2745,12 +2745,12 @@
   },
   {
     "prompt_id": "description_099",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.0.1",
     "genre": "description",
     "mode_compatibility": [
       "idea_basket"
     ],
-    "prompt_text": "What would a postbox for sea creatures look like?",
+    "prompt_text": "How might a café for sea creatures work under water?",
     "age_band": "7-9",
     "emotional_valence": "neutral",
     "contains_harm": false,

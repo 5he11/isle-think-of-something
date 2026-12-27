@@ -1,6 +1,10 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import type { Game, Settings, Family, Round } from '../src/domain/types'
 
+// Public synthetic value for Playwright's disposable local Worker only.
+// Exercise the entire flow with a leading zero, capitals, a space and a symbol.
+export const testPin = '0Sea breeze!7'
+
 // A disposable profile on the isolated D1 database created by playwright.config.ts.
 // Deleting a profile revokes all adult sessions, so sign in again before setup.
 export async function freshFamily(
@@ -16,7 +20,7 @@ export async function freshFamily(
     expect(response.status(), route).toBe(200)
     return response.json()
   }
-  const login = async () => String((await post('parent/login', { pin: '246810' })).token)
+  const login = async () => String((await post('parent/login', { pin: testPin })).token)
   const loadGame = async (): Promise<Game | null> => (await request.get('/api/game')).json()
   if (await loadGame()) await post('parent/delete-all', { confirm: true }, await login())
   const token = await login()

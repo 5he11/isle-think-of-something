@@ -83,7 +83,7 @@ it('C01 Parent Mode expires with family sign-in and a renewal requires a separat
     const { privateKey, publicKey } = await generateKeyPair('RS256')
     const key = { ...(await exportJWK(publicKey)), kid: 'example' }
     vi.stubGlobal('fetch', async () => Response.json({ keys: [key] }))
-    const env = { DB: db, ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: aud, PARENT_PIN: '886622' } as Env
+    const env = { DB: db, ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: aud, PARENT_PIN: '0bserve! the Tide' } as Env
     const now = Math.floor(Date.now() / 1000)
     const issue = (expiry: number) =>
       new SignJWT({ email: 'adult@example.test' })

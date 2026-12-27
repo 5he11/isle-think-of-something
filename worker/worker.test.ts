@@ -125,6 +125,33 @@ it('C01 T46 rejects anonymous and child sessions, rate limits PINs, relocks on e
   for (let i = 0; i < 5; i++) expect((await request('parent/login', { pin: '000000' })).status).toBe(403)
   expect((await request('parent/login', { pin })).status).toBe(429)
 })
+it('C01 accepts exact passphrases, preserving spaces, case, punctuation and leading zeroes', async () => {
+  for (const value of ['012345678901', '0Sea breeze!7', '  Café #17 + ', 'shell'.repeat(25) + 'ABC']) {
+    const bindings = { ...env, PARENT_PIN: value }
+    const submit = (pin: string) => request('parent/login', { pin }, '', bindings)
+    for (const altered of new Set([value.slice(1), value.toLowerCase(), value.trim(), value.replace(' ', '')])) {
+      if (altered !== value) expect((await submit(altered)).status).toBe(403)
+    }
+    expect((await submit(value)).status).toBe(200)
+  }
+})
+
+it('C01 rejects invalid inputs before counting a PIN attempt and explains a configuration error privately', async () => {
+  for (const value of ['', '12345', '      ', 'a'.repeat(129), 'test\nvalue']) {
+    expect((await request('parent/login', { pin: value }, '')).status).toBe(400)
+  }
+  expect(await db.prepare('SELECT COUNT(*) AS n FROM pin_attempts').first('n')).toBe(0)
+  for (const value of [undefined, '12345', '      ', 'a'.repeat(129)]) {
+    const reply = await request('parent/login', { pin }, '', { ...env, PARENT_PIN: value })
+    expect(reply.status).toBe(503)
+    const text = await reply.text()
+    expect(text).toContain('PARENT_PIN')
+    expect(text).toContain('6 to 128 characters')
+    if (value) expect(text).not.toContain(value)
+    expect(text).not.toContain(pin)
+  }
+})
+
 it('T13 T14 T22 repeat checkpoint, lost reply, cold load, repair and one reveal', async () => {
   const r = visit()
   const id = crypto.randomUUID()

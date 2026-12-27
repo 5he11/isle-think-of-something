@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Family } from '../src/domain/types'
-const pin = '246810' // .dev.vars.example, isolated test server only
+import { testPin as pin } from './fixture'
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
 const click = (p: Page, name: string | RegExp) => button(p, name).click()

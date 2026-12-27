@@ -126,6 +126,16 @@ textarea {
   width: min(93%, 36rem);
   margin: 6vh auto;
 }
+#parent-pin-message:empty {
+  display: none;
+}
+#parent-pin-message {
+  color: #86271d;
+  font-weight: 750;
+}
+.centre input[aria-invalid='true'] {
+  border-color: #86271d;
+}
 .centred {
   text-align: center;
   align-items: center;

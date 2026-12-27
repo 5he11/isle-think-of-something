@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { childCopy } from './content/copy'
+import { isParentPin, pinFormat } from './parentPin'
 import { api, ApiError, loadFamily, lock, login, SaveQueue } from './api'
 import {
   defaultSettings,
@@ -42,6 +43,9 @@ export function App() {
   const poolRef = useRef('')
   poolRef.current = decoration
   const [problem, report] = useState('')
+  const pinField = useRef<HTMLInputElement>(null)
+  const [pinError, setPinError] = useState(false)
+  const [renewSignIn, setRenewSignIn] = useState(false)
   const [pending, setPending] = useState(false)
   // Matches the adult session lifetime in worker/access.ts. Child play has no time limit.
   const [adultUntil, setAdultUntil] = useState(0)
@@ -58,6 +62,8 @@ export function App() {
       setAdultUntil(0)
       lock()
       setFamily(undefined)
+      setPinError(false)
+      setRenewSignIn(false)
       report('Parent Mode has locked. Enter your PIN to reopen it.')
       navigate('gate')
     }
@@ -223,6 +229,8 @@ export function App() {
   async function unlock(pin: string) {
     setPending(true)
     report('')
+    setPinError(false)
+    setRenewSignIn(false)
     try {
       const until = await login(pin)
       if (pageRef.current !== 'gate') {
@@ -242,6 +250,11 @@ export function App() {
       }
     } catch (e) {
       lock()
+      if (pageRef.current !== 'gate') return
+      const wrongPin = e instanceof ApiError && e.status === 403
+      setRenewSignIn(e instanceof ApiError && e.status === 401)
+      setPinError(wrongPin)
+      if (wrongPin) pinField.current?.focus()
       report(e instanceof ApiError ? e.message : 'Check your family connection.')
     } finally {
       setPending(false)
@@ -275,6 +288,8 @@ export function App() {
   }
   const gate = () => {
     report('')
+    setPinError(false)
+    setRenewSignIn(false)
     navigate('gate')
   }
   return (
@@ -321,18 +336,31 @@ export function App() {
       )}
       {page === 'gate' && (
         <main className="centre card stack">
-          <LockKeyhole size={36} />
+          <LockKeyhole size={36} aria-hidden />
           <h1>Parent Mode</h1>
-          {problem && (
+          <p id="parent-pin-hint">
+            Enter the PIN or passphrase you set for this game. The email code only opens the family site.
+          </p>
+          {renewSignIn && (
             <a href="/" target="_blank" rel="noreferrer">
               Open family sign-in separately
             </a>
           )}
           <form
             className="stack"
+            noValidate
+            method="post"
             onSubmit={(e) => {
               e.preventDefault()
-              const pin = String(new FormData(e.currentTarget).get('pin'))
+              if (pending) return
+              const pin = pinField.current?.value
+              if (!isParentPin(pin)) {
+                setPinError(true)
+                report('Enter ' + pinFormat + ' for the Parent PIN. Use at least one letter, number or symbol.')
+                pinField.current?.focus()
+                pinField.current?.select()
+                return
+              }
               e.currentTarget.reset()
               void unlock(pin)
             }}
@@ -340,14 +368,29 @@ export function App() {
             <label>
               Parent PIN
               <input
+                ref={pinField}
                 type="password"
-                name="pin"
-                inputMode="numeric"
-                pattern="[0-9]{6,12}"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-describedby="parent-pin-hint parent-pin-format parent-pin-message"
+                aria-invalid={pinError}
+                readOnly={pending}
+                onInput={() => {
+                  if (!pinError) return
+                  setPinError(false)
+                  report('')
+                }}
                 autoComplete="off"
                 required
               />
             </label>
+            <small id="parent-pin-format">
+              Use {pinFormat}. Match capital letters, spaces and symbols exactly.
+            </small>
+            <p id="parent-pin-message" role="alert">
+              {problem}
+            </p>
             <div className="row">
               <button className="primary" disabled={pending}>
                 Unlock
@@ -363,7 +406,6 @@ export function App() {
               </button>
             </div>
           </form>
-          <p role="alert">{problem}</p>
         </main>
       )}
       {page === 'setup' && (

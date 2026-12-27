@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { freshFamily } from './fixture'
+import { freshFamily, testPin } from './fixture'
 import { newRound, type Game } from '../src/domain/types'
 
 test('C06 compares separate assessed samples and keeps missing evidence out of printed rates', async ({
@@ -39,7 +39,7 @@ test('C06 compares separate assessed samples and keeps missing evidence out of p
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   await page.goto('/')
   await click('Parent Mode')
-  await page.getByLabel('Parent PIN').fill('246810')
+  await page.getByLabel('Parent PIN').fill(testPin)
   await click('Unlock')
   await click('Reports')
   const warning = page.getByText(/No rounds match on starting support/)

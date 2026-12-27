@@ -31,6 +31,10 @@ The [generator](../scripts/review-prompts.mjs) reads the three built-in packs an
 2. Mark **Ready** or **Revisit** on paper. Each row shows the topic ID, version, exact wording, expected knowledge, starting perspective, tone and tags. Use the notes line to record IDs for another look. Keep marked pages or annotated PDFs private and outside the project.
 3. Review all the questions before enabling the full set. The worksheet has no scripts or form submission. It cannot record or apply approval. Use **Parent Mode → Prompts** to save your decision.
 
+## Changes to the review sheets
+
+Version 1.0.1 revises five topics. If you printed the earlier worksheet, replace sheets **17, 20, 24, 28 and 30**. These changes clarify a swimming pool description and a musical clock question, and separate related art, imaginary travel and sea topics across the sets. All five retain their original IDs and pools. They still need an adult review.
+
 ## A practical review
 
 Read each topic aloud. You can work through one genre at a time. Keep a private note of the last ID checked, anything to revisit and your decision. The app stores a single approval for the built-in set.

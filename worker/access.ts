@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { z } from 'zod'
+import { isParentPin, pinFormat } from '../src/parentPin'
 
 export interface Env {
   DB: D1Database
@@ -61,10 +62,16 @@ export async function digest(input: string) {
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 export async function login(env: Env, subject: string, input: unknown, familyExpiry: number) {
-  const { pin } = z.object({ pin: z.string().max(32) }).parse(input)
+  const configured = env.PARENT_PIN
+  requireThat(
+    isParentPin(configured),
+    503,
+    'A parent needs to set the PARENT_PIN secret in Cloudflare to ' + pinFormat + ' and deploy the change.',
+  )
+  const { pin } = z.object({ pin: z.string() }).parse(input)
+  requireThat(isParentPin(pin), 400, 'Enter ' + pinFormat + ' for the Parent PIN.')
   const now = Date.now(),
     db = env.DB
-  requireThat(env.PARENT_PIN && /^\d{6,12}$/.test(env.PARENT_PIN), 503, 'Parent Mode needs setting up.')
   const attempts = await db
     .prepare(
       `INSERT INTO pin_attempts VALUES(?,?,1)
@@ -76,7 +83,7 @@ export async function login(env: Env, subject: string, input: unknown, familyExp
     .bind(subject, now + 300000, now, now)
     .first<number>('attempts')
   requireThat(attempts && attempts <= 5, 429, 'Please wait five minutes before trying the PIN again.')
-  const [actual, expected] = await Promise.all([digest(pin), digest(env.PARENT_PIN)])
+  const [actual, expected] = await Promise.all([digest(pin), digest(configured)])
   let mismatch = 0
   for (let i = 0; i < expected.length; i++) mismatch |= actual.charCodeAt(i) ^ expected.charCodeAt(i)
   requireThat(mismatch === 0, 403, 'Please check the PIN.')

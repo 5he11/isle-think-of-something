@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { Family, Round } from '../src/domain/types'
 
-const pin = '246810' // Disposable profile on Playwright's isolated D1 database
+import { testPin as pin } from './fixture'
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
 const click = (p: Page, name: string | RegExp) => button(p, name).click()

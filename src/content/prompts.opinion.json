@@ -1877,12 +1877,12 @@
   },
   {
     "prompt_id": "opinion_068",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.0.1",
     "genre": "opinion",
     "mode_compatibility": [
       "idea_basket"
     ],
-    "prompt_text": "Should a bus shelter be painted by local children?",
+    "prompt_text": "Should children choose the pictures for a town mural?",
     "age_band": "7-9",
     "emotional_valence": "neutral",
     "contains_harm": false,
@@ -2717,12 +2717,12 @@
   },
   {
     "prompt_id": "opinion_098",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.0.1",
     "genre": "opinion",
     "mode_compatibility": [
       "idea_basket"
     ],
-    "prompt_text": "Should a clock play a different tune for each hour?",
+    "prompt_text": "Should a clock make up a new song every hour?",
     "age_band": "7-9",
     "emotional_valence": "neutral",
     "contains_harm": false,
