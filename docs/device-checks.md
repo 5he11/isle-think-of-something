@@ -2,7 +2,7 @@
 
 The owner selected a separate disposable private QA island for all remaining synthetic real-device checks, because Practice may permanently advance real island progression. Use this short adult-only script **only on the verified, explicitly supplied QA hostname** (or an independently verified authorised private loopback path) and exact reviewed application revision. Never run these visits on the real family site. See [the QA and release boundary](private-qa-plan.md).
 
-**Completed run (28 December):** the owner confirmed testing with no issues and explicitly accepted the non-optional checklist A/B/D. The scoped T50 physical accessibility and C02 handoff are owner-reported accepted; no OS/browser versions or all-platform matrix were supplied. Optional C was conditional and no actual local recognition or corroborated audio-privacy result was specifically reported. E remains separately deferred. The temporary QA environment has been removed; do not try its former link or repeat the accepted steps. The numbered steps below are the retained script for materially new tests on a separately authorised, verified private QA environment, not a pending request to the owner.
+**Completed run (28 December):** the owner confirmed testing with no issues and explicitly accepted the non-optional checklist A/B/D. The scoped T50 physical accessibility and C02 handoff are owner-reported accepted; no OS/browser versions or all-platform matrix were supplied. Optional C was conditional and no actual local recognition or corroborated audio-privacy result was specifically reported. The owner subsequently reported pass for E (ordinary-use natural Access renewal). The separate iPad capability test also completed, without use of speech or a microphone. The temporary QA environment has been removed; do not try its former link or repeat the accepted steps. The numbered steps below are the retained script for materially new tests on a separately authorised, verified private QA environment, not a pending request to the owner.
 
 ## Before testing (adult only)
 
@@ -39,7 +39,7 @@ Try a brief **Change Lab, Practice** visit on the touch device and confirm the i
 
 These initial two devices do not establish every platform listed in [#36](https://github.com/5he11/isle-think-of-something/issues/36). The remaining Windows/macOS/Chromebook/iPad/Android/phone and browser-specific gaps must be reported as untested rather than inferred from simulation. The wider matrix was not established by the owner report; it is not inferred as a pass. An adult can reuse this short checklist for a materially new device need on separately authorised QA without repeating unrelated acceptance.
 
-For the owner-selected actual iPad target, first use the [separate capability-only browser page and platform investigation](ipad-speech-feasibility.md), not a desktop result as iPad evidence. That public page has no microphone, model, game or family data. Actual app speech tests below still require a supported privacy-preserving recognizer and separately authorized protected QA.
+For the owner-selected actual iPad target, the [separate capability-only browser check and platform investigation](ipad-speech-feasibility.md) was completed on owner-reported iPadOS 27.2.1/Safari. Native explicit local-only speech controls were missing; offline invented-number Worker/WASM passed and SIMD validated. No microphone, model, game or family data used. The temporary public test page was removed after explicit owner authorization. Do not repeat it or substitute a desktop result. Actual app speech tests below still require a supported privacy-preserving recognizer and separately authorized protected QA.
 
 ## C. Optional local speech · #45
 
@@ -56,9 +56,9 @@ Only if a supported device can corroborate an installed **local-only** recognise
 
 After confirming all QA saves, check only the specifically marked synthetic rounds if needed to report the results. There is no need to delete individual test rounds: all data is disposable, and the agent closes/removes the exact separate QA resources after test completion and the approved cleanup scope. Lock and exit both devices, close only the QA tabs and tell the agent that QA is finished. Do not delete or reset anything in the real family app. Provider recovery can retain deleted synthetic data; never create private backups to exercise an unrelated accepted scenario.
 
-## E. Natural Access renewal (separate, deferred)
+## E. Natural Access renewal (separate, accepted)
 
-After the existing family Access session naturally expires in ordinary use, the parent privately reopens the installed app and renews the email sign-in. Preserve any legitimate pending visit in its original tab; use the separate sign-in link and retry only that work. **Expected:** same island, Parent Mode still needs a fresh PIN. No forced expiry, configuration change, synthetic live outage or repeated backup, installation or Back check. Report only pass/fail/pending when it happens.
+**Owner-reported pass, 28 December 2026 NZDT:** after the delivered ordinary-use checklist, the owner replied “for #2: pass”. It included reopening the same island after email sign-in and confirming a fresh Parent Mode PIN is required. This is owner-reported acceptance, not agent-observed timing or family-record inspection. No further request to repeat it. The retained regression script, only if materially needed in future: after the existing family Access session naturally expires in ordinary use, the parent privately reopens the installed app and renews the email sign-in. Preserve any legitimate pending visit in its original tab; use the separate sign-in link and retry only that work. **Expected:** same island, Parent Mode still needs a fresh PIN. No forced expiry, configuration change, synthetic live outage or repeated backup, installation or Back check. Report only pass/fail/pending when it happens.
 
 ## Short result
 
@@ -66,6 +66,6 @@ After the existing family Access session naturally expires in ordinary use, the 
 - B: keyboard/zoom/screen-reader/Story Portal/Change Lab pass/fail/untested; list unavailable device types.
 - C: optional offline speech actual transcript/correction/active Cancel/active Stop/fallback/privacy pass/fail/untested (separately).
 - D: all QA saves confirmed and QA tabs closed / not finished.
-- E: natural Access renewal pass/fail/pending.
+- E: natural Access renewal already owner-accepted; report only new material regression, if one occurs.
 
 Add only a brief control/step description for any failure; do not send the actual private address or records. Record the exact QA revision privately. The [acceptance index](acceptance.md) and [roadmap](https://github.com/5he11/isle-think-of-something/issues/1) must distinguish actual passes and untested cases.
